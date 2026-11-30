@@ -117,6 +117,11 @@ export class Post {
     };
     this.compMat = mat(COMPOSITE, this.u);
     this.targets = null;
+    // Some mobile GPUs can't render to half-float targets; fall back to 8-bit (LDR) gracefully.
+    const ext = renderer.extensions;
+    this.hdr = ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float');
+    this.rtType = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
+    if (!this.hdr) this.brightMat.uniforms.uThreshold.value = 0.72;
   }
 
   setQuality(q) {
@@ -128,11 +133,11 @@ export class Post {
   resize(w, h) {
     this.size = { w, h };
     if (this.targets) Object.values(this.targets).forEach((t) => t.dispose());
-    const hf = { type: THREE.HalfFloatType, depthBuffer: false };
+    const hf = { type: this.rtType, depthBuffer: false };
     const hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1);
     const qw = Math.max(1, w >> 2), qh = Math.max(1, h >> 2);
     this.targets = {
-      scene: new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.quality.msaa, depthBuffer: true }),
+      scene: new THREE.WebGLRenderTarget(w, h, { type: this.rtType, samples: this.quality.msaa, depthBuffer: true }),
       half: new THREE.WebGLRenderTarget(hw, hh, hf),
       halfB: new THREE.WebGLRenderTarget(hw, hh, hf),
       q: new THREE.WebGLRenderTarget(qw, qh, hf),

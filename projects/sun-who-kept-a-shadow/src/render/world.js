@@ -231,7 +231,7 @@ export class World {
     shape.lineTo(hw, hd - rr); shape.quadraticCurveTo(hw, hd, hw - rr, hd);
     shape.lineTo(-hw + rr, hd); shape.quadraticCurveTo(-hw, hd, -hw, hd - rr);
     shape.lineTo(-hw, -hd + rr); shape.quadraticCurveTo(-hw, -hd, -hw + rr, -hd);
-    const body = new THREE.ExtrudeGeometry(shape, { depth: 1.3, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2, curveSegments: 6 });
+    const body = new THREE.ExtrudeGeometry(shape, { depth: 1.3, steps: 16, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2, curveSegments: 6 });
     body.rotateX(Math.PI / 2);
     body.computeBoundingBox();
     body.translate(cx, -0.012 - body.boundingBox.max.y, cz);
@@ -242,8 +242,9 @@ export class World {
     const cGrass = new THREE.Color(theme.grass2), cSoil = new THREE.Color(theme.soil), cDark = new THREE.Color(theme.soilDark), tmp = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       const y = pos.getY(i);
-      if (y > -0.12) tmp.copy(cGrass);
-      else tmp.copy(cSoil).lerp(cDark, Math.min(1, (-y - 0.12) / 1.1)).offsetHSL(0, 0, Math.sin(y * 18) * 0.02);
+      if (y > -0.1) tmp.copy(cGrass);
+      else if (y > -0.2) tmp.copy(cGrass).lerp(cSoil, 0.65);
+      else tmp.copy(cSoil).lerp(cDark, Math.min(1, (-y - 0.2) / 1.0)).offsetHSL(0, 0, Math.floor(-y * 6) % 2 ? 0.035 : -0.02);
       col.set([tmp.r, tmp.g, tmp.b], i * 3);
     }
     body.setAttribute('color', new THREE.BufferAttribute(col, 3));

@@ -593,6 +593,7 @@ export class Game {
       }
       case 'eclipse': {
         this.script = { s: 3, night: 0, eclipse: 0 };
+        const umbra = this.makeUmbra();
         this.audio.setMood('eclipse');
         this.audio.sfx('eclipse');
         const p = stopUv(3);
@@ -603,6 +604,8 @@ export class Game {
           this.moon.y = m0.y + (p.y - m0.y) * k;
           this.moon.amt = 1;
           this.script.eclipse = k;
+          umbra.position.x = -14 + 14 * k; // the great round shadow comes over the hills
+          umbra.material.opacity = Math.min(1, k * 1.5) * 0.55;
         });
         break;
       }
@@ -613,7 +616,9 @@ export class Game {
       case 'dotAscend': {
         this.audio.sfx('shimmer');
         const start = w.dot.root.position.clone();
+        let trail = 0;
         await this.tween(dur(4), (k) => {
+          if (!this.settings.reducedMotion && (trail += 1) % 6 === 0) w.burst(w.dot.root.position.clone(), '#e8e0ff', 4);
           w.dot.root.position.set(start.x, start.y + k * 9, start.z - k * 6);
           w.dot.root.scale.setScalar(1 - k * 0.7);
           w.dot.u.uFade.value = Math.max(0, (k - 0.6) / 0.4);
@@ -621,17 +626,42 @@ export class Game {
         w.dot.root.visible = false;
         break;
       }
-      case 'eclipseEnd':
+      case 'eclipseEnd': {
         this.audio.setMood(5);
+        const umbra = this.umbra;
         await this.tween(dur(3.5), (k) => {
           this.script.eclipse = 1 - k;
           this.moon.x = stopUv(3).x + k * 0.25;
           this.moon.amt = 1 - k;
+          if (umbra) { umbra.position.x = 14 * k; umbra.material.opacity = 0.55 * (1 - k); }
         });
         this.moon = null;
+        if (umbra) { umbra.removeFromParent(); this.umbra = null; }
         break;
+      }
       default: break;
     }
+  }
+
+  /** The moon's shadow: a vast soft-edged dark disc that sweeps over the island. */
+  makeUmbra() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const grd = g.createRadialGradient(64, 64, 20, 64, 64, 64);
+    grd.addColorStop(0, 'rgba(0,0,0,1)');
+    grd.addColorStop(0.7, 'rgba(0,0,0,0.85)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshBasicMaterial({ color: '#120c2a', alphaMap: tex, transparent: true, opacity: 0, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(-14, 0.05, 0);
+    m.renderOrder = 4;
+    this.world.group.add(m);
+    this.umbra = m;
+    return m;
   }
 
   // ---------------------------------------------------------------- the end

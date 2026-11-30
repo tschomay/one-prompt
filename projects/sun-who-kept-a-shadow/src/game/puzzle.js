@@ -153,6 +153,12 @@ export class Puzzle {
       if (e.type === 'melt') melted = true;
     }
     this.world.sync(this.state, { animate: !this.reduced || true });
+    if (!this.reduced) {
+      for (const e of events) {
+        if (e.type === 'sprout') this.world.burst(this.world.tileCenter(e.tile, 0.4), '#ffe27a', 14);
+        if (e.type === 'melt') this.world.burst(this.world.tileCenter(e.tile, 0.7), '#bfe6ff', 12);
+      }
+    }
     if (sprouted) {
       this.audio.sfx('sprout');
       const e = events.find((x) => x.type === 'sprout');

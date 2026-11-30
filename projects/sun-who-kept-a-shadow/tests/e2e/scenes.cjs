@@ -23,4 +23,5 @@ fs.mkdirSync(out, { recursive: true });
   }
   console.log(errors.join('\n') || 'no errors');
   await browser.close();
+  process.exit(errors.length ? 1 : 0);
 })();
