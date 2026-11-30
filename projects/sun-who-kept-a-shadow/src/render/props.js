@@ -116,9 +116,15 @@ export function block(theme, h, seed) {
           g.add(mesh(b, toon('#' + shade.getHexString())));
         }
       }
-      const moss = new THREE.BoxGeometry(0.98, 0.06, 0.98);
-      moss.translate(0, h + 0.02, 0);
-      g.add(mesh(moss, toon('#7fae5a')));
+      const cap = new RoundedBoxGeometry(1.0, 0.08, 1.0, 1, 0.03);
+      cap.translate(0, h + 0.03, 0);
+      g.add(mesh(cap, toon('#e0c7a4')));
+      for (let i = 0; i < 3; i++) {
+        const m = new THREE.SphereGeometry(0.09 + r() * 0.05, 7, 5);
+        m.scale(1, 0.45, 1);
+        m.translate((r() - 0.5) * 0.7, h + 0.08, (r() - 0.5) * 0.7);
+        g.add(mesh(m, toon('#86b35e')));
+      }
       break;
     }
     default: { // standing stone
@@ -351,7 +357,7 @@ export function iceBlock(h, seed) {
   geo.translate(0, h * 0.49, 0);
   geo.computeBoundingBox();
   wobble(geo, 0.04, seed);
-  const m = new THREE.MeshToonMaterial({ color: '#bfe6ff', gradientMap: undefined, transparent: true, opacity: 0.88, emissive: '#3a78b8', emissiveIntensity: 0.25 });
+  const m = new THREE.MeshToonMaterial({ color: '#cdeeff', transparent: true, opacity: 0.9, emissive: '#5aa6e8', emissiveIntensity: 0.55 });
   g.add(mesh(geo, m));
   const core = new RoundedBoxGeometry(0.62, h * 0.7, 0.62, 1, 0.08);
   core.translate(0, h * 0.42, 0);

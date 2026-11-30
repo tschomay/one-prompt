@@ -116,7 +116,7 @@ export class Game {
       if (this.world.ovU) this.world.ovU.uNight.value = Math.max(sc.night || 0, sc.eclipse || 0);
     } else if (this.world.ovU) this.world.ovU.uNight.value = 0;
     if (this.mode === 'title' && this.world.L) {
-      const s = 1 + Math.sin(this.t * 0.25) * 1.2;
+      const s = 0.45 + Math.sin(this.t * 0.22) * 0.4;
       this.stage.setSun(s, sunDirAt(this.world.L, s), { chapter: 1 });
     }
     // decor cast animation
@@ -268,7 +268,8 @@ export class Game {
     if (L.chapter === 1) w.placeHorace();
     if ((L.chapter === 2 || L.chapter === 5) && L.gloria < 0) {
       const g = makeGloria();
-      g.root.position.set(-w.ox - 0.1, 0, L.chapter === 5 ? -w.oz + 0.9 : backZ);
+      g.root.position.set(-w.ox + 0.15, 0, L.chapter === 5 ? -w.oz + 0.75 : backZ);
+      if (L.chapter !== 5 && w.backTrees) w.backTrees[1].visible = false;
       g.leanTarget = undefined;
       g.root.scale.setScalar(L.chapter === 5 ? 0.8 : 1);
       if (L.chapter === 5) {
@@ -285,8 +286,9 @@ export class Game {
     }
     if ((L.chapter === 3 || (L.chapter === 5 && L.start.amb < 0))) {
       const a = makeAmbrose();
-      a.root.position.set(w.ox + 0.4, 0, L.chapter === 5 ? -w.oz + 0.9 : backZ);
-      a.root.rotation.y = 0.6;
+      a.root.position.set(L.chapter === 5 ? w.ox + 0.3 : -w.ox + 0.05, 0, L.chapter === 5 ? -w.oz + 0.75 : backZ);
+      a.root.rotation.y = L.chapter === 5 ? 0.6 : -0.5;
+      if (L.chapter === 3 && w.backTrees) w.backTrees[1].visible = false;
       w.group.add(a.root);
       this.decorAmbrose = a;
       if (L.chapter === 3) {

@@ -398,25 +398,25 @@ Starts at **dawn**. Shortest solution: **7 actions** (124 reachable states).
 **Teaches:** Ambrose walks only in sunlight — and his shell casts shade wherever he goes.
 
 ```
-.2..AD
-22....
-2....G
+DA..2.
+....22
+G....2
 ......
 ```
 
-Starts at **early morning**. Shortest solution: **6 actions** (350 reachable states).
+Starts at **late afternoon**. Shortest solution: **6 actions** (350 reachable states).
 
-1. Drag the sun to **dawn**.
-2. Walk **Dot** to tile (3,1).
-3. Drag the sun to **early morning**.
-4. Tap **Ambrose**, then tile (4,2).
-5. Drag the sun to **dawn**.
+1. Drag the sun to **dusk**.
+2. Walk **Dot** to tile (2,1).
+3. Drag the sun to **late afternoon**.
+4. Tap **Ambrose**, then tile (1,2).
+5. Drag the sun to **dusk**.
 6. Walk **Dot** to the **moon stone**.
 
 | Hint | Text |
 |---|---|
 | 1 · nudge | Tap Ambrose to choose him, then tap a sunny tile. Where would his shadow help most? |
-| 2 · insight | Get Dot into the hedge shade, then walk Ambrose down beside the moon stone. At dawn his shadow covers it. |
+| 2 · insight | Get Dot into the hedge shade at dusk, then walk Ambrose down beside the moon stone. At dusk his shadow covers it. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ### 4-2 · A Walking Parasol
@@ -424,28 +424,28 @@ Starts at **early morning**. Shortest solution: **6 actions** (350 reachable sta
 **Teaches:** Ambrose is a parasol that walks. Move him, then move Dot into the shade he brings.
 
 ```
-....A.
+.A....
 ......
-..G...
-2.....
-2.....
-....2D
-....2.
+...G..
+.....2
+.....2
+D2....
+.2....
 ```
 
-Starts at **early morning**. Shortest solution: **6 actions** (708 reachable states).
+Starts at **late afternoon**. Shortest solution: **6 actions** (708 reachable states).
 
-1. Tap **Ambrose**, then tile (3,4).
-2. Drag the sun to **dawn**.
-3. Walk **Dot** to tile (2,3).
-4. Drag the sun to **early morning**.
-5. Tap **Ambrose**, then tile (1,2).
+1. Tap **Ambrose**, then tile (2,4).
+2. Drag the sun to **dusk**.
+3. Walk **Dot** to tile (3,3).
+4. Drag the sun to **late afternoon**.
+5. Tap **Ambrose**, then tile (4,2).
 6. Walk **Dot** to the **moon stone**.
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Ambrose's shadow falls to his right in the morning. Who needs it, and where? |
-| 2 · insight | Send Ambrose down first; use his dawn shadow to bring Dot up; then walk him over beside the moon stone. |
+| 1 · nudge | This late in the day, Ambrose's shadow falls to his left. Who needs it, and where? |
+| 2 · insight | Send Ambrose down first; use his dusk shadow to bring Dot up; then walk him over beside the moon stone. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ### 4-3 · How Friends Work
@@ -453,31 +453,31 @@ Starts at **early morning**. Shortest solution: **6 actions** (708 reachable sta
 **Teaches:** Take turns: one friend walks in the light, the other in the shade, both going the same way.
 
 ```
-.U.A2.
-....2.
-..2.D.
-.G2...
+.2A.U.
+.2....
+.D.2..
+...2G.
 ......
 ......
 ..~~..
 ```
 
-Starts at **early morning**. Shortest solution: **9 actions** (1517 reachable states).
+Starts at **late afternoon**. Shortest solution: **9 actions** (1517 reachable states).
 
-1. Tap **Ambrose**, then tile (2,1).
-2. Walk **Dot** to tile (3,0).
-3. Tap **Ambrose**, then tile (0,0).
-4. Drag the sun to **dawn**.
-5. Walk **Dot** to tile (1,0).
+1. Tap **Ambrose**, then tile (3,1).
+2. Walk **Dot** to tile (2,0).
+3. Tap **Ambrose**, then tile (5,0).
+4. Drag the sun to **dusk**.
+5. Walk **Dot** to tile (4,0).
 6. Drag the sun to **noon**.
-7. Tap **Ambrose**, then tile (2,0).
-8. Drag the sun to **dusk**.
+7. Tap **Ambrose**, then tile (3,0).
+8. Drag the sun to **dawn**.
 9. Walk **Dot** to the **moon stone**.
 
 | Hint | Text |
 |---|---|
 | 1 · nudge | Dot will need the parasol at noon — and Ambrose on the right side of it afterwards. |
-| 2 · insight | Shuffle Ambrose and Dot up to the top row, hide Dot under the parasol for noon, then have Ambrose stand beside it as evening comes. |
+| 2 · insight | Shuffle Ambrose and Dot along the top row, hide Dot under the parasol for noon, then have Ambrose stand beside it while you swing the sun all the way back to dawn. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ### 4-4 · The Long Afternoon
@@ -485,31 +485,31 @@ Starts at **early morning**. Shortest solution: **9 actions** (1517 reachable st
 **Teaches:** Plan Ambrose's walk around Dot's: he goes first, and last.
 
 ```
-...U.D
-...2..
-~~.2..
-G....A
-.2....
-.2....
+D.U...
+..2...
+..2.~~
+A....G
+....2.
+....2.
 ......
 ```
 
-Starts at **early morning**. Shortest solution: **9 actions** (1495 reachable states).
+Starts at **late afternoon**. Shortest solution: **9 actions** (1495 reachable states).
 
-1. Tap **Ambrose**, then tile (2,0).
-2. Drag the sun to **dawn**.
-3. Walk **Dot** to tile (3,0).
+1. Tap **Ambrose**, then tile (3,0).
+2. Drag the sun to **dusk**.
+3. Walk **Dot** to tile (2,0).
 4. Drag the sun to **noon**.
-5. Tap **Ambrose**, then tile (4,0).
-6. Drag the sun to **dusk**.
-7. Walk **Dot** to tile (2,1).
-8. Tap **Ambrose**, then tile (3,3).
+5. Tap **Ambrose**, then tile (1,0).
+6. Drag the sun to **dawn**.
+7. Walk **Dot** to tile (3,1).
+8. Tap **Ambrose**, then tile (2,3).
 9. Walk **Dot** to the **moon stone**.
 
 | Hint | Text |
 |---|---|
 | 1 · nudge | The parasol at the top is where Dot waits out noon. |
-| 2 · insight | Ambrose goes up beside the parasol first, then over to the right at noon, and finally down to shade the way to the moon stone. |
+| 2 · insight | Ambrose goes up beside the parasol first, then over to the left at noon, and finally down to shade the way to the moon stone. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ---

@@ -22,11 +22,18 @@ const IGNORE = [/GL Driver Message/, /GPU stall/, /WebGL: INVALID/i, /swiftshade
   const logic = await import(path.resolve(__dirname, '../../src/logic/solver.js'));
   const lvl = await import(path.resolve(__dirname, '../../src/logic/level.js'));
   const rules = await import(path.resolve(__dirname, '../../src/logic/rules.js'));
-  const { LEVELS } = await import(path.resolve(__dirname, '../../src/content/levels.js'));
-  const parsed = new Map(LEVELS.map((d) => [d.id, lvl.parseLevel(d)]));
+  // Level definitions come from the running page (never from src), so the bot always solves the
+  // exact build it is playing.
+  const parsed = new Map();
 
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await browser.newContext({ ...devices[deviceName], deviceScaleFactor: 1 });
+  if (args.includes('--fast')) {
+    // Reduced motion + low quality: instant captions, quicker transitions. Same input path.
+    await ctx.addInitScript(() => {
+      try { localStorage.setItem('sun-who-kept-a-shadow.v1', JSON.stringify({ settings: { reducedMotion: true, quality: 'low', sound: false } })); } catch {}
+    });
+  }
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   const errors = [];
@@ -83,10 +90,11 @@ const IGNORE = [/GL Driver Message/, /GPU stall/, /WebGL: INVALID/i, /swiftshade
     if (s.caption) {
       if (!shotDone.has('cap-' + s.level)) { shotDone.add('cap-' + s.level); await page.waitForTimeout(900); await snap(`dialogue-${s.level || 'end'}`); }
       await tap(vp.width / 2, vp.height * 0.45);
-      await page.waitForTimeout(140);
+      await page.waitForTimeout(args.includes('--fast') ? 60 : 140);
       continue;
     }
     if (s.mode === 'play' && s.state && !s.busy && !s.locked && !s.won) {
+      if (!parsed.has(s.level)) parsed.set(s.level, lvl.parseLevel(await g((id) => window.__game.levels.find((l) => l.id === id), s.level)));
       const L = parsed.get(s.level);
       if (s.level !== lastLevel) { lastLevel = s.level; await page.waitForTimeout(500); await snap(`level-${s.level}`); }
       const sol = logic.solve(L, s.state, { maxStates: 200000 });
