@@ -41,7 +41,7 @@ export class Puzzle {
     const s = this.state;
     const shade = shadeMap(this.L, s);
     const reach = this.selected === 'amb' ? ambroseTargets(this.L, s) : dotTargets(this.L, s);
-    this.world.setOverlay({ shade, reachable: new Set(reach.keys()), hint: this.hintTile, path: null });
+    this.world.setOverlay({ shade, reachable: this.locked ? new Set() : new Set(reach.keys()), hint: this.hintTile, path: null });
     this.range = sunRange(this.L, s);
     this.ui.hudButtons({ undo: this.undoStack.length > 0 && !this.won, hintBreathe: performance.now() - this.lastProgress > 120000 && !this.won, interactive: !this.locked });
   }

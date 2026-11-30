@@ -107,7 +107,7 @@ const OVERLAY_FRAG = /* glsl */ `
     float tw = smoothstep(0.92, 1.0, sin(uTime * 1.7 + sp * 40.0)) * step(0.5, sp);
     a += inside * shade * tw * smoothstep(0.08, 0.0, length(f - vec2(sp - 0.5, fract(sp * 7.0) - 0.5) * 0.6)) * 0.9;
     // reachable tiles: soft glow ring
-    a += border * s.g * 0.3;
+    a += border * s.g * 0.3 * (1.0 - uNight);
     col = mix(col, vec3(0.7, 0.62, 1.0), s.g * border * 0.8);
     // hint / target pulse
     float pulse = 0.5 + 0.5 * sin(uTime * 6.0);
@@ -116,6 +116,7 @@ const OVERLAY_FRAG = /* glsl */ `
     // path preview
     col = mix(col, vec3(0.85, 0.8, 1.0), s.a);
     a = max(a, inside * s.a * 0.45);
+    a *= 1.0 - uNight * 0.85;
     // faint tile corners everywhere for legibility
     vec2 c = abs(f);
     float corner = step(0.47, max(c.x, c.y)) * step(0.4, min(c.x, c.y)) * 0.08;
@@ -179,7 +180,7 @@ export class World {
     this.oz = -L.H / 2;
     const r = rng(L.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
     const G = this.group;
-    const margin = { l: 0.7, r: 0.7, back: 0.9, front: 1.7 };
+    const margin = { l: 0.7, r: 0.7, back: 1.2, front: 1.2 };
     this.margin = margin;
     this.bounds = { x0: this.ox - margin.l, x1: -this.ox + margin.r, z0: this.oz - margin.back, z1: -this.oz + margin.front };
 
@@ -420,19 +421,23 @@ export class World {
       add(theme.name === 'hollow' ? P.mesh(new THREE.SphereGeometry(0.12, 6, 4), toon('#f4f8ff')) : P.grassTuft(theme.grass2, i * 31), x, z, false);
     }
     // a couple of back-corner trees frame the scene
+    this.backTrees = [];
     for (const s of [-1, 1]) {
       const t = P.tree(theme, s > 0 ? 91 : 37);
       t.scale.setScalar(0.85);
       add(t, s * (-this.ox + margin.l * 0.35), this.oz - margin.back * 0.5, true);
+      this.backTrees.push(t);
     }
   }
 
   /** Place a story character (e.g. Horace) in the front margin. */
   placeHorace() {
     const h = makeHorace();
-    h.root.position.set(this.ox + 0.7, 0, -this.oz + 0.95);
-    h.root.scale.setScalar(1.25);
-    h.root.rotation.y = 0.2;
+    // back-left corner, where captions never cover him; his shadow stays in the back margin
+    h.root.position.set(this.ox - this.margin.l * 0.2, 0, this.oz - this.margin.back * 0.45);
+    h.root.scale.setScalar(1.3);
+    h.root.rotation.y = 0.35;
+    if (this.backTrees) this.backTrees[0].visible = false;
     h.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.layers.enable(PROXY_LAYER); } });
     this.group.add(h.root);
     this.horace = h;

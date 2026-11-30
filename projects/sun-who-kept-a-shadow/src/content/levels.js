@@ -1,7 +1,9 @@
 // Level data. Map legend lives in src/logic/level.js. Row 0 is the far side of the diorama.
 // Every level is solved by `npm run verify:puzzles`; docs/puzzles.md explains each one.
 export const LEVELS = [
-  { id: '1-1', chapter: 1, name: 'First Light', start: { sun: 0 }, map: [
+  { id: '1-1', chapter: 1, name: 'First Light', start: { sun: 0 }, insight: 'Moving the sun moves the shade, and pieces of shade can join into a path.',
+    hints: ['Shadows slide when the sun moves. Drag slowly and watch the violet tiles change.', 'Nudge the sun one step to the right. The hedge shadows will join up to the moon stone.'],
+    map: [
     '......',
     'U.G...',
     '2.....',
@@ -10,7 +12,9 @@ export const LEVELS = [
     '2D....',
     '......',
   ] },
-  { id: '1-2', chapter: 1, name: 'The Long Way Round', start: { sun: 0 }, map: [
+  { id: '1-2', chapter: 1, name: 'The Long Way Round', start: { sun: 0 }, insight: 'The sun can never shine where Dot stands — so park Dot somewhere that stays shady before a big swing.',
+    hints: ['You can\'t drag the sun across Dot. Is there a spot that stays shady all day long?', 'The parasol between the two hedges is shady all day. Walk Dot under it, then swing the sun all the way to the afternoon.'],
+    map: [
     '......',
     '...2..',
     '.G.2..',
@@ -19,7 +23,9 @@ export const LEVELS = [
     '.2.D..',
     '.22...',
   ] },
-  { id: '1-3', chapter: 1, name: 'High Noon', start: { sun: 0 }, map: [
+  { id: '1-3', chapter: 1, name: 'High Noon', start: { sun: 0 }, insight: 'Near noon, shadows hide right under things. A parasol\'s shade slides along as the sun moves.',
+    hints: ['At noon, almost nothing casts a shadow — except things with a roof.', 'Hop from parasol shade to parasol shade, moving the sun a little each time. The middle parasol is shady for longest.'],
+    map: [
     '.......',
     '.......',
     '.....2.',
@@ -28,7 +34,9 @@ export const LEVELS = [
     '.......',
     '.......',
   ] },
-  { id: '1-4', chapter: 1, name: 'The Garden Gate', start: { sun: 0 }, map: [
+  { id: '1-4', chapter: 1, name: 'The Garden Gate', start: { sun: 0 }, insight: 'Combine it: shelter for the swing, then the long evening shadows.',
+    hints: ['The moon stone is far to the left. Which time of day makes shadows stretch left?', 'Shelter Dot under the parasol between the hedges, push the sun right to evening, then walk along the long shadows — easing the sun back a step at the end.'],
+    map: [
     '......',
     '.33D..',
     'G.33..',
@@ -38,21 +46,28 @@ export const LEVELS = [
     '..2.2.',
     '....2.',
   ] },
-  { id: '2-1', chapter: 2, name: 'Sprout', start: { sun: 0 }, map: [
+  { id: '2-1', chapter: 2, name: 'Sprout', start: { sun: 0 }, insight: 'Light can make shade: a sunlit seed sprouts into a sunflower, and sunflowers cast shadows.',
+    hints: ['That seed is hiding in the hedge\'s shadow. What would happen if the sun found it?', 'Raise the sun until the seed sprouts, then bring it back to dawn: the new sunflower\'s long shadow reaches the moon stone.'],
+    tutorial: 'Seeds sprout in sunlight — and sunflowers cast shade.',
+    map: [
     '.......',
     '2.s...G',
     '2......',
     '2D.....',
     '.......',
   ] },
-  { id: '2-2', chapter: 2, name: 'Not Yet, Darling', start: { sun: 0 }, map: [
+  { id: '2-2', chapter: 2, name: 'Not Yet, Darling', start: { sun: 0 }, insight: 'A sprout is also a wall. Walk past a seed before you grow it.',
+    hints: ['Seeds are just soil until they sprout. Then they\'re a very large flower standing in your way.', 'Walk Dot past the seed first, right to the end of the shade. Only then move the sun.'],
+    map: [
     '.......',
     '~~~~~~~',
     '2DUs..G',
     '~~~~~~~',
     '.......',
   ] },
-  { id: '2-3', chapter: 2, name: 'In Her Shadow', start: { sun: 0 }, map: [
+  { id: '2-3', chapter: 2, name: 'In Her Shadow', start: { sun: 0 }, insight: 'The taller the flower, the farther its head throws shade. Gloria\'s reaches a long way.',
+    hints: ['Sunflowers\' heads cast shade some distance away. Gloria is very tall.', 'Let the seed sprout while Dot hides by the hedge, cross on the dawn shadows, then raise the sun a step: Gloria\'s head shades the moon stone.'],
+    map: [
     '......',
     '2.....',
     '2.....',
@@ -61,7 +76,9 @@ export const LEVELS = [
     '2.....',
     '....2s',
   ] },
-  { id: '2-4', chapter: 2, name: 'The Patch Gate', start: { sun: 0 }, map: [
+  { id: '2-4', chapter: 2, name: 'The Patch Gate', start: { sun: 0 }, insight: 'Two seeds, two stepping stones: grow them while Dot hides, then climb their shadows.',
+    hints: ['Hide Dot low down by the hedges before you let the sun find the seeds.', 'Grow both seeds while Dot shelters by the hedge, then alternate between dawn and early morning to climb up the right side.'],
+    map: [
     '..2..G',
     '..2...',
     '.g....',
@@ -70,14 +87,19 @@ export const LEVELS = [
     '..2.D.',
     '..2...',
   ] },
-  { id: '3-1', chapter: 3, name: 'Thaw', start: { sun: 0 }, map: [
+  { id: '3-1', chapter: 3, name: 'Thaw', start: { sun: 0 }, insight: 'Sunlight melts ice — melting can clear a path.',
+    hints: ['The snowdrift blocks the way. The tall rock keeps it in shade, for now.', 'Lift the sun a step so the drift melts (Dot is safe by the rock), then bring it back to dawn and walk through.'],
+    tutorial: 'Ice melts when the sun can see its top.',
+    map: [
     '.......',
     '~~~~~~~',
     '4D..i.G',
     '~~~~~~~',
     '.......',
   ] },
-  { id: '3-2', chapter: 3, name: 'Cold Comfort', start: { sun: 0 }, map: [
+  { id: '3-2', chapter: 3, name: 'Cold Comfort', start: { sun: 0 }, insight: 'Ice melts the moment the sun can see its top. Tall rocks hide it; time of day decides when.',
+    hints: ['The ice in the bottom row is in your way. When does the sun first see the top of it?', 'Tuck Dot in beside the rocks on the left, lift the sun until the ice melts, then come back to dawn and walk down.'],
+    map: [
     '......',
     '4.....',
     '4.2.2.',
@@ -86,7 +108,9 @@ export const LEVELS = [
     '..4i..',
     '4GI...',
   ] },
-  { id: '3-3', chapter: 3, name: 'Lunch', start: { sun: 0 }, map: [
+  { id: '3-3', chapter: 3, name: 'Lunch', start: { sun: 0 }, insight: 'Different ice melts at different times — the farther from a tall rock, the sooner.',
+    hints: ['Before the sun climbs, Dot needs somewhere that stays shady.', 'Walk Dot into the shelter on the left before you raise the sun; once the ice melts, return to dawn.'],
+    map: [
     '......',
     '...2.G',
     '..4...',
@@ -95,7 +119,9 @@ export const LEVELS = [
     '......',
     '.4i...',
   ] },
-  { id: '3-4', chapter: 3, name: 'The Hollow Stair', start: { sun: 0 }, map: [
+  { id: '3-4', chapter: 3, name: 'The Hollow Stair', start: { sun: 0 }, insight: 'Melt first, then cross noon under a roof.',
+    hints: ['Some ice has to go before Dot can reach the parasol.', 'Raise the sun to melt the ice, drop it back to dawn and walk Dot to the parasol; then swing to the afternoon in two steps.'],
+    map: [
     '......',
     'G..4.I',
     '.4..i.',
@@ -105,13 +131,18 @@ export const LEVELS = [
     '...2..',
     '......',
   ] },
-  { id: '4-1', chapter: 4, name: 'Warm Legs', start: { sun: 1 }, map: [
+  { id: '4-1', chapter: 4, name: 'Warm Legs', start: { sun: 1 }, insight: 'Ambrose walks only in sunlight — and his shell casts shade wherever he goes.',
+    hints: ['Tap Ambrose to choose him, then tap a sunny tile. Where would his shadow help most?', 'Get Dot into the hedge shade, then walk Ambrose down beside the moon stone. At dawn his shadow covers it.'],
+    tutorial: 'Tap Ambrose, then a <b>sunny</b> tile. He only walks in the light.',
+    map: [
     '.2..AD',
     '22....',
     '2....G',
     '......',
   ] },
-  { id: '4-2', chapter: 4, name: 'A Walking Parasol', start: { sun: 1 }, map: [
+  { id: '4-2', chapter: 4, name: 'A Walking Parasol', start: { sun: 1 }, insight: 'Ambrose is a parasol that walks. Move him, then move Dot into the shade he brings.',
+    hints: ['Ambrose\'s shadow falls to his right in the morning. Who needs it, and where?', 'Send Ambrose down first; use his dawn shadow to bring Dot up; then walk him over beside the moon stone.'],
+    map: [
     '....A.',
     '......',
     '..G...',
@@ -120,7 +151,9 @@ export const LEVELS = [
     '....2D',
     '....2.',
   ] },
-  { id: '4-3', chapter: 4, name: 'How Friends Work', start: { sun: 1 }, map: [
+  { id: '4-3', chapter: 4, name: 'How Friends Work', start: { sun: 1 }, insight: 'Take turns: one friend walks in the light, the other in the shade, both going the same way.',
+    hints: ['Dot will need the parasol at noon — and Ambrose on the right side of it afterwards.', 'Shuffle Ambrose and Dot up to the top row, hide Dot under the parasol for noon, then have Ambrose stand beside it as evening comes.'],
+    map: [
     '.U.A2.',
     '....2.',
     '..2.D.',
@@ -129,12 +162,45 @@ export const LEVELS = [
     '......',
     '..~~..',
   ] },
-  { id: '4-4', chapter: 4, name: 'The Long Afternoon', start: { sun: 1 }, map: [
+  { id: '4-4', chapter: 4, name: 'The Long Afternoon', start: { sun: 1 }, insight: 'Plan Ambrose\'s walk around Dot\'s: he goes first, and last.',
+    hints: ['The parasol at the top is where Dot waits out noon.', 'Ambrose goes up beside the parasol first, then over to the right at noon, and finally down to shade the way to the moon stone.'],
+    map: [
     '...U.D',
     '...2..',
     '~~.2..',
     'G....A',
     '.2....',
+    '.2....',
+    '......',
+  ] },
+  { id: '5-1', chapter: 5, name: 'Faster, Ambrose', start: { sun: 1 },
+    insight: 'Take turns: park Dot first, then send your friend to stand exactly where the shade needs to be.',
+    hints: ['Ambrose can\'t walk in shade, and Dot can\'t walk in sun. Take turns.', 'At dawn, move Ambrose up out of the way and walk Dot over to the right. Then raise the sun so Ambrose can walk down beside the moon stone, and return to dawn.'],
+    map: [
+    'A.....',
+    '......',
+    '2Ds2..',
+    '...2..',
+    '.....G',
+  ] },
+  { id: '5-2', chapter: 5, name: 'The Pale One', start: { sun: 1 },
+    insight: 'Melt the way open while your friend keeps you covered — then swap places.',
+    hints: ['The ice is in the way, and only the late-morning sun can reach its top. Who will keep Dot shaded while it melts?', 'Walk Dot down beside the hedge, move Ambrose next to Dot so his shell covers it, melt the ice, then walk Ambrose down to shade the moon stone.'],
+    map: [
+    '.AD...',
+    '.2.s..',
+    '......',
+    '4.I2..',
+    '..G2..',
+  ] },
+  { id: '5-3', chapter: 5, name: 'The Dark Noon', start: { sun: 0 }, lean: { dx: 1, dz: 0 }, eclipseStop: 3,
+    insight: 'Everything at once — then the one move the game taught you never to make: go to noon, and go dark.',
+    hints: ['The moon waits at noon. Dot must be on the summit stone — in shade — when the sun goes to meet her.', 'Let the sun melt the snow and wake the seed, come back to dawn, ask Gloria to lean (Dot must be beside her), then climb to the summit and drag the sun into the moon.'],
+    tutorial: 'Gloria can lean, once. Tap her when Dot is beside her.',
+    map: [
+    '....2.',
+    '..g.G2',
+    '4Dis..',
     '.2....',
     '......',
   ] },

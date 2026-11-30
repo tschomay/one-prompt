@@ -40,7 +40,7 @@ export const SHAPES = {
   gloria: (x, z, lean) => lean
     ? [
         { type: 'cyl', cx: x + 0.5, cz: z + 0.5, r: 0.12, y0: 0, y1: 0.9 },
-        { type: 'ell', cx: x + 0.5 + lean.dx * 0.95, cy: 1.15, cz: z + 0.5 + lean.dz * 0.95, rx: 0.58, ry: 0.58, rz: 0.58 },
+        { type: 'ell', cx: x + 0.5 + lean.dx * 1.0, cy: 1.0, cz: z + 0.5 + lean.dz * 1.0, rx: 0.64, ry: 0.64, rz: 0.64 },
       ]
     : [
         { type: 'cyl', cx: x + 0.5, cz: z + 0.5, r: 0.12, y0: 0, y1: 1.6 },

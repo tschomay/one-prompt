@@ -290,6 +290,7 @@ export function animateFlower(f, dt, t, sunDir, reduced) {
   const yaw = Math.atan2(sunDir.x, sunDir.z + 0.6);
   const pitch = -Math.asin(Math.min(0.9, sunDir.y)) * 0.6 + 0.25;
   let targetYaw = yaw;
+  if (f.talkT > 0 || f.swoonT > 0) targetYaw = yaw * 0.25; // turn to face us while talking
   if (f.huffT > 0) { f.huffT -= dt; targetYaw = yaw + Math.PI * 0.7; }
   f.pivot.rotation.y += (targetYaw - f.pivot.rotation.y) * (1 - Math.exp(-dt * 4));
   f.pivot.rotation.x += (pitch - f.pivot.rotation.x) * (1 - Math.exp(-dt * 4));

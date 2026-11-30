@@ -249,18 +249,25 @@ export function goalStone() {
 
 export function seedMound() {
   const g = new THREE.Group();
-  const m = new THREE.SphereGeometry(0.3, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
-  m.scale(1.1, 0.35, 1.1);
-  g.add(mesh(m, toon('#7a4d36')));
+  const m = new THREE.SphereGeometry(0.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+  m.scale(1.15, 0.42, 1.15);
+  g.add(mesh(m, toon('#b47a52')));
+  for (let i = 0; i < 5; i++) {
+    const peb = new THREE.SphereGeometry(0.03, 5, 4);
+    const a = i * 1.3;
+    peb.translate(Math.cos(a) * 0.2, 0.07, Math.sin(a) * 0.2);
+    g.add(mesh(peb, toon('#8a5a3c')));
+  }
   const tip = new THREE.Group();
   for (const s of [-1, 1]) {
-    const leaf = new THREE.SphereGeometry(0.07, 6, 4);
-    leaf.scale(1.6, 0.4, 0.8);
-    leaf.translate(s * 0.07, 0.15, 0);
-    tip.add(mesh(leaf, toon('#7cc46a')));
+    const leaf = new THREE.SphereGeometry(0.09, 8, 5);
+    leaf.scale(1.7, 0.45, 0.9);
+    leaf.rotateZ(s * 0.35);
+    leaf.translate(s * 0.1, 0.24, 0);
+    tip.add(mesh(leaf, toon('#8fd66f')));
   }
-  const stalk = new THREE.CylinderGeometry(0.012, 0.012, 0.12, 4);
-  stalk.translate(0, 0.08, 0);
+  const stalk = new THREE.CylinderGeometry(0.018, 0.018, 0.2, 5);
+  stalk.translate(0, 0.14, 0);
   tip.add(mesh(stalk, toon('#5aa04e')));
   tip.name = 'tip';
   g.add(tip);

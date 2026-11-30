@@ -69,6 +69,7 @@ for (const def of LEVELS) {
     if (!variant('~fi', (r) => r.replace(/I/g, '2').replace(/i/g, '1'))) need.push('needs-melting');
   }
   if (L.start.amb >= 0 && !variant('~na', (r) => r.replace(/A/g, '.'))) need.push('needs-ambrose');
+  if (L.lean && !solve({ ...L, lean: null }, L.start, { maxStates: 100000 })) need.push('needs-lean');
   const minWanted = def.minActions ?? 0;
   const ok = sol.actions.length >= minWanted;
   if (!ok) failed++;
