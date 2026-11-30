@@ -52,7 +52,10 @@ export class Game {
       drag: (e) => this.onDrag(e),
       dragEnd: (e) => this.onDragEnd(e),
     });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.input.active = null; });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { this.input.active = null; this.audio.ctx?.suspend(); }
+      else if (this.audio.ctx && this.settings.sound) this.audio.ctx.resume();
+    });
     this.last = performance.now();
     this.t = 0;
     const loop = () => {
@@ -186,7 +189,7 @@ export class Game {
   // ---------------------------------------------------------------- screens
 
   async start() {
-    document.getElementById('boot')?.classList.add('gone');
+    setTimeout(() => document.getElementById('boot')?.classList.add('gone'), 30);
     // Test/dev hooks: ?level=2-3 jumps straight into a puzzle; &story=0 skips its beats.
     const q = new URLSearchParams(location.search);
     this.skipStory = q.get('story') === '0';
@@ -202,11 +205,16 @@ export class Game {
     this.moon = null;
     this.ui.hudEl?.remove();
     this.ui.hudEl = null;
-    this.buildScene('1-1', { cast: true });
-    this.world.overlay.visible = false;
     this.audio.setMood('title');
     this.stage.post.u.uIris.value = 1.5;
     const hasProgress = Object.keys(this.save.completed).length > 0;
+    // Menu first (interactive immediately), diorama on the next frame.
+    requestAnimationFrame(() => {
+      if (this.mode !== 'title') return;
+      this.buildScene('1-1', { cast: true });
+      this.world.overlay.visible = false;
+      this.world.tint.visible = false;
+    });
     this.ui.title({ hasProgress, finished: this.save.finished }, {
       play: () => { this.audio.unlock(); this.audio.sfx('ui'); this.ui.clear(); this.playFrom(this.nextUnsolved()); },
       chapters: () => { this.audio.unlock(); this.audio.sfx('ui'); this.showChapters(); },
@@ -253,7 +261,10 @@ export class Game {
   buildScene(id, { cast = true, hideDot = false } = {}) {
     const L = this.parsed.get(id);
     this.chapter = L.chapter;
-    this.world.build(L, L.chapter);
+    const hideTrees = [];
+    if (cast && L.chapter === 1) hideTrees.push('left'); // Horace stands there
+    if (cast && ((L.chapter === 2 && L.gloria < 0) || L.chapter === 3)) hideTrees.push('right'); // Gloria / Ambrose
+    this.world.build(L, L.chapter, { hideTrees });
     this.stage.frame(this.world);
     this.decorGloria = null;
     this.decorAmbrose = null;
@@ -269,7 +280,6 @@ export class Game {
     if ((L.chapter === 2 || L.chapter === 5) && L.gloria < 0) {
       const g = makeGloria();
       g.root.position.set(-w.ox + 0.15, 0, L.chapter === 5 ? -w.oz + 0.75 : backZ);
-      if (L.chapter !== 5 && w.backTrees) w.backTrees[1].visible = false;
       g.leanTarget = undefined;
       g.root.scale.setScalar(L.chapter === 5 ? 0.8 : 1);
       if (L.chapter === 5) {
@@ -288,7 +298,6 @@ export class Game {
       const a = makeAmbrose();
       a.root.position.set(L.chapter === 5 ? w.ox + 0.3 : -w.ox + 0.05, 0, L.chapter === 5 ? -w.oz + 0.75 : backZ);
       a.root.rotation.y = L.chapter === 5 ? 0.6 : -0.5;
-      if (L.chapter === 3 && w.backTrees) w.backTrees[1].visible = false;
       w.group.add(a.root);
       this.decorAmbrose = a;
       if (L.chapter === 3) {
@@ -368,6 +377,7 @@ export class Game {
     const u = this.stage.post.u;
     if (u.uIris.value > 1) await this.iris(0, this.dotUv());
     this.ui.clearBarks();
+    this.script = null; // a previous scene's sunset/eclipse must never leak into a puzzle
     this.save.current = id;
     this.persist();
     const L = this.buildScene(id);

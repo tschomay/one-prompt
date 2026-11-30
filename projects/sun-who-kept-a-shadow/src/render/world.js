@@ -2,11 +2,43 @@
 // grid corner) map to world coordinates by centring the grid on the origin.
 import * as THREE from 'three';
 import { SHAPES, xz } from '../logic/level.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { THEMES, toon, rng, basic } from './materials.js';
 import * as P from './props.js';
 import { makeDot, animateDot, makeHorace, animateHorace, makeGloria, animateFlower, makeAmbrose, animateAmbrose, makeSprout } from './characters.js';
 
 const PROXY_LAYER = 1;
+
+/**
+ * Merge every static mesh into one mesh per (material, attribute layout, shadow flags, layers).
+ * Cuts draw calls by ~4x; dynamic things (Dot, sprouts, ice, friends, the goal) stay separate.
+ */
+function mergeStatic(root, target) {
+  root.updateMatrixWorld(true);
+  const buckets = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.visible) return;
+    const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone());
+    g.applyMatrix4(o.matrixWorld);
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
+    g.clearGroups();
+    const attrs = Object.keys(g.attributes).sort().join(',');
+    const key = `${o.material.uuid}|${attrs}|${o.castShadow}|${o.receiveShadow}|${o.layers.mask}`;
+    if (!buckets.has(key)) buckets.set(key, { mat: o.material, list: [], cast: o.castShadow, receive: o.receiveShadow, layers: o.layers.mask });
+    buckets.get(key).list.push(g);
+  });
+  for (const b of buckets.values()) {
+    const merged = mergeGeometries(b.list, false);
+    b.list.forEach((g) => g.dispose());
+    if (!merged) continue;
+    const m = new THREE.Mesh(merged, b.mat);
+    m.castShadow = b.cast;
+    m.receiveShadow = b.receive;
+    m.layers.mask = b.layers;
+    target.add(m);
+  }
+  root.traverse((o) => o.geometry?.dispose());
+}
 
 let groundTex = new Map();
 /** Soft blotchy noise so the lawn isn't a flat colour (multiplied with the theme colour). */
@@ -173,6 +205,7 @@ export class World {
 
   build(L, chapter, opts = {}) {
     this.dispose();
+    this.hideTrees = opts.hideTrees || [];
     this.L = L;
     this.chapter = chapter;
     const theme = (this.theme = THEMES[chapter] || THEMES[1]);
@@ -180,6 +213,7 @@ export class World {
     this.oz = -L.H / 2;
     const r = rng(L.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
     const G = this.group;
+    const S = (this.staticGroup = new THREE.Group()); // merged into a few meshes at the end
     const margin = { l: 0.7, r: 0.7, back: 1.2, front: 1.2 };
     this.margin = margin;
     this.bounds = { x0: this.ox - margin.l, x1: -this.ox + margin.r, z0: this.oz - margin.back, z1: -this.oz + margin.front };
@@ -213,13 +247,13 @@ export class World {
       col.set([tmp.r, tmp.g, tmp.b], i * 3);
     }
     body.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    G.add(P.mesh(body, toon('#ffffff', { vertexColors: true })));
+    S.add(P.mesh(body, toon('#ffffff', { vertexColors: true })));
     // hanging rocks under the floating island
     for (let i = 0; i < 9; i++) {
       const c = new THREE.ConeGeometry(0.25 + r() * 0.45, 0.6 + r() * 1.3, 6);
       c.rotateX(Math.PI);
       c.translate(cx + (r() - 0.5) * (w - 1.2), -1.4 - r() * 0.4, cz + (r() - 0.5) * (d - 1.2));
-      G.add(P.mesh(c, toon(i % 2 ? theme.soilDark : theme.soil)));
+      S.add(P.mesh(c, toon(i % 2 ? theme.soilDark : theme.soil)));
     }
 
     // ---- ground tiles (checker of two greens; soil, path, water handled per tile)
@@ -230,7 +264,7 @@ export class World {
     // the shape's normals point down after the flip; turn them up
     ground.index && ground.setIndex(Array.from(ground.index.array).reduce((a, v, i, arr) => (i % 3 === 0 ? a.concat([arr[i], arr[i + 2], arr[i + 1]]) : a), []));
     ground.computeVertexNormals();
-    G.add(P.mesh(ground, toon(theme.grass, { map: groundTexture(theme) })));
+    S.add(P.mesh(ground, toon(theme.grass, { map: groundTexture(theme) })));
     const tileGeo = new THREE.PlaneGeometry(1, 1);
     tileGeo.rotateX(-Math.PI / 2);
     const alt = toon(theme.grass2);
@@ -241,7 +275,7 @@ export class World {
       if ((t.x + t.z) % 2 === 0 && t.deco !== 'path') {
         const m = P.mesh(tileGeo, alt);
         m.position.copy(p);
-        G.add(m);
+        S.add(m);
       }
     });
     if (water.length) {
@@ -252,11 +286,11 @@ export class World {
         const wm = new THREE.Mesh(wg, this.waterMat);
         wm.position.set(p.x, -0.06, p.z);
         wm.receiveShadow = true;
-        G.add(wm);
+        S.add(wm);
         const bank = new THREE.BoxGeometry(1.0, 0.07, 1.0);
         const bm = P.mesh(bank, toon(theme.soilDark));
         bm.position.set(p.x, -0.1, p.z);
-        G.add(bm);
+        S.add(bm);
       }
     }
 
@@ -276,12 +310,13 @@ export class World {
           if (t.kind === 'ground' && r() < 0.3) obj = r() < 0.75 || theme.name === 'hollow' ? P.grassTuft(theme.name === 'hollow' ? '#c9d6f0' : theme.grass2, i) : P.flowers(theme, i * 3 + 1);
           if (obj) { obj.position.x += (r() - 0.5) * 0.5; obj.position.z += (r() - 0.5) * 0.5; obj.scale.setScalar(0.7); }
       }
-      if (obj) { obj.position.add(p); G.add(obj); }
+      if (obj) { obj.position.add(p); (t.deco === 'goal' ? G : S).add(obj); }
     });
-    for (const s of L.staticShapes) G.add(proxyFor(s, this.ox, this.oz));
+    for (const s of L.staticShapes) S.add(proxyFor(s, this.ox, this.oz));
 
     // ---- decor in the margins (front/back can cast: their shadows never reach the grid)
     this.decorate(theme, r, margin);
+    mergeStatic(S, G);
 
     // ---- dynamic objects
     this.seedViews = L.seeds.map((ti, k) => {
@@ -392,7 +427,7 @@ export class World {
   }
 
   decorate(theme, r, margin) {
-    const G = this.group;
+    const G = this.staticGroup;
     const L = this.L;
     const zBack = this.oz - margin.back * 0.55;
     const zFront = -this.oz + 0.45;
@@ -423,6 +458,7 @@ export class World {
     // a couple of back-corner trees frame the scene
     this.backTrees = [];
     for (const s of [-1, 1]) {
+      if ((this.hideTrees || []).includes(s < 0 ? 'left' : 'right')) continue;
       const t = P.tree(theme, s > 0 ? 91 : 37);
       t.scale.setScalar(0.85);
       add(t, s * (-this.ox + margin.l * 0.35), this.oz - margin.back * 0.5, true);
@@ -437,7 +473,6 @@ export class World {
     h.root.position.set(this.ox - this.margin.l * 0.2, 0, this.oz - this.margin.back * 0.45);
     h.root.scale.setScalar(1.3);
     h.root.rotation.y = 0.35;
-    if (this.backTrees) this.backTrees[0].visible = false;
     h.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.layers.enable(PROXY_LAYER); } });
     this.group.add(h.root);
     this.horace = h;

@@ -165,7 +165,7 @@ body.left-handed .skip { right: auto; left: 12px; }
 @keyframes swipe { 0%, 100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
 
 /* ---------- credits ---------- */
-.credits { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; cursor: pointer; }
+.credits { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; cursor: pointer; background: linear-gradient(180deg, rgba(14,10,30,0.55), rgba(14,10,30,0.82)); }
 .credits .roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; padding: 0 24px; animation: roll 46s linear forwards; font-family: var(--display); }
 .credits h2 { font-size: 40px; font-weight: 600; margin: 0 0 8px; }
 .credits h3 { font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; font-family: var(--body); opacity: 0.75; margin: 44px 0 8px; }
@@ -178,7 +178,8 @@ body.left-handed .skip { right: auto; left: 12px; }
 
 /* ---------- reduced motion ---------- */
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-body.reduced-motion .credits .roll { animation: none; position: static; padding-top: 20px; overflow-y: auto; height: 100%; }
+body.reduced-motion .credits .roll { animation: none; position: static; padding: calc(30px + var(--safe-t)) 24px 0; }
 body.reduced-motion .credits { overflow-y: auto; touch-action: pan-y; }
+body.reduced-motion .credits .end { margin-top: 20px; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

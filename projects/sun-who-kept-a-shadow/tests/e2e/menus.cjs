@@ -1,0 +1,60 @@
+// Screenshot the menus and check the save/continue + hint + pause flows. node tests/e2e/menus.cjs [url]
+const { chromium, devices } = require('playwright');
+const fs = require('fs');
+const url = process.argv[2] || 'http://localhost:4173/';
+const out = 'test-results/menus';
+fs.mkdirSync(out, { recursive: true });
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('sun-who-kept-a-shadow.v1', JSON.stringify({ completed: { '1-1': true, '1-2': true, '1-3': true, '1-4': true, '2-1': true }, current: '2-2', settings: {} })); } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const ok = (c, msg) => { if (!c) errors.push('FAIL: ' + msg); else console.log('ok  ' + msg); };
+  await page.goto(url);
+  await page.waitForSelector('.title-screen');
+  ok(await page.locator('[data-a=play]').innerText() === 'Continue', 'title offers Continue when there is progress');
+  await page.click('[data-a=chapters]');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/chapters.png` });
+  ok(await page.locator('.pip.done').count() === 5, 'chapter select shows 5 solved puzzles');
+  ok(await page.locator('.chapter-card.locked').count() === 3, 'chapters 3-5 are locked');
+  await page.click('[data-a=back]');
+  await page.click('[data-a=settings]');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/settings.png` });
+  await page.click('[data-k=caption] [data-v=XL]');
+  await page.click('[data-k=hand] [data-v=left]');
+  ok(await page.evaluate(() => document.body.classList.contains('left-handed')), 'handedness mirrors the UI');
+  ok(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--cap-size').trim() === '28px'), 'caption size applies');
+  await page.click('[data-a=back]');
+  await page.click('[data-a=play]');
+  await page.waitForTimeout(1500);
+  ok(await page.evaluate(() => window.__game.puzzle?.L.id === '2-2' || document.querySelector('.chapter-card-overlay') !== null), 'Continue resumes at 2-2');
+  // skip any card/dialogue
+  for (let i = 0; i < 40; i++) { const m = await page.evaluate(() => window.__game.mode); if (m === 'play') break; await page.mouse.click(195, 380); await page.waitForTimeout(250); }
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${out}/play-left-handed-xl.png` });
+  await page.click('[data-a=hint]');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/hint-1.png` });
+  await page.click('[data-a=more]');
+  await page.waitForTimeout(300);
+  await page.click('[data-a=show]');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${out}/hint-3.png` });
+  ok(await page.evaluate(() => window.__game.puzzle.hintTile !== undefined || window.__game.puzzle.ghost !== null), 'tier-3 hint marks a tile or a sun ghost');
+  await page.click('[data-a=menu]');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/pause.png` });
+  await page.click('[data-a=resume]');
+  // reload: settings and progress persist
+  await page.reload();
+  await page.waitForSelector('.title-screen');
+  ok(await page.evaluate(() => document.body.classList.contains('left-handed')), 'settings persist across reload');
+  console.log(errors.length ? errors.join('\n') : 'no errors');
+  await browser.close();
+  process.exit(errors.length ? 1 : 0);
+})();

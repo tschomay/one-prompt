@@ -142,8 +142,8 @@ export class UI {
           <button class="icon-btn" data-a="menu" aria-label="Menu">${ICONS.menu}</button>
           <div class="spacer"></div>
           <button class="icon-btn" data-a="hint" aria-label="Hint">${ICONS.hint}</button>
-          <button class="icon-btn" data-a="undo" aria-label="Undo">${ICONS.undo}</button>
           <button class="icon-btn" data-a="reset" aria-label="Restart puzzle">${ICONS.reset}</button>
+          <button class="icon-btn" data-a="undo" aria-label="Undo">${ICONS.undo}</button>
         </div>
       </div></div>`);
     el.addEventListener('click', (e) => {

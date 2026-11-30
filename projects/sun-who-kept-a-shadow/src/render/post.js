@@ -154,6 +154,8 @@ export class Post {
     r.setRenderTarget(T.scene);
     r.clear();
     r.render(scene, camera);
+    if (!this.firstFrame) { this.firstFrame = true; performance.mark('first-frame'); }
+    this.stats = { calls: r.info.render.calls, triangles: r.info.render.triangles, textures: r.info.memory.textures, geometries: r.info.memory.geometries };
     const needHalf = this.quality.blur || this.quality.bloom;
     if (needHalf) {
       this.copyMat.uniforms.tInput.value = T.scene.texture;

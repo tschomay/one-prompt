@@ -323,7 +323,7 @@ export function makeAmbrose() {
   }
   nonIdx.setAttribute('color', new THREE.BufferAttribute(col, 3));
   nonIdx.computeVertexNormals();
-  const shellMat = new THREE.MeshToonMaterial({ vertexColors: true, flatShading: true });
+  const shellMat = new THREE.MeshToonMaterial({ vertexColors: true }); // non-indexed geometry → faceted normals
   const shell = mesh(nonIdx, shellMat);
   shell.position.y = 0.16;
   bodyG.add(shell);

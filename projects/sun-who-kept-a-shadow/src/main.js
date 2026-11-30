@@ -12,6 +12,7 @@ function webglOk() {
   } catch { return false; }
 }
 
+performance.mark('main-start');
 const boot = document.getElementById('boot');
 if (!webglOk()) {
   boot.querySelector('p').textContent = 'This game needs WebGL, which this browser has turned off. Try another browser?';
