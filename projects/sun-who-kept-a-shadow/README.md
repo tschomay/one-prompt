@@ -5,6 +5,8 @@ turns; every shadow in the world swings with it. A small round shadow named **Do
 where there is shade — and your light is the one thing that can hurt it. Five chapters, nineteen
 puzzles, about forty minutes, and an ending you make with your own thumb.
 
+![Four chapters of The Sun Who Kept a Shadow](docs/media/hero.jpg)
+
 - **Play:** **<https://sun-who-kept-a-shadow.vercel.app>** (phone, portrait, one thumb)
 - **Docs:** [pitch](docs/pitch.md) · [design](docs/design.md) · [story](docs/story.md) ·
   [puzzles](docs/puzzles.md) · [vertical-slice review](docs/slice-review.md) ·
