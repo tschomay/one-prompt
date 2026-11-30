@@ -1,0 +1,2264 @@
+{
+  "schema_version": "1.0",
+  "package_version": 1,
+  "story_id": "sun-who-kept-a-shadow",
+  "metadata": {
+    "title": "The Sun Who Kept a Shadow",
+    "period": "A timeless English-ish countryside of walled gardens and orchards; no machines louder than a wheelbarrow.",
+    "theme": "Love sometimes means making room — and sometimes it means going dark so someone else can go home."
+  },
+  "characters": [
+    {
+      "id": "narrator",
+      "name": "",
+      "color": "#f3e6c8",
+      "voice": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "dot",
+      "name": "Dot",
+      "color": "#b9a7ff",
+      "voice": {
+        "kind": "blip",
+        "base": 640,
+        "spread": 180,
+        "wave": "triangle",
+        "rate": 0.055
+      }
+    },
+    {
+      "id": "horace",
+      "name": "Horace",
+      "color": "#e9c98f",
+      "voice": {
+        "kind": "blip",
+        "base": 150,
+        "spread": 40,
+        "wave": "square",
+        "rate": 0.07
+      }
+    },
+    {
+      "id": "gloria",
+      "name": "Gloria",
+      "color": "#ffcf4a",
+      "voice": {
+        "kind": "blip",
+        "base": 520,
+        "spread": 260,
+        "wave": "sine",
+        "rate": 0.06,
+        "vibrato": 9
+      }
+    },
+    {
+      "id": "ambrose",
+      "name": "Ambrose",
+      "color": "#a6c98a",
+      "voice": {
+        "kind": "blip",
+        "base": 95,
+        "spread": 20,
+        "wave": "sine",
+        "rate": 0.14
+      }
+    },
+    {
+      "id": "sprout",
+      "name": "A sprout",
+      "color": "#ffe27a",
+      "voice": {
+        "kind": "blip",
+        "base": 900,
+        "spread": 200,
+        "wave": "triangle",
+        "rate": 0.045
+      }
+    },
+    {
+      "id": "moon",
+      "name": "The Moon",
+      "color": "#dfe7ff",
+      "voice": {
+        "kind": "blip",
+        "base": 330,
+        "spread": 30,
+        "wave": "sine",
+        "rate": 0.11
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "f_every_shadow_belongs",
+      "statement": "Every shadow belongs to something.",
+      "caused_by": []
+    },
+    {
+      "id": "f_dot_lost",
+      "statement": "Dot has forgotten what it belongs to.",
+      "caused_by": []
+    },
+    {
+      "id": "f_dot_round",
+      "statement": "Dot is round, and nothing round in the garden casts a shadow.",
+      "caused_by": []
+    },
+    {
+      "id": "f_only_sun_makes_shadows",
+      "statement": "Only the sun can make a shadow.",
+      "caused_by": []
+    },
+    {
+      "id": "f_dot_wave",
+      "statement": "Dot gives the sun a small, shy wave when it is grateful.",
+      "caused_by": []
+    },
+    {
+      "id": "f_dot_stars",
+      "statement": "There are stars inside Dot.",
+      "caused_by": []
+    },
+    {
+      "id": "f_dark_noon_happened",
+      "statement": "Long ago the garden went dark at noon, and Horace lost his shadow for a few minutes.",
+      "caused_by": []
+    },
+    {
+      "id": "f_horace_schedule",
+      "statement": "Horace wishes the sun would keep to a schedule.",
+      "caused_by": []
+    },
+    {
+      "id": "f_gloria_never_looks_away",
+      "statement": "Gloria has never once looked away from the sun.",
+      "caused_by": []
+    },
+    {
+      "id": "f_dot_not_sunflower",
+      "statement": "Dot does not fit a sunflower's shadow.",
+      "caused_by": []
+    },
+    {
+      "id": "f_pale_one",
+      "statement": "Long ago 'the Pale One' stood in front of the sun at noon and the whole world went dark.",
+      "caused_by": []
+    },
+    {
+      "id": "f_gloria_will_face_you",
+      "statement": "Gloria promises to be facing the sun when it comes back.",
+      "caused_by": []
+    },
+    {
+      "id": "f_ambrose_seen_dot_kind",
+      "statement": "Ambrose has seen Dot's kind before.",
+      "caused_by": []
+    },
+    {
+      "id": "f_dot_pulled_up",
+      "statement": "Dot feels a string pulling it upward, stronger as the day goes on.",
+      "caused_by": []
+    },
+    {
+      "id": "f_round_shadow_from_sky",
+      "statement": "At the Dark Noon a great round shadow came down over the hills and then went back up to the moon.",
+      "caused_by": [
+        "f_dark_noon_happened"
+      ]
+    },
+    {
+      "id": "f_dot_is_moon_shadow",
+      "statement": "Dot is a piece of the moon's shadow, left behind in a garden at the last eclipse.",
+      "caused_by": [
+        "f_round_shadow_from_sky",
+        "f_dot_round",
+        "f_dot_stars",
+        "f_ambrose_seen_dot_kind"
+      ]
+    },
+    {
+      "id": "f_dark_noon_is_eclipse",
+      "statement": "The Dark Noon is an eclipse: the moon passing in front of the sun.",
+      "caused_by": [
+        "f_pale_one",
+        "f_dark_noon_happened",
+        "f_dot_is_moon_shadow"
+      ]
+    },
+    {
+      "id": "f_next_eclipse_tomorrow",
+      "statement": "The next Dark Noon is tomorrow at noon, on the hill above the orchard.",
+      "caused_by": []
+    },
+    {
+      "id": "f_going_home_means_leaving",
+      "statement": "If Dot goes home with the moon's shadow, it will always be on the far side of the moon from the sun.",
+      "caused_by": [
+        "f_dot_is_moon_shadow"
+      ]
+    },
+    {
+      "id": "f_leaving_the_egg",
+      "statement": "Ambrose didn't want to leave his egg; he left it anyway.",
+      "caused_by": []
+    },
+    {
+      "id": "f_sun_kept_dot",
+      "statement": "Dot belonged to the moon, but for one long day it was kept by the sun.",
+      "caused_by": [
+        "f_only_sun_makes_shadows",
+        "f_dot_is_moon_shadow"
+      ]
+    }
+  ],
+  "fabula": [
+    {
+      "id": "e01",
+      "when": "about a hundred years ago",
+      "event": "A total eclipse — the Dark Noon — passes over the hills. The moon's round shadow sweeps the land; stars come out at midday.",
+      "facts": [
+        "f_dark_noon_happened",
+        "f_round_shadow_from_sky",
+        "f_pale_one"
+      ]
+    },
+    {
+      "id": "e02",
+      "when": "the same noon",
+      "event": "Horace the sundial has no shadow and cannot tell the time. The birds never let him forget it.",
+      "facts": [
+        "f_dark_noon_happened"
+      ]
+    },
+    {
+      "id": "e03",
+      "when": "the same noon",
+      "event": "Gloria's grandmother, a sunflower, turns away from the sun for the first and only time.",
+      "facts": [
+        "f_pale_one"
+      ]
+    },
+    {
+      "id": "e04",
+      "when": "the same noon",
+      "event": "Young Ambrose, a tortoise, watches the round shadow lift back to the moon — all but a small piece, which snags in the Sundial Garden.",
+      "facts": [
+        "f_ambrose_seen_dot_kind",
+        "f_dot_is_moon_shadow"
+      ]
+    },
+    {
+      "id": "e05",
+      "when": "the century between",
+      "event": "The scrap of shadow sleeps under the garden bench, forgetting what it was. Ambrose counts the years between Dark Noons; tortoises are good at waiting.",
+      "facts": [
+        "f_dot_lost",
+        "f_next_eclipse_tomorrow"
+      ]
+    },
+    {
+      "id": "e06",
+      "when": "day 1, dawn",
+      "event": "The sun rises. The bench's shade shifts and the scrap wakes: round, starry, terrified of the light.",
+      "facts": [
+        "f_dot_round",
+        "f_dot_stars"
+      ]
+    },
+    {
+      "id": "e07",
+      "when": "day 1, morning",
+      "event": "Horace names it Dot. The sun begins moving the sky to make it a path.",
+      "facts": [
+        "f_only_sun_makes_shadows"
+      ]
+    },
+    {
+      "id": "e08",
+      "when": "day 1, late morning",
+      "event": "In the Sunflower Patch, Dot fails to fit Gloria's shadow. Gloria tells of the Pale One.",
+      "facts": [
+        "f_dot_not_sunflower",
+        "f_pale_one"
+      ]
+    },
+    {
+      "id": "e09",
+      "when": "day 1, noon",
+      "event": "In the Frost Hollow, the sun melts Ambrose free. He recognises Dot's kind and falls asleep mid-sentence. Dot begins to feel the moon's pull.",
+      "facts": [
+        "f_ambrose_seen_dot_kind",
+        "f_dot_pulled_up"
+      ]
+    },
+    {
+      "id": "e10",
+      "when": "day 1, afternoon",
+      "event": "In the orchard Ambrose finishes his sentence. Dot learns what it is, and that the moon's shadow returns tomorrow at noon.",
+      "facts": [
+        "f_dot_is_moon_shadow",
+        "f_next_eclipse_tomorrow",
+        "f_going_home_means_leaving"
+      ]
+    },
+    {
+      "id": "e11",
+      "when": "day 1, dusk",
+      "event": "The sun sets. Dot spends the night alone, under a rising moon.",
+      "facts": []
+    },
+    {
+      "id": "e12",
+      "when": "day 2, noon",
+      "event": "On the hilltop Gloria leans away from the sun for Dot's sake. The sun moves behind the moon. Dot goes home inside the eclipse.",
+      "facts": [
+        "f_sun_kept_dot"
+      ]
+    },
+    {
+      "id": "e13",
+      "when": "day 3, morning",
+      "event": "Horace, who once again lost his shadow at noon, finds he didn't mind.",
+      "facts": []
+    }
+  ],
+  "beats": [
+    {
+      "id": "b_prologue",
+      "order": 1,
+      "chapter": 1,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "1-1"
+      },
+      "location": "loc_sundial_garden",
+      "characters_present": [
+        "dot",
+        "horace"
+      ],
+      "dramatic_function": "Establish the sun as the player, Dot's fear of it, the garden's rules of light, and the question the story answers: what does Dot belong to?",
+      "reader_must_learn": [
+        "f_every_shadow_belongs",
+        "f_dot_lost",
+        "f_dot_round",
+        "f_only_sun_makes_shadows"
+      ],
+      "must_stay_hidden": [
+        "f_dot_is_moon_shadow"
+      ],
+      "pays_off": [],
+      "lines": [
+        {
+          "cmd": "sunDown"
+        },
+        {
+          "who": "narrator",
+          "text": "Every shadow belongs to something."
+        },
+        {
+          "who": "narrator",
+          "text": "This one had forgotten what."
+        },
+        {
+          "cmd": "waitSunrise",
+          "prompt": "Drag anywhere to rise."
+        },
+        {
+          "who": "dot",
+          "text": "AH. Bright! Very bright! Is it always this bright? Is that allowed?",
+          "emote": "shiver"
+        },
+        {
+          "who": "dot",
+          "text": "Oh no. Oh no no no. You're the SUN. You're looking right at me.",
+          "emote": "hide"
+        },
+        {
+          "who": "horace",
+          "text": "Ahem. It is SIX O'CLOCK and all is — who is that under my bench?",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "Nobody! Just a shadow. Of the bench. A regular bench shadow.",
+          "emote": "shiver"
+        },
+        {
+          "who": "horace",
+          "text": "The bench's shadow is bench-shaped. You, young thing, are round. Nothing round casts a shadow in this garden. I have checked. I check everything. I'm a sundial.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "…Then whose shadow am I?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "horace",
+          "text": "That is not my department. My department is the time. But if you want to find out, you'll have to cross the garden — and you'll need the sun's help.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "The SUN's? The sun is the one thing I'm not supposed to touch!",
+          "emote": "shiver"
+        },
+        {
+          "who": "horace",
+          "text": "Quite. But only the sun can make a shadow, you know. People forget that.",
+          "emote": "talk"
+        },
+        {
+          "who": "horace",
+          "text": "Sun — may I call you Sun? Sun. Kindly move along your arc, and the shade will move with you. And do try to be gentle. It's very small.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_1_1_end",
+      "order": 2,
+      "chapter": 1,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "1-1"
+      },
+      "location": "loc_sundial_garden",
+      "characters_present": [
+        "dot",
+        "horace"
+      ],
+      "dramatic_function": "First trust: Dot realises the sun made the shade on purpose. Plant the wave.",
+      "reader_must_learn": [
+        "f_dot_wave"
+      ],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "I made it! I'm in the shade! I'm —",
+          "emote": "hop"
+        },
+        {
+          "who": "dot",
+          "text": "…You did that. You put the shade there. For me.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "Um. Thank you.",
+          "emote": "wave"
+        },
+        {
+          "who": "horace",
+          "text": "Naturally. Shadows fall away from the sun. Everyone knows that. Well. Everyone with a gnomon.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_1_2_start",
+      "order": 3,
+      "chapter": 1,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "1-2"
+      },
+      "location": "loc_sundial_garden",
+      "characters_present": [
+        "dot",
+        "horace"
+      ],
+      "dramatic_function": "Name Dot; make the roundness a running question.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [
+        "f_dot_is_moon_shadow"
+      ],
+      "pays_off": [
+        {
+          "fact_ref": "f_dot_round",
+          "plant": "b_prologue"
+        }
+      ],
+      "lines": [
+        {
+          "who": "horace",
+          "text": "I should introduce myself. Horace. Sundial. Keeper of the hours. Master of the minutes. And it is currently — what time is it? Who MOVED it?",
+          "emote": "talk"
+        },
+        {
+          "who": "horace",
+          "text": "And what shall we call you? 'The round thing' is accurate, but it lacks warmth.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "I don't think I have a name. I think I used to be part of something bigger.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "horace",
+          "text": "Then you shall be Dot. A temporary designation. Until we find out what you're a dot OF.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "Dot. …I like Dot.",
+          "emote": "hop"
+        }
+      ]
+    },
+    {
+      "id": "b_1_2_end",
+      "order": 4,
+      "chapter": 1,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "1-2"
+      },
+      "location": "loc_sundial_garden",
+      "characters_present": [
+        "dot",
+        "horace"
+      ],
+      "dramatic_function": "Restate the length rule in Horace's voice.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "horace",
+          "text": "Observe: when the sun is low, shadows grow long. When it's high, they shrink to nothing. Much like my patience.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "Horace, is your patience long right now?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "horace",
+          "text": "It is approximately noon.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_1_3_start",
+      "order": 5,
+      "chapter": 1,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "1-3"
+      },
+      "location": "loc_sundial_garden",
+      "characters_present": [
+        "dot",
+        "horace"
+      ],
+      "dramatic_function": "Plant the stars inside Dot, played light.",
+      "reader_must_learn": [
+        "f_dot_stars"
+      ],
+      "must_stay_hidden": [
+        "f_dot_is_moon_shadow"
+      ],
+      "pays_off": [],
+      "lines": [
+        {
+          "cmd": "focus",
+          "who": "dot"
+        },
+        {
+          "who": "dot",
+          "text": "Horace? Why are there stars inside me?",
+          "emote": "lookDown"
+        },
+        {
+          "who": "horace",
+          "text": "Are there? …Hm. So there are. Well, don't look at ME. I only have numbers inside me. One to twelve. In Roman.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "I like them. They feel very far away and right here at the same time.",
+          "emote": "hop"
+        },
+        {
+          "cmd": "focus",
+          "who": null
+        }
+      ]
+    },
+    {
+      "id": "b_1_3_end",
+      "order": 6,
+      "chapter": 1,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "1-3"
+      },
+      "location": "loc_sundial_garden",
+      "characters_present": [
+        "dot",
+        "horace"
+      ],
+      "dramatic_function": "Plant the Dark Noon as Horace's comic humiliation.",
+      "reader_must_learn": [
+        "f_dark_noon_happened"
+      ],
+      "must_stay_hidden": [
+        "f_dark_noon_is_eclipse"
+      ],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "horace",
+          "text": "Midday. The shortest shadows of all. You know, once — long ago — I had no shadow at noon whatsoever.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "None at all?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "horace",
+          "text": "The whole garden went dark in the middle of the day. Couldn't tell anyone the time. A sundial! That doesn't know it's NOON!",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "What happened?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "horace",
+          "text": "I was mocked, is what happened. The birds still bring it up. They've been bringing it up for a hundred years. Birds don't even live that long. They pass it DOWN.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_1_4_start",
+      "order": 7,
+      "chapter": 1,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "1-4"
+      },
+      "location": "loc_sundial_garden",
+      "characters_present": [
+        "dot",
+        "horace"
+      ],
+      "dramatic_function": "Point Dot at the next chapter.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "Horace, where should I look? For whatever I belong to?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "horace",
+          "text": "Try the Sunflower Patch, past the gate. Sunflowers face everything all day; they see everyone. Ask for Gloria.",
+          "emote": "talk"
+        },
+        {
+          "who": "horace",
+          "text": "Don't tell her I sent you. Do tell her I look well.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_1_4_end",
+      "order": 8,
+      "chapter": 1,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "1-4"
+      },
+      "location": "loc_sundial_garden",
+      "characters_present": [
+        "dot",
+        "horace"
+      ],
+      "dramatic_function": "Close the chapter; plant Horace's wish for a schedule.",
+      "reader_must_learn": [
+        "f_horace_schedule"
+      ],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "Bye, Horace! Thank you!",
+          "emote": "wave"
+        },
+        {
+          "who": "horace",
+          "text": "Goodbye, Dot. Mind the light.",
+          "emote": "talk"
+        },
+        {
+          "who": "horace",
+          "text": "And Sun — do try to keep to some sort of schedule.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_2_1_start",
+      "order": 9,
+      "chapter": 2,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "2-1"
+      },
+      "location": "loc_sunflower_patch",
+      "characters_present": [
+        "dot",
+        "gloria"
+      ],
+      "dramatic_function": "Introduce Gloria's devotion and jealousy; plant that she never looks away.",
+      "reader_must_learn": [
+        "f_gloria_never_looks_away"
+      ],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "gloria",
+          "text": "Oh. Oh my. It's YOU. You're even brighter in person. Have you done something new with your corona?",
+          "emote": "swoon"
+        },
+        {
+          "who": "dot",
+          "text": "Hello! Are you Gloria? I'm looking for —",
+          "emote": "wave"
+        },
+        {
+          "who": "gloria",
+          "text": "Shh. Darling. I'm basking.",
+          "emote": "huff"
+        },
+        {
+          "who": "gloria",
+          "text": "Sun, I'm Gloria. Of the Patch. I have faced you every single day of my life. I have never once looked away. Not ONCE.",
+          "emote": "swoon"
+        },
+        {
+          "who": "dot",
+          "text": "Isn't that bad for your eyes?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "gloria",
+          "text": "It's called devotion, sweetie. You wouldn't understand. You're a smudge.",
+          "emote": "huff"
+        },
+        {
+          "who": "gloria",
+          "text": "Those are my cousins' seeds. Shine on them and they'll sprout. They do it for HIM, mind. Not for you.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_2_1_end",
+      "order": 10,
+      "chapter": 2,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "2-1"
+      },
+      "location": "loc_sunflower_patch",
+      "characters_present": [
+        "dot",
+        "gloria"
+      ],
+      "dramatic_function": "Dot tries on a shadow and fails; tease something round Gloria won't name.",
+      "reader_must_learn": [
+        "f_dot_not_sunflower"
+      ],
+      "must_stay_hidden": [
+        "f_dot_is_moon_shadow"
+      ],
+      "pays_off": [
+        {
+          "fact_ref": "f_dot_round",
+          "plant": "b_prologue"
+        }
+      ],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "Gloria? Can I try something? Could I be YOUR shadow?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "gloria",
+          "text": "Absolutely not.",
+          "emote": "huff"
+        },
+        {
+          "who": "dot",
+          "text": "…I don't fit anyway. You're all petals and I'm all… round.",
+          "emote": "droop"
+        },
+        {
+          "who": "gloria",
+          "text": "Round. Hmph. Round reminds me of someone I would rather not discuss.",
+          "emote": "huff"
+        }
+      ]
+    },
+    {
+      "id": "b_2_2_start",
+      "order": 11,
+      "chapter": 2,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "2-2"
+      },
+      "location": "loc_sunflower_patch",
+      "characters_present": [
+        "dot",
+        "gloria"
+      ],
+      "dramatic_function": "Plant the Pale One; connect it, for the attentive player, to Horace's dark noon.",
+      "reader_must_learn": [
+        "f_pale_one"
+      ],
+      "must_stay_hidden": [
+        "f_dark_noon_is_eclipse"
+      ],
+      "pays_off": [
+        {
+          "fact_ref": "f_dark_noon_happened",
+          "plant": "b_1_3_end"
+        }
+      ],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "Who would you rather not discuss?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "gloria",
+          "text": "…The Pale One.",
+          "emote": "huff"
+        },
+        {
+          "who": "gloria",
+          "text": "Long ago — before I was even a seed — she stood right in front of Him. At NOON. Bold as brass. And the whole world went dark.",
+          "emote": "swoon"
+        },
+        {
+          "who": "dot",
+          "text": "The whole world?",
+          "emote": "shiver"
+        },
+        {
+          "who": "gloria",
+          "text": "The WHOLE world. My grandmother turned away from the sun for the first time in her life. Our family has never recovered.",
+          "emote": "huff"
+        },
+        {
+          "who": "dot",
+          "text": "Horace talked about a dark noon too!",
+          "emote": "hop"
+        },
+        {
+          "who": "gloria",
+          "text": "Horace talks about a lot of things. Mostly the time. Mostly wrong.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_2_2_end",
+      "order": 12,
+      "chapter": 2,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "2-2"
+      },
+      "location": "loc_sunflower_patch",
+      "characters_present": [
+        "dot",
+        "gloria"
+      ],
+      "dramatic_function": "Low point for Dot's sense of belonging; first crack in Gloria.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "gloria",
+          "text": "Honestly, Sun, why help it? It's not even a proper shadow. It doesn't belong to anything.",
+          "emote": "huff"
+        },
+        {
+          "who": "dot",
+          "text": "…She's right. I don't.",
+          "emote": "droop"
+        },
+        {
+          "who": "gloria",
+          "text": "…Well. Don't DROOP. Drooping is for tulips.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_2_3_start",
+      "order": 13,
+      "chapter": 2,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "2-3"
+      },
+      "location": "loc_sunflower_patch",
+      "characters_present": [
+        "dot",
+        "gloria"
+      ],
+      "dramatic_function": "Point Dot at Ambrose; comic jealousy.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "gloria",
+          "text": "Oh, so now we're making SHADE. For IT. Fine. FINE. I'll photosynthesise alone.",
+          "emote": "huff"
+        },
+        {
+          "who": "dot",
+          "text": "Gloria, do you know anyone old? Really old? Someone who might remember what I am?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "gloria",
+          "text": "There's Ambrose. The tortoise. Lives down in the Frost Hollow, been asleep since winter. He's practically furniture.",
+          "emote": "talk"
+        },
+        {
+          "who": "gloria",
+          "text": "But he's old. He's older than Horace's jokes.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_2_3_end",
+      "order": 14,
+      "chapter": 2,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "2-3"
+      },
+      "location": "loc_sunflower_patch",
+      "characters_present": [
+        "dot",
+        "gloria"
+      ],
+      "dramatic_function": "Gloria thaws, a little.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "gloria",
+          "text": "You know, smudge, you move rather nicely in the shade. For a stain.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "Thank you!",
+          "emote": "hop"
+        },
+        {
+          "who": "gloria",
+          "text": "It wasn't a compliment.",
+          "emote": "huff"
+        },
+        {
+          "who": "dot",
+          "text": "It sounded like one.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "gloria",
+          "text": "…It was a very small one.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_2_4_end",
+      "order": 15,
+      "chapter": 2,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "2-4"
+      },
+      "location": "loc_sunflower_patch",
+      "characters_present": [
+        "dot",
+        "gloria"
+      ],
+      "dramatic_function": "Close the chapter; plant Gloria's promise.",
+      "reader_must_learn": [
+        "f_gloria_will_face_you"
+      ],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "gloria",
+          "text": "Go on, then. The Frost Hollow's down the hill, where the sun barely bothers.",
+          "emote": "talk"
+        },
+        {
+          "who": "gloria",
+          "text": "And Sun? …Come back after. I'll be facing you.",
+          "emote": "swoon"
+        }
+      ]
+    },
+    {
+      "id": "b_3_1_start",
+      "order": 16,
+      "chapter": 3,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "3-1"
+      },
+      "location": "loc_frost_hollow",
+      "characters_present": [
+        "dot"
+      ],
+      "dramatic_function": "Introduce melting; find the frozen tortoise.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "Ooh, it's cold here. It's SO nice.",
+          "emote": "hop"
+        },
+        {
+          "who": "dot",
+          "text": "Hello? Mr Ambrose? …Is that a tortoise inside that very big ice cube?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "Sun, the ice will melt if you shine on it. But it's making lovely shade. Let's be careful what we melt.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_3_2_end",
+      "order": 17,
+      "chapter": 3,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "3-2"
+      },
+      "location": "loc_frost_hollow",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "Free Ambrose; plant that he recognises Dot; begin the sentence that spans chapters.",
+      "reader_must_learn": [
+        "f_ambrose_seen_dot_kind"
+      ],
+      "must_stay_hidden": [
+        "f_dot_is_moon_shadow"
+      ],
+      "pays_off": [],
+      "lines": [
+        {
+          "cmd": "thawAmbrose"
+        },
+        {
+          "who": "ambrose",
+          "text": "……………Is it spring?",
+          "emote": "blink"
+        },
+        {
+          "who": "dot",
+          "text": "It's… noon? I think? Horace isn't sure.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "ambrose",
+          "text": "Horace… is… never… sure.",
+          "emote": "talk"
+        },
+        {
+          "who": "ambrose",
+          "text": "Oh. Oh my. I've… seen… your kind… before.",
+          "emote": "blink"
+        },
+        {
+          "who": "dot",
+          "text": "You have?! Where? What am I?",
+          "emote": "hop"
+        },
+        {
+          "who": "ambrose",
+          "text": "The last time… the sky… went dark… at noon…",
+          "emote": "talk"
+        },
+        {
+          "cmd": "emote",
+          "who": "ambrose",
+          "emote": "sleep"
+        },
+        {
+          "who": "dot",
+          "text": "…Mr Ambrose?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "ambrose",
+          "text": "Zzzz.",
+          "emote": "sleep"
+        },
+        {
+          "who": "dot",
+          "text": "He fell asleep in the MIDDLE of the sentence. How do you fall asleep in the middle of a sentence?!",
+          "emote": "shiver"
+        }
+      ]
+    },
+    {
+      "id": "b_3_3_start",
+      "order": 18,
+      "chapter": 3,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "3-3"
+      },
+      "location": "loc_frost_hollow",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "Plant the moon's pull, as a feeling Dot can't name.",
+      "reader_must_learn": [
+        "f_dot_pulled_up"
+      ],
+      "must_stay_hidden": [
+        "f_dot_is_moon_shadow"
+      ],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "Sun? Do you ever feel… pulled? Like there's a string tied to the middle of you, and someone very far away is holding the other end?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "I didn't feel it this morning. I feel it now. It pulls UP.",
+          "emote": "lookUp"
+        }
+      ]
+    },
+    {
+      "id": "b_3_3_end",
+      "order": 19,
+      "chapter": 3,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "3-3"
+      },
+      "location": "loc_frost_hollow",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "Comic false start on the sentence.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "ambrose",
+          "text": "…noon…",
+          "emote": "blink"
+        },
+        {
+          "who": "dot",
+          "text": "Yes? YES? The last time the sky went dark at noon…?",
+          "emote": "hop"
+        },
+        {
+          "who": "ambrose",
+          "text": "…is… lunch.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "Ugh.",
+          "emote": "droop"
+        }
+      ]
+    },
+    {
+      "id": "b_3_4_end",
+      "order": 20,
+      "chapter": 3,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "3-4"
+      },
+      "location": "loc_frost_hollow",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "Ambrose joins the journey.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "ambrose",
+          "text": "Little one. Come. Up the hill… to the orchard. The sun… is warm there. I'll… walk… and talk.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "And you'll finish the sentence?",
+          "emote": "hop"
+        },
+        {
+          "who": "ambrose",
+          "text": "I'll… start… walking.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_4_1_start",
+      "order": 21,
+      "chapter": 4,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "4-1"
+      },
+      "location": "loc_orchard",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "Introduce the inverted walker; frame it as friendship.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "ambrose",
+          "text": "I… like… the sun.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "I know. Everybody does. It's very popular.",
+          "emote": "talk"
+        },
+        {
+          "who": "ambrose",
+          "text": "Sun… warms… my legs. Cold legs… don't… go.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "So you walk where it's bright, and I walk where it's dark, and we're going the same way.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "ambrose",
+          "text": "…Yes. That's… how… friends… work.",
+          "emote": "blink"
+        }
+      ]
+    },
+    {
+      "id": "b_4_1_end",
+      "order": 22,
+      "chapter": 4,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "4-1"
+      },
+      "location": "loc_orchard",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "The sentence resumes: describe the round shadow from the sky.",
+      "reader_must_learn": [
+        "f_round_shadow_from_sky"
+      ],
+      "must_stay_hidden": [
+        "f_dot_is_moon_shadow"
+      ],
+      "pays_off": [
+        {
+          "fact_ref": "f_ambrose_seen_dot_kind",
+          "plant": "b_3_2_end"
+        }
+      ],
+      "lines": [
+        {
+          "who": "ambrose",
+          "text": "…the sky went dark at noon. A great… round… shadow… came over the hills. Like a hand… closing.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "You're finishing it! A ROUND shadow?",
+          "emote": "hop"
+        },
+        {
+          "who": "ambrose",
+          "text": "Cold. Quiet. Stars… at midday. The birds… went to bed. Very… confused… birds.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_4_2_end",
+      "order": 23,
+      "chapter": 4,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "4-2"
+      },
+      "location": "loc_orchard",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "THE REVEAL. Dot is a piece of the moon's shadow. Several plants converge.",
+      "reader_must_learn": [
+        "f_dot_is_moon_shadow"
+      ],
+      "must_stay_hidden": [
+        "f_next_eclipse_tomorrow"
+      ],
+      "pays_off": [
+        {
+          "fact_ref": "f_dot_round",
+          "plant": "b_prologue"
+        },
+        {
+          "fact_ref": "f_dot_stars",
+          "plant": "b_1_3_start"
+        },
+        {
+          "fact_ref": "f_ambrose_seen_dot_kind",
+          "plant": "b_3_2_end"
+        },
+        {
+          "fact_ref": "f_dot_pulled_up",
+          "plant": "b_3_3_start"
+        },
+        {
+          "fact_ref": "f_round_shadow_from_sky",
+          "plant": "b_4_1_end"
+        },
+        {
+          "fact_ref": "f_dot_not_sunflower",
+          "plant": "b_2_1_end"
+        }
+      ],
+      "lines": [
+        {
+          "who": "ambrose",
+          "text": "And when the light came back… the shadow… went back up. To the moon.",
+          "emote": "talk"
+        },
+        {
+          "who": "ambrose",
+          "text": "Mostly.",
+          "emote": "blink"
+        },
+        {
+          "who": "dot",
+          "text": "…Mostly?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "ambrose",
+          "text": "A little piece… got caught. In a garden. Round. With stars in it.",
+          "emote": "talk"
+        },
+        {
+          "cmd": "focus",
+          "who": "dot"
+        },
+        {
+          "who": "dot",
+          "text": "……That's me.",
+          "emote": "lookDown"
+        },
+        {
+          "who": "dot",
+          "text": "I'm a piece of the moon's shadow. That's the string. That's what's been pulling.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "I'm not lost. I'm LEFT.",
+          "emote": "hop"
+        },
+        {
+          "cmd": "focus",
+          "who": null
+        }
+      ]
+    },
+    {
+      "id": "b_4_3_start",
+      "order": 24,
+      "chapter": 4,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "4-3"
+      },
+      "location": "loc_orchard",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "Dot names the eclipse; Ambrose reveals the deadline.",
+      "reader_must_learn": [
+        "f_dark_noon_is_eclipse",
+        "f_next_eclipse_tomorrow"
+      ],
+      "must_stay_hidden": [],
+      "pays_off": [
+        {
+          "fact_ref": "f_pale_one",
+          "plant": "b_2_2_start"
+        },
+        {
+          "fact_ref": "f_dark_noon_happened",
+          "plant": "b_1_3_end"
+        }
+      ],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "Gloria's Pale One. Horace's dark noon. That was the MOON, Sun. She got in front of you. That's what made the shadow.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "And I was part of it.",
+          "emote": "lookDown"
+        },
+        {
+          "who": "ambrose",
+          "text": "Dark Noons… come back. Not often. I count them. Tortoises are… good… at waiting.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "When's the next one?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "ambrose",
+          "text": "……………………Tomorrow.",
+          "emote": "blink"
+        },
+        {
+          "who": "dot",
+          "text": "TOMORROW?!",
+          "emote": "shiver"
+        },
+        {
+          "who": "ambrose",
+          "text": "Noon. On the hill… above the orchard. I was going… to mention it.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_4_3_end",
+      "order": 25,
+      "chapter": 4,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "4-3"
+      },
+      "location": "loc_orchard",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "The cost: going home means never being near the sun again.",
+      "reader_must_learn": [
+        "f_going_home_means_leaving"
+      ],
+      "must_stay_hidden": [],
+      "pays_off": [
+        {
+          "fact_ref": "f_only_sun_makes_shadows",
+          "plant": "b_prologue"
+        }
+      ],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "If I go back up, I'll be the moon's again. Big and dark and far away.",
+          "emote": "lookDown"
+        },
+        {
+          "who": "dot",
+          "text": "And you'll be on the other side of her. You'd HAVE to be. That's the only way there's a shadow at all.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "…I'd never see you again.",
+          "emote": "droop"
+        }
+      ]
+    },
+    {
+      "id": "b_4_4_start",
+      "order": 26,
+      "chapter": 4,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "4-4"
+      },
+      "location": "loc_orchard",
+      "characters_present": [
+        "dot",
+        "ambrose"
+      ],
+      "dramatic_function": "Ambrose's tiny parable; plant the egg.",
+      "reader_must_learn": [
+        "f_leaving_the_egg"
+      ],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "ambrose",
+          "text": "Hm. When I was young… I didn't want… to leave my egg.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "What happened?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "ambrose",
+          "text": "I left… my egg.",
+          "emote": "blink"
+        },
+        {
+          "who": "dot",
+          "text": "That's not a very comforting story.",
+          "emote": "droop"
+        },
+        {
+          "who": "ambrose",
+          "text": "It's… a very short story. It's the only kind… I can finish… in a day.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_4_4_end",
+      "order": 27,
+      "chapter": 4,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "4-4"
+      },
+      "location": "loc_orchard",
+      "characters_present": [
+        "dot"
+      ],
+      "dramatic_function": "Sunset interlude: the sun goes down, the world is all shade, and Dot talks to a sun that can't hear it.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "cmd": "sunset"
+        },
+        {
+          "who": "dot",
+          "text": "Sun? …You went down.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "It's all shade now. I could go anywhere. It's funny. It doesn't feel like anywhere.",
+          "emote": "lookDown"
+        },
+        {
+          "who": "dot",
+          "text": "Gloria says she never looks away from you. I don't think I could either. If I could look at you at all.",
+          "emote": "lookUp"
+        },
+        {
+          "cmd": "moonrise"
+        },
+        {
+          "who": "dot",
+          "text": "Goodnight, Sun. I'll see you at noon.",
+          "emote": "wave"
+        },
+        {
+          "who": "dot",
+          "text": "…I'll see you at noon, and then I won't.",
+          "emote": "droop"
+        }
+      ]
+    },
+    {
+      "id": "b_5_1_start",
+      "order": 28,
+      "chapter": 5,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "5-1"
+      },
+      "location": "loc_hilltop",
+      "characters_present": [
+        "dot",
+        "gloria",
+        "ambrose"
+      ],
+      "dramatic_function": "The friends gather; comic relief before the end.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [
+        {
+          "fact_ref": "f_next_eclipse_tomorrow",
+          "plant": "b_4_3_start"
+        },
+        {
+          "fact_ref": "f_dot_is_moon_shadow",
+          "plant": "b_4_2_end"
+        }
+      ],
+      "lines": [
+        {
+          "who": "gloria",
+          "text": "Faster, Ambrose.",
+          "emote": "huff"
+        },
+        {
+          "who": "ambrose",
+          "text": "No.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "GLORIA! You came! You're… on Ambrose?",
+          "emote": "hop"
+        },
+        {
+          "who": "gloria",
+          "text": "Ambrose came. I was carried. There's a difference.",
+          "emote": "talk"
+        },
+        {
+          "who": "gloria",
+          "text": "I heard the news. A piece of the Pale One. Living in MY patch. Hmph.",
+          "emote": "huff"
+        },
+        {
+          "who": "gloria",
+          "text": "…We came to see you off, smudge. Don't make it a whole thing.",
+          "emote": "talk"
+        }
+      ]
+    },
+    {
+      "id": "b_5_1_end",
+      "order": 29,
+      "chapter": 5,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "5-1"
+      },
+      "location": "loc_hilltop",
+      "characters_present": [
+        "dot",
+        "gloria",
+        "ambrose"
+      ],
+      "dramatic_function": "Dot asks the others to look after the sun.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "Gloria? Ambrose? When I go… will you keep the sun company?",
+          "emote": "lookUp"
+        },
+        {
+          "who": "gloria",
+          "text": "Darling. I've been keeping it company my entire life.",
+          "emote": "swoon"
+        },
+        {
+          "who": "ambrose",
+          "text": "I'll… bask. Professionally.",
+          "emote": "blink"
+        }
+      ]
+    },
+    {
+      "id": "b_5_2_start",
+      "order": 30,
+      "chapter": 5,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "5-2"
+      },
+      "location": "loc_hilltop",
+      "characters_present": [
+        "dot",
+        "gloria",
+        "ambrose"
+      ],
+      "dramatic_function": "The moon appears; Gloria's rivalry pays off comically.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [
+        {
+          "fact_ref": "f_pale_one",
+          "plant": "b_2_2_start"
+        }
+      ],
+      "lines": [
+        {
+          "cmd": "focus",
+          "who": "moon"
+        },
+        {
+          "who": "gloria",
+          "text": "THERE she is. The Pale One. Creeping up on you in broad daylight. The NERVE.",
+          "emote": "huff"
+        },
+        {
+          "who": "ambrose",
+          "text": "She's… very… punctual.",
+          "emote": "talk"
+        },
+        {
+          "who": "dot",
+          "text": "She's beautiful.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "gloria",
+          "text": "She's adequate.",
+          "emote": "huff"
+        },
+        {
+          "cmd": "focus",
+          "who": null
+        }
+      ]
+    },
+    {
+      "id": "b_5_3_start",
+      "order": 31,
+      "chapter": 5,
+      "trigger": {
+        "on": "puzzleStart",
+        "puzzle": "5-3"
+      },
+      "location": "loc_hilltop",
+      "characters_present": [
+        "dot",
+        "gloria",
+        "ambrose"
+      ],
+      "dramatic_function": "State the final ask: the sun must go dark.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [
+        {
+          "fact_ref": "f_going_home_means_leaving",
+          "plant": "b_4_3_end"
+        },
+        {
+          "fact_ref": "f_dark_noon_is_eclipse",
+          "plant": "b_4_3_start"
+        }
+      ],
+      "lines": [
+        {
+          "who": "dot",
+          "text": "This is it. When she covers you, everything goes dark, and I can go up.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "Sun, you'll have to go to her. You'll have to go out. Just for a minute.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "I know. It's a lot to ask of a sun.",
+          "emote": "droop"
+        }
+      ]
+    },
+    {
+      "id": "b_5_lean",
+      "order": 32,
+      "chapter": 5,
+      "trigger": {
+        "on": "event",
+        "puzzle": "5-3",
+        "event": "gloriaLean"
+      },
+      "location": "loc_hilltop",
+      "characters_present": [
+        "dot",
+        "gloria"
+      ],
+      "dramatic_function": "Gloria's arc pays off: for once she leans away from the sun, toward Dot.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [
+        {
+          "fact_ref": "f_gloria_never_looks_away",
+          "plant": "b_2_1_start"
+        }
+      ],
+      "lines": [
+        {
+          "who": "gloria",
+          "text": "Oh, for heaven's sake. Come here, smudge.",
+          "emote": "huff"
+        },
+        {
+          "who": "gloria",
+          "text": "I have spent my whole life leaning toward you, Sun. Just this once, I'll lean toward someone else.",
+          "emote": "lean"
+        }
+      ]
+    },
+    {
+      "id": "b_5_eclipse",
+      "order": 33,
+      "chapter": 5,
+      "trigger": {
+        "on": "puzzleSolved",
+        "puzzle": "5-3"
+      },
+      "location": "loc_hilltop",
+      "characters_present": [
+        "dot",
+        "gloria",
+        "ambrose",
+        "moon"
+      ],
+      "dramatic_function": "CLIMAX. The eclipse. Every major plant pays off; Dot goes home.",
+      "reader_must_learn": [
+        "f_sun_kept_dot"
+      ],
+      "must_stay_hidden": [],
+      "pays_off": [
+        {
+          "fact_ref": "f_dot_stars",
+          "plant": "b_1_3_start"
+        },
+        {
+          "fact_ref": "f_only_sun_makes_shadows",
+          "plant": "b_prologue"
+        },
+        {
+          "fact_ref": "f_every_shadow_belongs",
+          "plant": "b_prologue"
+        },
+        {
+          "fact_ref": "f_dot_wave",
+          "plant": "b_1_1_end"
+        },
+        {
+          "fact_ref": "f_dot_pulled_up",
+          "plant": "b_3_3_start"
+        },
+        {
+          "fact_ref": "f_leaving_the_egg",
+          "plant": "b_4_4_start"
+        },
+        {
+          "fact_ref": "f_dot_lost",
+          "plant": "b_prologue"
+        }
+      ],
+      "lines": [
+        {
+          "cmd": "eclipse"
+        },
+        {
+          "who": "dot",
+          "text": "Oh. Oh, look. Those are MY stars.",
+          "emote": "lookUp"
+        },
+        {
+          "cmd": "dotRise"
+        },
+        {
+          "who": "dot",
+          "text": "Sun? Can you see me? Everything's shade. I'm everywhere at once.",
+          "emote": "hop"
+        },
+        {
+          "who": "dot",
+          "text": "You know what's funny? I spent the whole day hiding from you. And you spent the whole day making places for me to hide.",
+          "emote": "lookDown"
+        },
+        {
+          "who": "dot",
+          "text": "Horace said only the sun can make a shadow. So I suppose you made me. Over and over. All day long.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "dot",
+          "text": "I don't belong to you. I belong to her. But you kept me.",
+          "emote": "lookUp"
+        },
+        {
+          "who": "ambrose",
+          "text": "Off you go… little one. Out of… the egg.",
+          "emote": "blink"
+        },
+        {
+          "who": "gloria",
+          "text": "I'm not crying. It's dew. It's noon, and it's DEW.",
+          "emote": "huff"
+        },
+        {
+          "who": "dot",
+          "text": "Bye, Sun.",
+          "emote": "wave"
+        },
+        {
+          "cmd": "dotAscend"
+        },
+        {
+          "who": "moon",
+          "text": "Thank you. It's warmer than when I lost it."
+        },
+        {
+          "cmd": "eclipseEnd"
+        },
+        {
+          "who": "gloria",
+          "text": "…There you are.",
+          "emote": "swoon"
+        }
+      ]
+    },
+    {
+      "id": "b_epilogue",
+      "order": 34,
+      "chapter": 6,
+      "trigger": {
+        "on": "epilogue"
+      },
+      "location": "loc_sundial_garden",
+      "characters_present": [
+        "horace"
+      ],
+      "dramatic_function": "Resolution: the comic relief gets the last, softest word.",
+      "reader_must_learn": [],
+      "must_stay_hidden": [],
+      "pays_off": [
+        {
+          "fact_ref": "f_dark_noon_happened",
+          "plant": "b_1_3_end"
+        },
+        {
+          "fact_ref": "f_horace_schedule",
+          "plant": "b_1_4_end"
+        },
+        {
+          "fact_ref": "f_gloria_will_face_you",
+          "plant": "b_2_4_end"
+        },
+        {
+          "fact_ref": "f_sun_kept_dot",
+          "plant": "b_5_eclipse"
+        }
+      ],
+      "lines": [
+        {
+          "who": "horace",
+          "text": "It is seven o'clock. I'm quite sure of it.",
+          "emote": "talk"
+        },
+        {
+          "who": "horace",
+          "text": "Do you know, yesterday at noon, for the second time in my life, I had no shadow whatsoever, and I hadn't the faintest idea what time it was.",
+          "emote": "talk"
+        },
+        {
+          "who": "horace",
+          "text": "And I found that I didn't mind.",
+          "emote": "talk"
+        },
+        {
+          "who": "horace",
+          "text": "Gloria's been facing this way since dawn, by the way. She says to tell you she isn't.",
+          "emote": "talk"
+        },
+        {
+          "who": "horace",
+          "text": "Good morning, Sun. Same time tomorrow? Roughly?",
+          "emote": "talk"
+        },
+        {
+          "who": "narrator",
+          "text": "Every shadow belongs to something."
+        },
+        {
+          "who": "narrator",
+          "text": "Dot belonged to the moon. But for one long day, it was kept by the sun."
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": 1,
+      "title": "The Sundial Garden",
+      "card": "Horace announces the time as a quarter past six. Probably.",
+      "location": "loc_sundial_garden"
+    },
+    {
+      "id": 2,
+      "title": "The Sunflower Patch",
+      "card": "Horace estimates the time as 'mid-morning-ish'.",
+      "location": "loc_sunflower_patch"
+    },
+    {
+      "id": 3,
+      "title": "The Frost Hollow",
+      "card": "Horace declares it noon, or thereabouts, or not.",
+      "location": "loc_frost_hollow"
+    },
+    {
+      "id": 4,
+      "title": "The Long Afternoon",
+      "card": "Horace: 'It is afternoon. I stake my reputation on it. What's left of it.'",
+      "location": "loc_orchard"
+    },
+    {
+      "id": 5,
+      "title": "The Dark Noon",
+      "card": "From the garden, far below, Horace bellows: 'IT IS MORNING. I'm almost sure.'",
+      "location": "loc_hilltop"
+    }
+  ],
+  "barks": {
+    "block": [
+      {
+        "who": "dot",
+        "text": "Hot! Hot hot hot!"
+      },
+      {
+        "who": "dot",
+        "text": "Eep! Not that way — I'm standing right here!"
+      },
+      {
+        "who": "dot",
+        "text": "Too bright! Too bright!"
+      },
+      {
+        "who": "dot",
+        "text": "Careful! That's where I AM!"
+      }
+    ],
+    "blockFirst": [
+      {
+        "who": "dot",
+        "text": "HOT! Sun, you can't shine where I'm standing! Move me somewhere shady first — or go the other way round."
+      }
+    ],
+    "unreachable": [
+      {
+        "who": "dot",
+        "text": "I can't get there. There's sunshine in the way."
+      },
+      {
+        "who": "dot",
+        "text": "That's all bright bits between here and there."
+      },
+      {
+        "who": "dot",
+        "text": "Can't. Too much sky."
+      }
+    ],
+    "sprout": [
+      {
+        "who": "sprout",
+        "text": "Morning!"
+      },
+      {
+        "who": "sprout",
+        "text": "Big sky! BIG sky!"
+      },
+      {
+        "who": "sprout",
+        "text": "Hi, Sun! HI! Hi!"
+      },
+      {
+        "who": "sprout",
+        "text": "I'm up! I'm up!"
+      },
+      {
+        "who": "sprout",
+        "text": "Is it me, or is it warm?"
+      },
+      {
+        "who": "sprout",
+        "text": "Wow. Okay. Height."
+      }
+    ],
+    "melt": [
+      {
+        "who": "dot",
+        "text": "Drip."
+      },
+      {
+        "who": "dot",
+        "text": "Bye, ice."
+      },
+      {
+        "who": "dot",
+        "text": "It's going… it's going…"
+      },
+      {
+        "who": "dot",
+        "text": "Puddle!"
+      }
+    ],
+    "meltFirst": [
+      {
+        "who": "dot",
+        "text": "It's melting! …Oh. I was sort of using that."
+      }
+    ],
+    "ambroseSelect": [
+      {
+        "who": "ambrose",
+        "text": "Mm?"
+      },
+      {
+        "who": "ambrose",
+        "text": "…Yes?"
+      },
+      {
+        "who": "ambrose",
+        "text": "Where… to?"
+      },
+      {
+        "who": "ambrose",
+        "text": "Ready. Eventually."
+      }
+    ],
+    "ambroseBlocked": [
+      {
+        "who": "ambrose",
+        "text": "…The little one… is using… my shade."
+      }
+    ],
+    "ambroseUnreachable": [
+      {
+        "who": "ambrose",
+        "text": "Too… cold… that way."
+      },
+      {
+        "who": "ambrose",
+        "text": "I only walk… in the warm."
+      }
+    ],
+    "solved": [
+      {
+        "who": "dot",
+        "text": "Made it!"
+      },
+      {
+        "who": "dot",
+        "text": "Shade, sweet shade."
+      },
+      {
+        "who": "dot",
+        "text": "Ta-da!"
+      },
+      {
+        "who": "dot",
+        "text": "We did it, Sun!"
+      }
+    ],
+    "horaceIdle": [
+      {
+        "who": "horace",
+        "text": "It is now… no. Hang on."
+      },
+      {
+        "who": "horace",
+        "text": "Ten o'clock. Or four. One of the numbers."
+      },
+      {
+        "who": "horace",
+        "text": "Every time I get it right, you move."
+      }
+    ],
+    "gloriaIdle": [
+      {
+        "who": "gloria",
+        "text": "Have I mentioned you're warm? You're SO warm."
+      },
+      {
+        "who": "gloria",
+        "text": "Over here, darling. Over HERE."
+      }
+    ],
+    "eclipseNotYet": [
+      {
+        "who": "dot",
+        "text": "Not yet! I have to be at the top first."
+      }
+    ]
+  }
+}
