@@ -1864,12 +1864,12 @@
       "lines": [
         {
           "who": "gloria",
-          "text": "Oh, for heaven's sake. Come here, smudge.",
+          "text": "Oh, for heaven's sake. Go on up, smudge. I'll make you some shade.",
           "emote": "huff"
         },
         {
           "who": "gloria",
-          "text": "I have spent my whole life leaning toward you, Sun. Just this once, I'll lean toward someone else.",
+          "text": "I have spent my whole life leaning toward you, Sun. Just this once, I'm leaning for someone else.",
           "emote": "lean"
         }
       ]

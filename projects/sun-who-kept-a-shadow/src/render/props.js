@@ -232,7 +232,7 @@ export function goalStone() {
   const g = new THREE.Group();
   const s = new THREE.CylinderGeometry(0.4, 0.44, 0.08, 20);
   s.translate(0, 0.04, 0);
-  g.add(mesh(s, toon('#d9d2e9')));
+  g.add(mesh(s, toon('#6f6a8f')));
   const tex = canvasTexture(128, 128, (ctx) => {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, 128, 128);
@@ -245,7 +245,7 @@ export function goalStone() {
     ctx.arc(80, 54, 34, 0, Math.PI * 2);
     ctx.fill();
   });
-  const inlay = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: '#b9a7ff', alphaMap: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  const inlay = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: '#e2d6ff', alphaMap: tex, transparent: true, depthWrite: false, toneMapped: false }));
   inlay.rotation.x = -Math.PI / 2;
   inlay.position.y = 0.085;
   inlay.name = 'inlay';

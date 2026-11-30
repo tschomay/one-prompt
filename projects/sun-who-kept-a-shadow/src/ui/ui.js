@@ -262,6 +262,8 @@ export class UI {
   }
 
   bark(text, pos, ms = 2200) {
+    this.barks.forEach((b) => b.remove());
+    this.barks.clear();
     const el = $(`<div class="bark">${esc(text)}</div>`);
     el.style.left = `${Math.max(70, Math.min(window.innerWidth - 70, pos.x))}px`;
     el.style.top = `${Math.max(90, pos.y)}px`;

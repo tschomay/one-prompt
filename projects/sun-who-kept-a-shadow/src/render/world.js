@@ -71,6 +71,28 @@ function groundTexture(theme) {
   return t;
 }
 
+let crescentTex = null;
+function crescentTexture() {
+  if (crescentTex) return crescentTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.shadowColor = 'rgba(180,160,255,0.9)';
+  g.shadowBlur = 8;
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.arc(32, 32, 20, 0, Math.PI * 2);
+  g.fill();
+  g.globalCompositeOperation = 'destination-out';
+  g.shadowBlur = 0;
+  g.beginPath();
+  g.arc(42, 26, 18, 0, Math.PI * 2);
+  g.fill();
+  crescentTex = new THREE.CanvasTexture(c);
+  crescentTex.colorSpace = THREE.SRGBColorSpace;
+  return crescentTex;
+}
+
 const MOTE_VERT = /* glsl */ `
   uniform float uTime; uniform float uSize; attribute float aSeed;
   varying float vA;
@@ -119,7 +141,7 @@ function proxyFor(shape, ox, oz) {
 }
 
 const OVERLAY_FRAG = /* glsl */ `
-  uniform sampler2D tState; uniform vec2 uGrid; uniform float uTime; uniform float uNight;
+  uniform sampler2D tState; uniform vec2 uGrid; uniform float uTime; uniform float uNight; uniform float uAmb;
   varying vec2 vUv;
   float rbox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
   void main() {
@@ -139,8 +161,10 @@ const OVERLAY_FRAG = /* glsl */ `
     float tw = smoothstep(0.92, 1.0, sin(uTime * 1.7 + sp * 40.0)) * step(0.5, sp);
     a += inside * shade * tw * smoothstep(0.08, 0.0, length(f - vec2(sp - 0.5, fract(sp * 7.0) - 0.5) * 0.6)) * 0.9;
     // reachable tiles: soft glow ring
-    a += border * s.g * 0.3 * (1.0 - uNight);
-    col = mix(col, vec3(0.7, 0.62, 1.0), s.g * border * 0.8);
+    a += border * s.g * mix(0.3, 0.95, uAmb) * (1.0 - uNight);
+    col = mix(col, mix(vec3(0.7, 0.62, 1.0), vec3(1.0, 0.78, 0.3), uAmb), s.g * border);
+    a += inside * s.g * uAmb * 0.18 * (0.75 + 0.25 * sin(uTime * 4.0));
+    col = mix(col, vec3(1.0, 0.85, 0.4), s.g * uAmb * inside * (1.0 - border));
     // hint / target pulse
     float pulse = 0.5 + 0.5 * sin(uTime * 6.0);
     col = mix(col, vec3(1.0, 0.85, 0.45), s.b);
@@ -306,7 +330,17 @@ export class World {
         case 'bench': obj = P.bench(); break;
         case 'path': obj = P.pathStone(i); break;
         case 'flowers': obj = P.flowers(theme, i); break;
-        case 'goal': obj = P.goalStone(); this.goalMesh = obj; break;
+        case 'goal': {
+          obj = P.goalStone();
+          this.goalMesh = obj;
+          const mk = new THREE.Sprite(new THREE.SpriteMaterial({ map: crescentTexture(), color: '#e8dcff', transparent: true, depthWrite: false, depthTest: false }));
+          mk.scale.setScalar(0.42);
+          mk.position.y = 1.15;
+          mk.renderOrder = 6;
+          mk.name = 'marker';
+          obj.add(mk);
+          break;
+        }
         default:
           if (t.kind === 'ground' && r() < 0.3) obj = r() < 0.75 || theme.name === 'hollow' ? P.grassTuft(theme.name === 'hollow' ? '#c9d6f0' : theme.grass2, i) : P.flowers(theme, i * 3 + 1);
           if (obj) { obj.position.x += (r() - 0.5) * 0.5; obj.position.z += (r() - 0.5) * 0.5; obj.scale.setScalar(0.7); }
@@ -382,7 +416,7 @@ export class World {
     this.ovTex = new THREE.DataTexture(this.ovData, L.W, L.H, THREE.RGBAFormat);
     this.ovTex.minFilter = this.ovTex.magFilter = THREE.NearestFilter;
     this.ovTex.needsUpdate = true;
-    this.ovU = { tState: { value: this.ovTex }, uGrid: { value: new THREE.Vector2(L.W, L.H) }, uTime: { value: 0 }, uNight: { value: 0 } };
+    this.ovU = { tState: { value: this.ovTex }, uGrid: { value: new THREE.Vector2(L.W, L.H) }, uTime: { value: 0 }, uNight: { value: 0 }, uAmb: { value: 0 } };
     const og = new THREE.PlaneGeometry(L.W, L.H);
     og.rotateX(-Math.PI / 2);
     this.overlay = new THREE.Mesh(og, new THREE.ShaderMaterial({ vertexShader: OVERLAY_VERT, fragmentShader: OVERLAY_FRAG, uniforms: this.ovU, transparent: true, depthWrite: false }));
@@ -611,7 +645,9 @@ export class World {
     if (this.ambrose) animateAmbrose(this.ambrose, dt, t, reduced);
     if (this.goalMesh) {
       const inlay = this.goalMesh.getObjectByName('inlay');
-      inlay.material.opacity = 0.6 + 0.4 * Math.sin(t * 2.5);
+      inlay.material.opacity = 0.75 + 0.25 * Math.sin(t * 2.5);
+      const mk = this.goalMesh.getObjectByName('marker');
+      if (mk) { mk.position.y = 1.0 + (reduced ? 0 : Math.sin(t * 2.2) * 0.08); mk.material.opacity = 1 - this.ovU.uNight.value; }
     }
   }
 }

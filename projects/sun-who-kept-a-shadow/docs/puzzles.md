@@ -181,7 +181,7 @@ Starts at **dawn**. Shortest solution: **3 actions** (41 reachable states).
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | That seed is hiding in the hedge's shadow. What would happen if the sun found it? |
+| 1 · nudge | That seed is hiding in the hay bale's shadow. What would happen if the sun found it? |
 | 2 · insight | Raise the sun until the seed sprouts, then bring it back to dawn: the new sunflower's long shadow reaches the moon stone. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
@@ -235,7 +235,7 @@ Starts at **dawn**. Shortest solution: **6 actions** (63 reachable states).
 | Hint | Text |
 |---|---|
 | 1 · nudge | Sunflowers' heads cast shade some distance away. Gloria is very tall. |
-| 2 · insight | Let the seed sprout while Dot hides by the hedge, cross on the dawn shadows, then raise the sun a step: Gloria's head shades the moon stone. |
+| 2 · insight | Let the seed sprout while Dot hides by the hay, cross on the dawn shadows, then raise the sun a step: Gloria's head shades the moon stone. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ### 2-4 · The Patch Gate
@@ -265,8 +265,8 @@ Starts at **dawn**. Shortest solution: **8 actions** (64 reachable states).
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Hide Dot low down by the hedges before you let the sun find the seeds. |
-| 2 · insight | Grow both seeds while Dot shelters by the hedge, then alternate between dawn and early morning to climb up the right side. |
+| 1 · nudge | Hide Dot low down by the hay bales before you let the sun find the seeds. |
+| 2 · insight | Grow both seeds while Dot shelters by the hay, then alternate between dawn and early morning to climb up the right side. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ---
@@ -324,7 +324,7 @@ Starts at **dawn**. Shortest solution: **5 actions** (48 reachable states).
 | Hint | Text |
 |---|---|
 | 1 · nudge | The ice in the bottom row is in your way. When does the sun first see the top of it? |
-| 2 · insight | Tuck Dot in beside the rocks on the left, lift the sun until the ice melts, then come back to dawn and walk down. |
+| 2 · insight | Nudge the sun up a step, tuck Dot in beside the rocks on the left, lift the sun until the ice melts, then come back to dawn and walk down. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ### 3-3 · Lunch
@@ -416,7 +416,7 @@ Starts at **late afternoon**. Shortest solution: **6 actions** (350 reachable st
 | Hint | Text |
 |---|---|
 | 1 · nudge | Tap Ambrose to choose him, then tap a sunny tile. Where would his shadow help most? |
-| 2 · insight | Get Dot into the hedge shade at dusk, then walk Ambrose down beside the moon stone. At dusk his shadow covers it. |
+| 2 · insight | Get Dot into the wall's shade at dusk, then walk Ambrose down beside the moon stone. At dusk his shadow covers it. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ### 4-2 · A Walking Parasol
@@ -572,7 +572,7 @@ Starts at **early morning**. Shortest solution: **8 actions** (726 reachable sta
 | Hint | Text |
 |---|---|
 | 1 · nudge | The ice is in the way, and only the late-morning sun can reach its top. Who will keep Dot shaded while it melts? |
-| 2 · insight | Walk Dot down beside the hedge, move Ambrose next to Dot so his shell covers it, melt the ice, then walk Ambrose down to shade the moon stone. |
+| 2 · insight | Walk Dot down beside the standing stone, park Ambrose next to Dot so his shell covers it, melt the ice, then walk Ambrose down to shade the moon stone. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ### 5-3 · The Dark Noon
@@ -600,7 +600,7 @@ Starts at **dawn**. Shortest solution: **7 actions** (42 reachable states).
 | Hint | Text |
 |---|---|
 | 1 · nudge | The moon waits at noon. Dot must be on the summit stone — in shade — when the sun goes to meet her. |
-| 2 · insight | Let the sun melt the snow and wake the seed, come back to dawn, ask Gloria to lean (Dot must be beside her), then climb to the summit and drag the sun into the moon. |
+| 2 · insight | Let the sun melt the ice and wake the seed, come back to dawn, ask Gloria to lean (Dot must be next to her, diagonals count), then climb to the summit and drag the sun into the moon. |
 | 3 · next step | Computed live by the solver from the player's current state (ADR 0003). |
 
 ---

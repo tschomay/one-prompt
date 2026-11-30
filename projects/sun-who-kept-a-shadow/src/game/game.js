@@ -158,6 +158,13 @@ export class Game {
 
   onTap(e) {
     this.audio.unlock();
+    if (this.mode === 'sunrise' && this.script) {
+      // A tap works too: the sun rises on its own (the drag is a nicer first touch, never a gate).
+      const from = this.script.s;
+      this.mode = 'story';
+      this.tween(0.9, (k) => { this.script.s = from + (0 - from) * k; this.script.night = Math.max(0, -this.script.s * 0.9); }).then(() => this.sunriseDone?.());
+      return;
+    }
     if (this.ui.advance) { this.ui.advance(); return; }
     if (this.mode === 'card' && this.ui.cardAdvance) { this.ui.cardAdvance(); return; }
     if (this.mode === 'play' && this.puzzle && !this.story.playing) this.puzzle.tap(e);
@@ -173,8 +180,8 @@ export class Game {
 
   onDrag(e) {
     if (this.mode === 'sunrise' && this.script) {
-      const ds = e.dial ? this.ui.dialToS(e.x, 7) - this.script.s : (e.dx / (this.stage.size.w * 0.6));
-      this.script.s = Math.max(-1, Math.min(0, this.script.s + Math.max(0, ds)));
+      const ds = e.dial ? Math.abs(this.ui.dialToS(e.x, 7) - this.script.s) : Math.abs(e.dx) / (this.stage.size.w * 0.6);
+      this.script.s = Math.max(-1, Math.min(0, this.script.s + ds));
       this.script.night = Math.max(0, -this.script.s * 0.9);
       if (this.script.s >= -0.02) this.sunriseDone?.();
       return;
@@ -464,11 +471,12 @@ export class Game {
 
   async onPuzzleEvent(L, e) {
     if (e === 'eclipse') return;
-    const beats = this.story.beatsFor({ on: 'event', puzzle: L.id, event: e });
+    const beats = this.skipStory ? [] : this.story.beatsFor({ on: 'event', puzzle: L.id, event: e });
     if (!beats.length) return;
     this.mode = 'story';
     this.puzzle.locked = true;
     for (const b of beats) await this.story.play(b);
+    this.stage.focus(null);
     this.puzzle.locked = false;
     this.mode = 'play';
     this.puzzle.refresh();

@@ -8,6 +8,7 @@ import { xz } from '../logic/level.js';
 import { dotEmote } from '../render/characters.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const dotIsSafeWith = (L, s, amb) => shadeMap(L, { ...s, amb })[s.dot] === 1;
 
 export class Puzzle {
   constructor({ level, stage, world, ui, audio, story, settings, onEvent, onWin }) {
@@ -42,6 +43,7 @@ export class Puzzle {
     const shade = shadeMap(this.L, s);
     const reach = this.selected === 'amb' ? ambroseTargets(this.L, s) : dotTargets(this.L, s);
     this.world.setOverlay({ shade, reachable: this.locked ? new Set() : new Set(reach.keys()), hint: this.hintTile, path: null });
+    this.world.ovU.uAmb.value = this.selected === 'amb' ? 1 : 0;
     this.range = sunRange(this.L, s);
     this.ui.hudButtons({ undo: this.undoStack.length > 0 && !this.won, hintBreathe: performance.now() - this.lastProgress > 120000 && !this.won, interactive: !this.locked });
   }
@@ -77,8 +79,17 @@ export class Puzzle {
 
   // ---------------------------------------------------------------- sun drag
 
+  deselectAmbrose() {
+    if (this.selected !== 'amb') return;
+    this.selected = 'dot';
+    this.world.ambrose.selected = false;
+    this.world.ambrose.sleepy = 0.55;
+    this.refresh();
+  }
+
   dragStart() {
     if (this.busy || this.locked || this.won) return false;
+    this.deselectAmbrose();
     this.dragging = true;
     this.dragFrom = this.state;
     this.blockedThisDrag = false;
@@ -195,8 +206,11 @@ export class Puzzle {
     const ti = tz * this.L.W + tx;
     if (this.world.ambrose && ti === this.state.amb) { this.toggleAmbrose(); return; }
     if (this.world.gloria && ti === this.L.gloria) { await this.tapGloria(); return; }
-    if (this.selected === 'amb') await this.moveAmbrose(ti);
-    else await this.moveDot(ti);
+    if (this.selected === 'amb') {
+      // Forgiving: a tile only Dot can reach means the player meant Dot.
+      if (!ambroseTargets(this.L, this.state).has(ti) && dotTargets(this.L, this.state).has(ti)) { this.deselectAmbrose(); await this.moveDot(ti); }
+      else await this.moveAmbrose(ti);
+    } else await this.moveDot(ti);
   }
 
   toggleAmbrose() {
@@ -204,7 +218,15 @@ export class Puzzle {
     this.world.ambrose.selected = this.selected === 'amb';
     this.world.ambrose.sleepy = this.selected === 'amb' ? 0.15 : 0.55;
     this.audio.sfx('select');
-    if (this.selected === 'amb') this.barkAt('ambroseSelect', this.world.ambrose.root.position.clone().add(new THREE.Vector3(0, 1.1, 0)));
+    if (this.selected === 'amb') {
+      const head = this.world.ambrose.root.position.clone().add(new THREE.Vector3(0, 1.1, 0));
+      if (ambroseTargets(this.L, this.state).size) this.barkAt('ambroseSelect', head);
+      else {
+        // Nowhere to go: say why (Dot needs his shade, or every neighbour is cold).
+        const free = [1, -1, this.L.W, -this.L.W].map((d) => this.state.amb + d).some((n) => n >= 0 && n < this.L.tiles.length && shadeMap(this.L, this.state, { withoutAmbrose: true })[n] === 0 && dotIsSafeWith(this.L, this.state, n) === false);
+        this.barkAt(free || !dotIsSafeWith(this.L, this.state, -1) ? 'ambroseBlocked' : 'ambroseUnreachable', head);
+      }
+    }
     else this.barkAt(null);
     this.refresh();
   }
@@ -270,10 +292,14 @@ export class Puzzle {
     const path = ambroseTargets(this.L, this.state).get(ti);
     if (!path) {
       this.audio.sfx('nope');
-      const lit = shadeMap(this.L, { ...this.state, amb: ti });
-      const reasonKey = lit[ti] && this.L.tiles[ti].kind === 'ground' ? 'ambroseUnreachable' : null;
-      if (reasonKey) this.barkAt(reasonKey, a.root.position.clone().add(new THREE.Vector3(0, 1.1, 0)));
-      else if (ti !== this.state.dot) this.barkAt('ambroseBlocked', a.root.position.clone().add(new THREE.Vector3(0, 1.1, 0)));
+      // Say the real reason: cold (shaded) tile, a path through cold tiles, or Dot needs his shade.
+      const head = a.root.position.clone().add(new THREE.Vector3(0, 1.1, 0));
+      const t = this.L.tiles[ti];
+      const shadeNoAmb = shadeMap(this.L, this.state, { withoutAmbrose: true });
+      if (ti === this.state.dot || !(t.kind === 'ground' || t.kind === 'seed' || t.kind === 'ice')) this.barkAt('ambroseUnreachable', head);
+      else if (shadeNoAmb[ti]) this.barkAt('ambroseUnreachable', head);
+      else if (!dotIsSafeWith(this.L, this.state, ti)) this.barkAt('ambroseBlocked', head);
+      else this.barkAt('ambroseUnreachable', head);
       return;
     }
     this.busy = true;
