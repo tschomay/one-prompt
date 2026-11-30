@@ -31,8 +31,8 @@ action that has no effect, or on a state with no solution.
 
 | Device | Puzzles solved via touch | Console | Wall time (software GL) |
 |---|---|---|---|
-| iPhone 13 | RESULT_IPHONE | RESULT_IPHONE_CONSOLE | RESULT_IPHONE_TIME |
-| Pixel 7 | RESULT_PIXEL | RESULT_PIXEL_CONSOLE | RESULT_PIXEL_TIME |
+| iPhone 13 | **19 / 19**, title → credits → final full stop | clean | 6 min (reduced-motion mode for speed) |
+| Pixel 7 | **19 / 19**, title → credits → final full stop | clean | 7 min |
 
 ## 3. Menus, save and settings (`tests/e2e/menus.cjs`)
 
@@ -51,15 +51,18 @@ vs goal vs characters) — see the [slice review](slice-review.md).
 
 | Budget | Target | Measured |
 |---|---|---|
-| Total payload | < 15 MB | RESULT_PAYLOAD |
-| First playable frame (title interactive + first 3D frame), Pixel 7, 4× CPU throttle | < 5 s | RESULT_FF |
-| Draw calls per frame, worst scene, incl. shadow pass | ≤ 260 | RESULT_CALLS |
-| Triangles per frame, worst scene, incl. shadow pass | ≤ 300k | RESULT_TRIS |
+| Total payload | < 15 MB | **0.76 MB** (206 KB gzipped) — everything is generated at runtime |
+| First playable frame (title interactive + first 3D frame), Pixel 7, 4× CPU throttle | < 5 s | **1.63 s** on Slow 4G (1.6 Mbps, 150 ms RTT) · **0.59 s** on 4G (9 Mbps, 60 ms RTT) |
+| Draw calls per frame, worst scene, incl. shadow pass | ≤ 260 | **115** (was 322 before static-mesh merging) |
+| Triangles per frame, worst scene, incl. shadow pass | ≤ 300k | **19.4k** |
 
 60 fps on a mid-range phone can't be measured honestly in a headless software renderer. What we
 control instead: ~100 draw calls and ~20k triangles per frame, a single shadow map, and an adaptive
 quality governor that watches the median frame time and steps High → Medium → Low (pixel ratio,
 MSAA, bloom, tilt-shift, shadow resolution) if it falls under 45 fps for three seconds.
+
+Per-scene numbers (iPhone 13 viewport): 55–115 draw calls, 7.6k–19.4k triangles, 43–66 ms per
+frame in *software* GL on the CI machine (real GPUs are an order of magnitude faster).
 
 ## 6. Fresh-eyes playtest (subagent)
 
