@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#2a2140" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="description" content="A one-handed puzzle-adventure. You are the sun. A small round shadow named Dot can only walk in the shade you make." />
+    <title>The Sun Who Kept a Shadow</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffcf6b'/%3E%3Ccircle cx='38' cy='36' r='16' fill='%232a2140'/%3E%3Ccircle cx='33' cy='33' r='3' fill='white'/%3E%3Ccircle cx='42' cy='33' r='3' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/ui/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="The garden diorama"></canvas>
+      <div id="ui" aria-live="polite"></div>
+      <div id="boot">
+        <div class="boot-sun"></div>
+        <p>warming up the sun…</p>
+      </div>
+    </div>
+    <noscript>This game needs JavaScript and WebGL.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
