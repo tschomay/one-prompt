@@ -85,3 +85,13 @@ and what we did:
 | Gloria said "Come here, smudge" while leaning *away* from Dot | P2 | "Go on up, smudge. I'll make you some shade." |
 | Two speech bubbles overlapped | P2 | One bubble at a time |
 | Parasol shade at dawn lands four tiles away and straddles two tiles | known | Physically right and the overlay is authoritative; kept |
+
+## 7. Live verification (production URL)
+
+Against **https://sun-who-kept-a-shadow.vercel.app** after the final deploy (Vercel build of commit
+`ee7feb4`, serving the same asset hash as the local build):
+
+| Device (emulated) | Full playthrough via touch | Console | First playable frame, 4× CPU throttle |
+|---|---|---|---|
+| iPhone 13 | **19 / 19**, title → credits | clean | 0.79 s on 4G |
+| Pixel 7 | **19 / 19**, title → credits | clean | 0.94 s on 4G · 1.87 s on Slow 4G |
