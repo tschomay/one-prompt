@@ -127,7 +127,8 @@ export function animateDot(d, dt, t, reduced) {
   let blink = 1;
   if (d.blinkT < 0.12) blink = Math.abs(d.blinkT - 0.06) / 0.06;
   if (d.blinkT < 0) d.blinkT = 2 + Math.random() * 3;
-  d.eyes.scale.y = Math.max(0.08, blink) * (d.emote === 'shiver' ? 0.55 : 1);
+  d.sleepyAmt = (d.sleepyAmt || 0) + (((d.sleepy ? 1 : 0) - (d.sleepyAmt || 0)) * (1 - Math.exp(-dt * 1.5)));
+  d.eyes.scale.y = Math.max(0.08, blink) * (d.emote === 'shiver' ? 0.55 : 1) * (1 - 0.7 * d.sleepyAmt);
   // idle breathing / squash
   const breathe = reduced ? 0 : Math.sin(t * 2.2) * 0.025;
   d.squash *= Math.exp(-dt * 7);

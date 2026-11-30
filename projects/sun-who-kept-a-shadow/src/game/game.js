@@ -475,8 +475,11 @@ export class Game {
     if (!beats.length) return;
     this.mode = 'story';
     this.puzzle.locked = true;
+    this.ui.hudVisible(false);
     for (const b of beats) await this.story.play(b);
     this.stage.focus(null);
+    if (!this.puzzle) return; // left the level mid-scene
+    this.ui.hudVisible(true);
     this.puzzle.locked = false;
     this.mode = 'play';
     this.puzzle.refresh();

@@ -175,7 +175,7 @@ export class UI {
   }
 
   /** Draw the sun dial: notches per stop, blocked stops marked, the sun knob at fractional s. */
-  drawDial({ s, n, lo, hi, ghost = null, moonStop = -1, flash = 0 }) {
+  drawDial({ s, n, lo, hi, ghost = null, moonStop = -1, flash = 0, pulse = 0 }) {
     if (!this.dialSvg) return;
     const W = 360;
     const x = (k) => 24 + (k / (n - 1)) * (W - 48);
@@ -197,6 +197,7 @@ export class UI {
       <path d="${d}" fill="none" stroke="rgba(255,246,227,0.5)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
       ${marks}${ghostMark}
       <circle cx="${sx}" cy="${sy}" r="${20 + flash * 4}" fill="rgba(255,190,90,0.25)"/>
+      ${pulse > 0.02 ? `<circle cx="${sx}" cy="${sy}" r="${16 + (1 - pulse) * 16}" fill="none" stroke="#ffe7a8" stroke-width="2.5" opacity="${pulse.toFixed(2)}"/>` : ''}
       <circle cx="${sx}" cy="${sy}" r="14" fill="${flash > 0.05 ? '#ff8a7a' : '#ffcf6b'}" stroke="#fff3c4" stroke-width="3"/>`;
   }
 

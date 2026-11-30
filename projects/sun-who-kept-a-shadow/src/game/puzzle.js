@@ -25,6 +25,8 @@ export class Puzzle {
     this.angry = 0;
     this.firsts = settings.firsts || {};
     this.lastProgress = performance.now();
+    this.lastInput = performance.now();
+    this.pulse = 0;
     this.hintTier = 0;
     this.ghost = null;
     this.hintTile = undefined;
@@ -55,11 +57,14 @@ export class Puzzle {
   update(dt, t) {
     if (!this.dragging) this.sVis += (this.sTarget - this.sVis) * (1 - Math.exp(-dt * 12));
     this.flash = Math.max(0, this.flash - dt * 2.5);
+    this.pulse = Math.max(0, this.pulse - dt * 3);
+    // left alone for a while, Dot dozes off; any touch wakes it
+    this.world.dot.sleepy = !this.locked && !this.won && performance.now() - this.lastInput > 25000;
     this.angry = Math.max(0, this.angry - dt * 1.8);
     this.stage.sky.u.uShake.value = this.angry;
     const dir = sunDirAt(this.L, Math.max(0, Math.min(this.n - 1, this.sVis)));
     if (!this.scripted) this.stage.setSun(this.sVis, dir, this.sunOpts());
-    this.ui.drawDial({ s: this.sVis, n: this.n, lo: this.range[0], hi: this.range[1], ghost: this.ghost, moonStop: this.L.eclipseStop, flash: this.flash });
+    this.ui.drawDial({ s: this.sVis, n: this.n, lo: this.range[0], hi: this.range[1], ghost: this.ghost, moonStop: this.L.eclipseStop, flash: this.flash, pulse: this.pulse });
     this.audio.setBrightness(Math.sin(Math.PI * Math.max(0, Math.min(1, this.sVis / (this.n - 1)))));
     // Dot watches the sun while it moves; otherwise glances around
     const d = this.world.dot;
@@ -88,6 +93,7 @@ export class Puzzle {
   }
 
   dragStart() {
+    this.lastInput = performance.now();
     if (this.busy || this.locked || this.won) return false;
     this.deselectAmbrose();
     this.dragging = true;
@@ -117,7 +123,7 @@ export class Puzzle {
       }
       this.state = r.state;
       this.audio.sfx('tick', { stop: next });
-      this.flashTick = 1;
+      this.pulse = 1;
       this.handleEvents(r.events);
       if (this.state.done) { want = next; break; }
       this.refresh();
@@ -187,6 +193,7 @@ export class Puzzle {
   // ---------------------------------------------------------------- taps
 
   async tap({ x, y }) {
+    this.lastInput = performance.now();
     if (this.busy || this.locked || this.won) return;
     const ray = this.stage.pickGround(x, y);
     // characters first
@@ -344,6 +351,8 @@ export class Puzzle {
     if (this.busy || this.dragging || !this.undoStack.length || this.won || this.locked) return;
     this.state = this.undoStack.pop();
     this.audio.sfx('undo');
+    this.lastInput = performance.now();
+    dotEmote(this.world.dot, 'hop');
     this.world.sync(this.state, { animate: false });
     this.sTarget = this.state.sun;
     this.selected = 'dot';

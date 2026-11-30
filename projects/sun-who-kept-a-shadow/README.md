@@ -5,7 +5,7 @@ turns; every shadow in the world swings with it. A small round shadow named **Do
 where there is shade — and your light is the one thing that can hurt it. Five chapters, nineteen
 puzzles, about forty minutes, and an ending you make with your own thumb.
 
-- **Play:** _(live URL — see the deploy section below)_
+- **Play:** **<https://sun-who-kept-a-shadow.vercel.app>** (phone, portrait, one thumb)
 - **Docs:** [pitch](docs/pitch.md) · [design](docs/design.md) · [story](docs/story.md) ·
   [puzzles](docs/puzzles.md) · [vertical-slice review](docs/slice-review.md) ·
   [testing](docs/testing.md) · [ADRs](docs/adr/)
@@ -58,3 +58,10 @@ npm run test:e2e     # Playwright phone emulation: full playthrough bot (iPhone 
 | `scripts/` | `verify-puzzles`, `lint-story`, `puzzle-doc` (generates docs/puzzles.md), `shade-tool`, `explore-designs`. |
 | `tests/unit/` | Rules, solver and story-lint tests (`node --test`). |
 | `tests/e2e/` | Playwright: `playthrough`, `menus`, `scenes`, `budgets`, `playtest` harness, `run-all`. |
+
+## Deploy
+
+Hosted on Vercel as the `sun-who-kept-a-shadow` project (static Vite build, see `vercel.json`).
+Production deployments are created from this branch through the Vercel API with
+`rootDirectory: projects/sun-who-kept-a-shadow`; Vercel runs `npm ci && npm run build` and serves
+`dist/`. No backend, no API keys — progress is saved in the browser's localStorage.
