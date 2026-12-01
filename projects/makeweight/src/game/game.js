@@ -35,7 +35,7 @@ export class Game {
     this.clock = new THREE.Timer();
     this.t = 0;
     this.nameOf = nameOf;
-    const tier = this.params.tier || (this.settings.quality === 'auto' ? pickTier() : this.settings.quality);
+    const tier = this.params.tier || (this.settings.quality === 'auto' ? pickTier(this.stage.renderer) : this.settings.quality);
     this.stage.onTierChange = (name) => { if (this.puzzle) this.puzzle.world.setShadows(this.stage.tier.shadows); };
     this.stage.setTier(tier, { auto: !this.params.tier && this.settings.quality === 'auto' });
     document.getElementById('scene').addEventListener('pointerdown', (e) => { this.audio.unlock(); if (this.stageTap) this.stageTap(e); });
@@ -178,7 +178,9 @@ export class Game {
     this.mode = 'title';
     this.ui.showHud(false);
     this.ui.closeHint();
-    this.loadBoard(this.progress.current && LEVEL_BY_ID[this.progress.current] ? this.progress.current : '1-1', { attract: true });
+    const attractId = this.progress.current && LEVEL_BY_ID[this.progress.current] ? this.progress.current : '1-1';
+    // the menu is interactive first; the board behind it is built on the next frame
+    requestAnimationFrame(() => { if (this.mode === 'title') this.loadBoard(attractId, { attract: true }); });
     this.audio.music(0);
     this.ui.title({
       hasSave: this.progress.solved.length > 0 || !!this.progress.current,
@@ -201,7 +203,7 @@ export class Game {
     Object.assign(this.settings, ch);
     this.audio.set({ music: this.settings.music, sfx: this.settings.sfx, muted: this.settings.muted });
     this.ui.applySettings(this.settings);
-    if (ch.quality) this.stage.setTier(ch.quality === 'auto' ? pickTier() : ch.quality, { auto: ch.quality === 'auto' });
+    if (ch.quality) this.stage.setTier(ch.quality === 'auto' ? pickTier(this.stage.renderer) : ch.quality, { auto: ch.quality === 'auto' });
     save(this.progress);
   }
 

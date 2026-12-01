@@ -252,10 +252,8 @@ export function limestone() {
       g.closePath();
       g.fill();
     }
-    for (let i = 0; i < 2500; i++) {
-      g.fillStyle = `rgba(120,100,80,${r() * 0.12})`;
-      g.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 2);
-    }
+    g.fillStyle = 'rgba(120,100,80,0.07)';
+    for (let i = 0; i < 1600; i++) g.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 2);
     return tex(c, { repeat: true });
   });
 }
@@ -301,11 +299,12 @@ export function skyTexture() {
     for (let i = 0; i < 14; i++) {
       const x = r() * W, y = H * (0.1 + r() * 0.55), s = 40 + r() * 90;
       for (let k = 0; k < 6; k++) {
-        const rg = g.createRadialGradient(x + (r() - 0.5) * s, y + (r() - 0.5) * s * 0.3, 0, x, y, s * (0.5 + r() * 0.5));
+        const rad = s * (0.5 + r() * 0.5);
+        const rg = g.createRadialGradient(x + (r() - 0.5) * s, y + (r() - 0.5) * s * 0.3, 0, x, y, rad);
         rg.addColorStop(0, 'rgba(255,255,255,0.35)');
         rg.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = rg;
-        g.fillRect(0, 0, W, H);
+        g.fillRect(x - rad - s, y - rad - s, (rad + s) * 2, (rad + s) * 2); // only the gradient's box
       }
     }
     return tex(c);

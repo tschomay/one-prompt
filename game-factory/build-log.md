@@ -93,6 +93,9 @@ Details and the resulting rules: [`lessons.md`](lessons.md).
 
 | Phase | Commit | Time | Took |
 |---|---|---|---|
+| 1 Concept (3 pitches + uniqueness table, scaffold, ADR 0001) | `90f93d7` | 05:47 | 15 m |
+| 2 Story Package + story↔board linter | `1fb6b19` | 06:46 | 59 m (written in parallel with phase 3's design search) |
+| 3 Rules, solver, naive agent, design search, 19 verified puzzles, first playable | `9acbdb5` | 06:50 | 4 m after phase 2 (≈ 1 h of search tooling overlapped with it) |
 
 ## Factory setup
 

@@ -166,15 +166,15 @@ export class Stage {
   }
 }
 
-// Pick the starting tier from the device: flagships get High.
-export function pickTier() {
+// Pick the starting tier from the device: flagships get High. Uses the renderer's own context
+// (creating a second WebGL context just to read the GPU name costs real time on a phone).
+export function pickTier(renderer) {
   const dpr = window.devicePixelRatio || 1;
   const mem = navigator.deviceMemory || 4;
   const cores = navigator.hardwareConcurrency || 4;
   try {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2');
-    const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    const gl = renderer.getContext();
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
     if (/SwiftShader|llvmpipe/i.test(gpu)) return 'medium';
     if (/Apple|Adreno \(TM\) (7[3-9]\d|8\d\d)|Mali-G7[1-9]|Mali-G[7-9]\d\d|Immortalis|Xclipse/i.test(gpu)) return 'high';
