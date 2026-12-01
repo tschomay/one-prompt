@@ -77,8 +77,9 @@ export class Input {
       const dests = destinations(P.lv, P.state, P.selected);
       const legal = new Set(dests.filter((x) => x.ok).map((x) => x.to));
       const n = P.nodeAt(ev.clientX, ev.clientY, legal);
-      const onSelf = tapE === P.selected;
-      if (!onSelf && n >= 0 && dests.some((x) => x.to === n)) {
+      // ground first: a legal destination under the finger wins, even over the selected piece's own body
+      const onSelf = tapE === P.selected && !legal.has(n);
+      if (!onSelf && n >= 0 && n !== P.state.at[P.selected] && dests.some((x) => x.to === n)) {
         const sel = P.selected;
         this.select(-1);
         P.dropHint = { e: sel, n, cell: P.cellFromScreen(ev.clientX, ev.clientY, n) };

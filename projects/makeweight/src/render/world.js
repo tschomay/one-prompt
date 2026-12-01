@@ -352,7 +352,7 @@ function addLandmarks(group, decor, b, theme, r) {
     m.position.set(x, y, wallZ + 0.02);
     group.add(m);
   };
-  const above = topY + 2.55;
+  const above = theme.top ? topY + 1.62 : topY + 2.55;
   if (theme.name === 'weighhouse') {
     plaque('THE WEIGHHOUSE', W / 2, above, 2.6);
     // a row of hanging brass weights (1, 2, 4, 8) along the top
@@ -418,15 +418,27 @@ function buildScaleRig(group, sc, lv, meta) {
     knob.position.set(s * (half + 0.1), 0, 0);
     beam.add(knob);
   }
-  const crest = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 4), metal);
+  const crest = new THREE.Mesh(new THREE.ConeGeometry(great ? 0.2 : 0.12, great ? 0.55 : 0.34, great ? 8 : 4), metal);
   crest.castShadow = false;
-  crest.position.set(0, 0.25, 0);
+  crest.position.set(0, great ? 0.42 : 0.25, 0);
   beam.add(crest);
+  if (great) {
+    // scrollwork on the Great Scale's beam and a ring of cobalt tiles behind its dial
+    for (const sx of [-1, 1]) {
+      const scroll = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 20, Math.PI * 1.5), metal);
+      scroll.position.set(sx * half * 0.55, 0.16, 0);
+      scroll.rotation.z = sx > 0 ? 0.3 : Math.PI - 0.3;
+      beam.add(scroll);
+    }
+    const halo = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.62, 40), glaze('#ffffff', { map: azulejo('star'), gloss: 0.8 }));
+    halo.position.set(pivot.x, pivot.y, pivot.z + 0.05);
+    root.add(halo);
+  }
   // dial (porcelain face, cobalt ticks, brass needle that stays upright as the beam tilts)
-  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), glaze('#ffffff', { map: dialTexture(), gloss: 0.8 }));
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(great ? 0.42 : 0.3, 32), glaze('#ffffff', { map: dialTexture(), gloss: 0.8 }));
   dial.position.set(pivot.x, pivot.y, pivot.z + 0.08);
   root.add(dial);
-  const needle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.24, 0.02), glaze(PAL.cobaltDeep));
+  const needle = new THREE.Mesh(new THREE.BoxGeometry(great ? 0.05 : 0.035, great ? 0.34 : 0.24, 0.02), glaze(PAL.cobaltDeep));
   needle.geometry.translate(0, 0.1, 0);
   needle.position.set(pivot.x, pivot.y - 0.02, pivot.z + 0.1);
   root.add(needle);

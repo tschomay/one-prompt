@@ -12,7 +12,8 @@ import { buildEntity, animateIdle } from '../render/characters.js';
 import { cellX, floorY, Z_WALL } from '../render/layout.js';
 import { glowMaterial, shared } from '../render/materials.js';
 import { glowTexture } from '../render/textures.js';
-import { cloneState } from '../logic/rules.js';
+import { cloneState, destinations } from '../logic/rules.js';
+import * as LAYOUT from '../render/layout.js';
 
 export class Game {
   constructor() {
@@ -38,7 +39,10 @@ export class Game {
     this.stage.onTierChange = (name) => { if (this.puzzle) this.puzzle.world.setShadows(this.stage.tier.shadows); };
     this.stage.setTier(tier, { auto: !this.params.tier && this.settings.quality === 'auto' });
     document.getElementById('scene').addEventListener('pointerdown', (e) => { this.audio.unlock(); if (this.stageTap) this.stageTap(e); });
-    window.__mw = this; // test hook
+    window.__mw = this; // test hooks
+    window.__mwRules = { destinations };
+    window.__mwThree = THREE;
+    window.__mwLayout = LAYOUT;
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
   }
@@ -71,6 +75,29 @@ export class Game {
     requestAnimationFrame(this.loop);
   }
 
+  // Test hook (lessons § Rendering): render the scene into a float target and scan every pixel for
+  // NaN/Inf or values above the glaze clamp. Returns { nan, inf, max, over }.
+  hdrCheck(w = 256, h = 512) {
+    const r = this.stage.renderer;
+    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: true });
+    const prev = r.getRenderTarget();
+    r.setRenderTarget(rt);
+    r.render(this.stage.scene, this.stage.camera);
+    const buf = new Float32Array(w * h * 4);
+    r.readRenderTargetPixels(rt, 0, 0, w, h, buf);
+    r.setRenderTarget(prev);
+    rt.dispose();
+    let nan = 0, inf = 0, max = 0, over = 0;
+    for (let i = 0; i < buf.length; i++) {
+      if ((i & 3) === 3) continue;
+      const v = buf[i];
+      if (Number.isNaN(v)) nan++;
+      else if (!Number.isFinite(v)) inf++;
+      else { if (v > max) max = v; if (v > 16) over++; }
+    }
+    return { nan, inf, max, over };
+  }
+
   blockInput() { return this.mode !== 'play' || !!this.story.active || !!this.ui.hintEl && false; }
 
   goalScreen() {
@@ -79,6 +106,10 @@ export class Game {
     for (const g of lv.goal.at) for (const n of g.nodes) {
       const nd = lv.board.nodes[n];
       if (nd.kind === 'spot') return this.stage.project(new THREE.Vector3(cellX(nd.x), floorY(nd.y) + 1.65, 0));
+      if (nd.kind === 'pan') {
+        const py = nd.side < 0 ? this.puzzle.panY[nd.scale].L : this.puzzle.panY[nd.scale].R;
+        return this.stage.project(new THREE.Vector3(cellX(nd.x), py + 1.5, 0));
+      }
     }
     const sc = lv.goal.pos[0] ?? lv.goal.apart[0];
     if (sc) { const rig = this.puzzle.world.rigs[sc.s]; return this.stage.project(rig.pivot.clone().add(new THREE.Vector3(0, 0.55, 0))); }
@@ -202,6 +233,7 @@ export class Game {
     this.puzzle = new Puzzle(this, L.def, L.meta);
     if (startState) { this.puzzle.state = cloneState(startState); this.puzzle.placeAll(true); }
     this.placeExtras(id);
+    this.applyBand();
     if (attract) { this.puzzle.solved = true; }
     this.ui.clearTags();
     return this.puzzle;

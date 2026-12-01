@@ -59,28 +59,27 @@ heights) · `G` the goal object · `S` spout · `D` drain. Rows are levels, top 
 **Goal:** Whit ➜ the ledger. **Cast & cargo:** Whit (1), Tare (3), parcel (1).
 
 ```
-.=L=.G|=
-.=|===|H
-==|=H=R=
+=L...|=G
+.|...|..
+=|===R==
 ```
 
 | Tier | Shortest | Reachable states | Dead-end states | First-move traps | Greedy agent |
 |---|---|---|---|---|---|
-| opener | **4** | 1020 | 719 (70%) | 3 of 6 | 0/6 runs solved |
+| opener | **3** | 70 | 28 (40%) | 2 of 4 | 0/6 runs solved |
 
 <details><summary>Solver's shortest solution</summary>
 
 1. Whit → the right pan of s1
-2. Tare → the terrace at level 0 (cols 3–5)
-3. Whit → the terrace at level 1 (cols 7–7)
-4. Whit → the ledger
+2. Tare → the left pan of s1
+3. Whit → the ledger
 
 </details>
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Whit weighs one. She can only rise if the other pan is heavier than hers — by exactly one. |
-| 2 · insight | Step Whit into the pan that's down, then let Tare come down in the other one. |
+| 1 · nudge | Whit weighs one. She only goes up if the other pan comes down — gently, heavier by exactly one. |
+| 2 · insight | Step Whit into the pan that's down, beside the parcel. Then let Tare step into the pan that's up. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 1-2 · Second Post
@@ -114,8 +113,8 @@ heights) · `G` the goal object · `S` spout · `D` drain. Rows are levels, top 
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | The sack weighs two: Whit can't lift it alone, but anyone standing with Tare can. |
-| 2 · insight | Use the sack itself as a counterweight on the way down — and keep Tare with it at the bottom. |
+| 1 · nudge | Cargo needs company: the sack (2) only moves when the creatures beside it weigh at least two. Whit and Tare together can lift anything here. |
+| 2 · insight | Ride the sack down in one pan with Whit while Tare balances in the other — then bring Tare down too, to lift the sack into the chute. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 1-3 · The Gate Key
@@ -153,8 +152,8 @@ GL==|...
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | The key is light enough for anybody — but somebody has to be standing with it. |
-| 2 · insight | Two scales: the lower one needs a counterweight left behind so the key can ride on down. |
+| 1 · nudge | The key weighs one: anyone can carry it — but only where they're standing. It can't go anywhere on its own. |
+| 2 · insight | Use the box as ballast in the right-hand lift, and let Tare walk the key down one level at a time while Whit works the pans. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 1-4 · The Weighhouse Steps
@@ -195,8 +194,8 @@ GL==|...
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Both Whit and the sack must end at the Harbour Stairs — and the sack needs Tare beside it to move. |
-| 2 · insight | Send the cargo down first as counterweight; the creatures ride the swings back. |
+| 1 · nudge | Both Whit and the sack must finish at the Harbour Stairs, and the sack only moves when Tare (or Whit and Tare) stands beside it. |
+| 2 · insight | Shuttle the jar and the box as ballast to bring empty pans back up; the last trip down carries Whit and Tare together. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ---
@@ -232,8 +231,8 @@ GL==|...
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | The bench is on the middle terrace. Pans only stop at the middle when both weigh exactly the same. |
-| 2 · insight | Make the two pans equal with Whit in one of them. |
+| 1 · nudge | The bench is on the middle terrace. A pan only stops there when both pans weigh exactly the same. |
+| 2 · insight | Get Whit into a pan, then add and take away cargo until the two pans match. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 2-2 · Lobster Pot
@@ -267,8 +266,8 @@ GL==|...
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | A level scale is a bridge: at the middle, you can step from one side to the other. |
-| 2 · insight | Keep a gull riding with the pot — cargo only moves with somebody beside it. |
+| 1 · nudge | The pot weighs one: Whit can carry it — but only by going where it goes. |
+| 2 · insight | Ride the pot down with Whit; let a gull ride the other way to bring a pan back up when you need it. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 2-3 · The Even Keel
@@ -308,8 +307,8 @@ GL==|...
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Whit can always ride down alone against an empty pan. Getting back up is the hard part — so don't go down too early. |
-| 2 · insight | The gulls are a matched pair: two and two. Use them to bring a scale level at the right moment. |
+| 1 · nudge | Whit can always ride down alone against an empty pan — but the Even Keel is past a second scale that has to be balanced first. |
+| 2 · insight | The gulls are a matched pair, two and two. Shuttle them so Tare can be the last counterweight, lowering Whit to the boat. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 2-4 · The Old Anchor
@@ -348,8 +347,8 @@ GL==|...
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | The anchor weighs five: it needs at least five weight of helpers standing beside it to be moved. |
-| 2 · insight | Let the anchor ride down on its own as counterweight — cargo can swing as hard as it likes — and have the helpers meet it at the bottom. |
+| 1 · nudge | The anchor weighs five: it only moves when the creatures beside it weigh five together — Tare and a gull. |
+| 2 · insight | Let the anchor ride down on its own as ballast (cargo doesn't mind a rough ride), then bring Tare and a gull down to meet it. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ---
@@ -385,8 +384,8 @@ S=|===|.
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | A jug under a spout fills up to four. Pour it out at a drain and it weighs one again. |
-| 2 · insight | Bartolo weighs seven: he rides only when the other side is six, seven or eight. |
+| 1 · nudge | Bartolo weighs seven. He can cross a pan only while it's docked at his level, and a pan only stays down while it's the heavier one. |
+| 2 · insight | A full jug at a drain weighs one again. Empty it so the pans swing the right way, then let Whit tip the balance. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 3-2 · Laundry Day
@@ -422,8 +421,8 @@ GL==|D=.
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Water only goes down. Fill the jugs high, and empty them low. |
-| 2 · insight | Bartolo needs a matched counterweight at every step — count the pans before he steps in. |
+| 1 · nudge | Tare and Whit together weigh four — the same as a full jug. |
+| 2 · insight | Bring a pan down to Bartolo's level and keep it there with ballast while he walks across. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 3-3 · The Cistern Office
@@ -464,8 +463,8 @@ S|..|...
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Bartolo is the heaviest counterweight here — sometimes the way up for Whit is the way down for him. |
-| 2 · insight | Ladders are for small folk: Whit and Tare can climb back up, Bartolo can't. |
+| 1 · nudge | Parked in a pan, Bartolo holds a scale down while the small folk work. |
+| 2 · insight | Ballast one pan with the jug and the basket; Whit and Tare ride the other one up together. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 3-4 · The Upper Gate
@@ -504,8 +503,8 @@ G=|S==R=
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Two full jugs weigh eight: one more than Bartolo. |
-| 2 · insight | Fill the jugs before you need them — and leave someone small up top to work the pans. |
+| 1 · nudge | A full jug weighs four. Whit, Tare and a full jug make eight — one more than Bartolo. |
+| 2 · insight | Put a full jug in Bartolo's pan so it stays down while you fill the other pan to eight — then take the jug out from under him. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ---
@@ -541,8 +540,8 @@ GL=|=|.|.
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Brioche is an Upper and Bartolo is a Lower: they will never share a pan. Opposite pans are fine. |
-| 2 · insight | Put the two of them in opposite pans of the same scale — then let Whit tip it. |
+| 1 · nudge | Brioche won't share a pan with Bartolo — but she'll happily ride in the opposite one. |
+| 2 · insight | Bring Brioche down to the hatch's level; she can lift the bread for you there. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 4-2 · The Lemon Terrace
@@ -577,8 +576,8 @@ GL=|=L=|.
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Five and three is eight: Brioche and Tare together outweigh Bartolo by one. |
-| 2 · insight | Brioche won't ride with Bartolo — but she'll happily ride against him. |
+| 1 · nudge | Bartolo only rides when the other pan holds six, seven or eight. |
+| 2 · insight | Whit and Tare (four together) can work an empty pan up and down for you; the flour is the extra weight Bartolo's side needs. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 4-3 · Nanette's Door
@@ -620,8 +619,8 @@ GL=|=L=|.
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Somebody heavy has to come down so Whit can go up — and they must not share a pan on the way. |
-| 2 · insight | The jug is the only weight you can change. Decide where it should be full. |
+| 1 · nudge | Whit rises only if someone heavy sinks — and an Upper won't sink in a Lower's pan. |
+| 2 · insight | Brioche (five) against Bartolo (seven) is too rough. Add Tare and the lemons on her side to make the difference one. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 4-4 · The Middle Stairs
@@ -664,8 +663,8 @@ GL==|===
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Nanette weighs eight: she only rides when the other pan holds seven, eight or nine. |
-| 2 · insight | Bartolo is seven… but they will not share a pan. Opposite pans, though — that works. |
+| 1 · nudge | Nanette weighs eight: she rides only against seven, eight or nine — and never in Bartolo's pan. |
+| 2 · insight | Make a counterweight of eight from the flour, Tare and Whit, and bring Nanette down one scale at a time. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ---
@@ -712,8 +711,8 @@ GL==|===
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Everything you know at once: team lifts, water, level, and who will not share a pan. |
-| 2 · insight | Plan the jug first: where must it be full, and where must it be empty? |
+| 1 · nudge | The jug is the only weight you can change. Decide where it must be full and where it must be empty. |
+| 2 · insight | Brioche is five, a full jug is four, Whit and Tare are four together. Bartolo needs six to eight on the other side. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 5-2 · Upper Keeper
@@ -758,8 +757,8 @@ GL==|===
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Both Keepers must reach the Middle Square. Each one is the other's best counterweight — in opposite pans. |
-| 2 · insight | Eight against seven is a gentle ride. Use it twice. |
+| 1 · nudge | Each Keeper is the other's best counterweight — eight against seven is a gentle ride, in opposite pans. |
+| 2 · insight | Fill the jug to help Bartolo down first; then Nanette can ride down against him. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 5-3 · And a Pinch
