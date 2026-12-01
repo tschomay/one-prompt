@@ -49,6 +49,12 @@ Found and fixed during this suite: with Bartolo selected, tapping the ledge his 
 deselected him instead of moving him. Tap priority is now "a legal destination under the finger wins,
 even over the selected piece's own body".
 
+### Live verification (the preview deployment)
+
+Against the branch preview `makeweight-git-ccr-681d11c2-zignsg-tschomay.vercel.app` (commit `6912839`)
+through its share link: iPhone 13 (reduced motion) and Pixel 7 each started from the title screen and
+played all of Chapter 1 by touch — 4/4 puzzles, no console errors (5 and 9 minutes in software GL).
+
 ## 4. Menus, save and settings (`tests/e2e/menus.cjs`)
 
 All 14 checks pass, no console errors: Play with no save · chapter locks · caption size, left-handed
