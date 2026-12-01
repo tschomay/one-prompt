@@ -6,3 +6,6 @@ and ADRs in `docs/adr/` for decisions that are hard to reverse.
 | Project | What it is | Status |
 |---|---|---|
 | [`sun-who-kept-a-shadow`](./sun-who-kept-a-shadow/) | *The Sun Who Kept a Shadow* — a one-handed 3D puzzle-adventure for phones. You are the sun; a small round shadow named Dot can only walk in the shade you make. Three.js, all assets generated in code. | Live: https://sun-who-kept-a-shadow.vercel.app |
+| [`arcade`](./arcade/) | *One Prompt Arcade* — the game selector page; one card per game. Add a card when a game ships (see [`game-factory/`](../game-factory/)). | Live: https://one-prompt-arcade.vercel.app |
+
+New games are built from [`game-factory/brief.md`](../game-factory/brief.md); see [`game-factory/README.md`](../game-factory/README.md).

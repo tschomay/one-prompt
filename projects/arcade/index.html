@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Prompt Arcade</title>
+<meta name="description" content="Phone games built by Claude, each from a single prompt. Pick one and play with one thumb.">
+<meta name="theme-color" content="#14111f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314111f'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23f2b45a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #14111f; --bg2: #1d1830; --ink: #f6efe2; --muted: #b8aecb; --line: rgba(246,239,226,.12);
+    --card: #221c36; --accent: #f2b45a; --shadow: 0 18px 40px rgba(0,0,0,.45);
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --ui: Avenir, "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f6efe2; --bg2: #efe4d0; --ink: #1d1830; --muted: #5e5570; --line: rgba(29,24,48,.12);
+            --card: #fffaf1; --shadow: 0 14px 30px rgba(60,40,20,.16); }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.5 var(--ui);
+    background: radial-gradient(120% 60% at 50% -10%, var(--bg2), var(--bg) 70%) fixed, var(--bg);
+    padding: max(28px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  header { text-align: center; margin: 12px 0 28px; }
+  .mark { width: 44px; height: 44px; margin: 0 auto 14px; border-radius: 50%;
+          background: radial-gradient(circle at 35% 35%, #ffe3a8, var(--accent) 60%, #c9792f);
+          box-shadow: 0 0 0 6px rgba(242,180,90,.12), 0 0 40px rgba(242,180,90,.35); }
+  h1 { font: 600 clamp(30px, 8vw, 44px)/1.05 var(--display); margin: 0 0 8px; letter-spacing: .01em; }
+  .sub { color: var(--muted); margin: 0 auto; max-width: 34ch; }
+  .grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+  @media (min-width: 620px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .card {
+    display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line);
+    border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); color: inherit; text-decoration: none;
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+  }
+  a.card:active { transform: scale(.98); }
+  @media (hover: hover) { a.card:hover { transform: translateY(-3px); } }
+  .thumb { position: relative; aspect-ratio: 390 / 540; overflow: hidden; background: #0d0b16; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; display: block; }
+  .num { position: absolute; top: 12px; left: 12px; font: 600 12px/1 var(--ui); letter-spacing: .12em;
+         text-transform: uppercase; color: #fff; background: rgba(20,17,31,.55); padding: 7px 10px;
+         border-radius: 999px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  h2 { font: 600 22px/1.15 var(--display); margin: 0; }
+  .log { margin: 0; color: var(--muted); font-size: 15px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+  .tags li { font-size: 12px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 6px; }
+  .meta { font-size: 13px; color: var(--muted); }
+  .play { flex: none; min-height: 48px; min-width: 104px; display: inline-flex; align-items: center; justify-content: center;
+          gap: 8px; border-radius: 999px; font: 600 16px/1 var(--ui); color: #1d1830; background: var(--card-accent, var(--accent));
+          box-shadow: 0 6px 18px rgba(242,180,90,.28); }
+  .play svg { width: 14px; height: 14px; }
+  .next { border-style: dashed; box-shadow: none; background: transparent; justify-content: center; align-items: center;
+          text-align: center; padding: 32px 20px; min-height: 220px; color: var(--muted); }
+  .next .q { font: 600 42px/1 var(--display); color: var(--ink); opacity: .35; margin-bottom: 10px; }
+  .next p { margin: 0; max-width: 28ch; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 32px; }
+  .err { text-align: center; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark" aria-hidden="true"></div>
+    <h1>One Prompt Arcade</h1>
+    <p class="sub">Phone games built by Claude, each from a single prompt. Portrait, one thumb, sound optional.</p>
+  </header>
+  <section class="grid" id="games" aria-label="Games"></section>
+  <noscript><p class="err"><a href="https://sun-who-kept-a-shadow.vercel.app">The Sun Who Kept a Shadow</a></p></noscript>
+  <footer>Every model, texture, sound and line of dialogue is generated in code.</footer>
+</main>
+<script>
+(async function () {
+  const root = document.getElementById('games');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let games = [];
+  try {
+    const r = await fetch('games.json', { cache: 'no-cache' });
+    games = await r.json();
+  } catch (e) {
+    root.innerHTML = '<p class="err">Couldn’t load the game list. Try again in a moment.</p>';
+    return;
+  }
+  games.sort((a, b) => a.number - b.number);
+  const cards = games.map((g) => {
+    const meta = [g.chapters && g.chapters + ' chapters', g.minutes && g.minutes + ' min'].filter(Boolean).join(' · ');
+    return `<a class="card" href="${esc(g.url)}" style="--card-accent:${esc(g.accent || '')}">
+      <div class="thumb"><img src="${esc(g.thumb)}" alt="" loading="lazy" decoding="async"><span class="num">Game ${esc(g.number)}</span></div>
+      <div class="body">
+        <h2>${esc(g.title)}</h2>
+        <p class="log">${esc(g.logline)}</p>
+        <ul class="tags">${(g.tags || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        <div class="foot"><span class="meta">${esc(meta)}</span>
+          <span class="play">Play <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span></div>
+      </div></a>`;
+  });
+  cards.push(`<div class="card next" aria-label="Next game, not built yet"><div class="q">${games.length + 1}</div><p>The next game is waiting for its one prompt.</p></div>`);
+  root.innerHTML = cards.join('');
+})();
+</script>
+</body>
+</html>

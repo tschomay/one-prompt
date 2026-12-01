@@ -1,0 +1,207 @@
+# Lessons from game #1 (*The Sun Who Kept a Shadow*)
+
+Two sources: what the build itself taught (from its docs, ADRs and testing logs in
+`projects/sun-who-kept-a-shadow/`), and the user's feedback after playing it on a Galaxy S24.
+Each lesson ends with the rule a new build follows. The rules are also folded into
+[`brief.md`](brief.md).
+
+## What the user said
+
+> - There is a bug with high graphics where a black box flickers around Dot. You likely won't see
+>   it on a screen shot because it's flickering. I'm on a Galaxy S24.
+> - Sometimes it's hard to move Dot to a square behind Ambrose without selecting Ambrose instead.
+> - On low, the graphics aren't very good. I'd like to see better.
+> - The story and scene don't always align. For example, somewhere in chapter 1 Dot is told to go
+>   through the garden gate, but there isn't a gate on the board, just some random square to go
+>   to. It isn't really clear why Dot has to navigate these mazes and get to the goal square in
+>   general.
+> - The sound is delightful, well done.
+> - The puzzles are generally a bit too easy. Chapter 4 got better but still seemed a bit
+>   simplistic.
+
+Overall verdict: *"The game is great!"* — keep what worked (below), fix the classes of problem
+above.
+
+---
+
+## Keep doing (this worked)
+
+- **The mechanic, the art direction and the story are the same idea.** The winning pitch was the
+  one where the verb (moving light), the look (stylized lighting) and the theme (protector who is
+  also the danger) were one thing. Score every pitch on this.
+- **The ending is a move, not a cutscene.** The last action was the one the game had trained the
+  player to fear. Aim for an ending the player performs.
+- **Procedural audio was a hit.** FM-bell + pad score per chapter, a recurring leitmotif for the
+  protagonist (title, chapters, climax, credits), filter that opens with game state, every SFX
+  with a visual twin, character voice blips under captions. Keep that *level* of care — but
+  compose a different palette of instruments and a different musical idea each game (uniqueness).
+- **Rules are one pure module** (`src/logic/`) shared by the game, a BFS solver, the hint
+  system, unit tests and the playthrough bot. This is what made "verify every puzzle", "tier-3
+  hint from the player's current state" and "bot plays via touch" cheap. Do it again.
+- **Make what the eye sees agree with what the rules say.** ADR 0002: logic used majority tile
+  coverage (16 rays) instead of a single centre ray because the eye disagreed with the centre
+  ray; the rendered shadows came from invisible proxies that were *exactly* the rule shapes; an
+  overlay stated the truth where the picture was ambiguous; a script flagged solution-path tiles
+  in the ambiguous band. Whatever your mechanic, find its "ambiguous band" and engineer it away.
+- **Discrete rule states, continuous presentation.** Smooth animation for pleasure; rules
+  evaluated at discrete stops so the state space is finite and solvable.
+- **Blocking, not failing.** The world refuses an illegal move (with a visible, audible flinch)
+  rather than killing the protagonist. Fear without punishment.
+- **Three-tier hints, tier 3 computed live by the solver** from the player's current state, and
+  it detects dead-end states and points to Undo — that's how "no softlocks" is enforced.
+- **Story Package from `tschomay/axiom-weaver`, baked.** Fabula → ordered beats bound to game
+  triggers → pre-written lines in one JSON file, with a plant/payoff linter
+  (`plant_after_payoff`, `plant_not_declared`, `hidden_fact_leaked`, `dropped_setup`). Running
+  gags that pay off as mechanics (Gloria's one lean) landed well. Reuse the linter design.
+- **Vertical slice critique was worth it.** The honest first-pass review found the most
+  important thing on screen (the shade overlay) was literally invisible. Always screenshot,
+  then critique as a stranger.
+- **The fresh-eyes playtest subagent found real P1s** (unclear goal, wrong refusal reasons,
+  stuck selection, camera not returning). Keep it, and give it the new questions below.
+- **Performance by construction:** one shadow-casting light, merged static meshes per material
+  (322 → 115 draw calls), a hand-rolled post chain instead of `EffectComposer`/UnrealBloom,
+  title menu interactive before the 3D scene finishes building, ~0.8 MB payload with no assets.
+- **Everything generated in code, system fonts only.** Zero downloads besides the JS bundle.
+- **Deploy** was a Vercel project per game, Git-connected to `tschomay/one-prompt`, root directory
+  `projects/<name>`, framework Vite, deployed with the Vercel MCP `create_deployment`
+  (`gitSource` = this repo + the session branch, `target: production`). See [`README.md`](README.md).
+
+## Fix: puzzle difficulty
+
+**What happened.** The 19 puzzles had shortest solutions of 2–9 actions and 14–1,517 reachable
+states; Chapters 1–3 never exceeded 124 states. The fresh-eyes playtester "solved every puzzle it
+tried — several on its first plan" and the build treated that as success. It was the warning.
+
+**Rules for the next game.**
+1. **Measure difficulty with the solver, not vibes.** For every puzzle record: shortest solution
+   length, reachable states, number of dead-end states (reachable states from which the goal is
+   unreachable), and the **naive-agent result** — a greedy agent that always takes the move that
+   looks most like progress (e.g. closest to the goal, or "use the new mechanic") must *fail* every
+   puzzle after each chapter's first one. A puzzle a greedy agent solves teaches nothing.
+2. **Targets** (tune to the mechanic, but write them down in `docs/puzzles.md` and enforce them in
+   the verify script):
+   - Chapter openers: one insight, may be easy — that's the tutorial.
+   - Mid-chapter: shortest solution ≥ 6 actions, at least one tempting dead end.
+   - Chapter finales: need **two or more insights combined**, shortest solution ≥ 10 actions,
+     several hundred+ reachable states, a red herring that looks like the answer.
+   - Final chapter: the hardest puzzles in the game *before* the emotional payoff, which can be
+     easier because it's a performance.
+3. **Order matters as much as moves.** Prefer puzzles where the right actions in the wrong order
+   fail (resource consumed, path closed, tool used up). Irreversible state changes create depth.
+4. **Search for designs instead of hand-placing them.** Game #1 had an `explore-designs` script;
+   go further: generate candidate layouts, score them by the metrics above, and keep the ones
+   with the best "insight per square inch". Hand-polish after.
+5. **Playtester protocol:** the fresh-eyes agent writes its plan before acting, then reports per
+   puzzle whether the first plan worked. If more than ~a third of puzzles in the back half fall
+   to the first plan, make them harder and re-test.
+6. Keep the kindness elsewhere: undo, restart, 3-tier hints (tier 3 = solver's next step), never
+   a fail state. Hard puzzles + great hints beats easy puzzles.
+
+## Fix: story ↔ board alignment
+
+**What happened.** Dialogue said "go through the garden gate", but the board had no gate — just a
+moon-stone goal tile. More generally, it wasn't clear *why* Dot crossed each maze.
+
+**Rules for the next game.**
+1. **Every puzzle has a diegetic purpose** stated in its intro beat: who/what is waiting there,
+   what is being fetched, delivered, rescued, reached, repaired. Write it in the puzzle's entry in
+   `docs/puzzles.md` as *Why we cross this board*.
+2. **The goal is a named physical object in the world** that changes per puzzle and matches the
+   story (a gate that swings open, a lantern that's lit, a friend who's reached). One generic
+   goal marker for 19 puzzles reads as "random square". A consistent *visual language* for goals
+   is fine; a single generic object is not.
+3. **Dialogue ↔ level lint.** Every level declares its `props` with story names (`gate`,
+   `well`, `bridge`…). Every beat that names a prop or place references it by id; the linter fails
+   if a referenced prop is missing from the level it plays in, or if a beat bound to a puzzle
+   never mentions that puzzle's goal object.
+4. **Screenshot review checks it:** for each puzzle's opening screenshot, the reviewer reads the
+   intro lines and points at each named object. Anything named but not visible is a bug.
+5. **The mechanic should explain the journey.** Pitch-time question: *why does this character
+   have to cross these boards, in this way, now?* If the answer is "because it's a puzzle game",
+   the concept isn't finished.
+
+## Fix: input (tap targets)
+
+**What happened.** At the game's 52° camera, Ambrose (a big tortoise) visually covered the tile
+behind him. `tap()` tested character pick meshes *before* the ground, so a tap on the tile behind
+him selected Ambrose instead of moving Dot.
+
+**Rules for the next game.**
+1. **Ground first when the ground is a legal move.** Resolve a tap to the ground cell under the
+   finger (ray vs ground plane) *and* to any character hit. If the ground cell is a legal move
+   for the active actor, do the move; select the character only when the tap is on the
+   character's own cell or no legal move exists there. Selecting characters by their cell (or a
+   footprint ring) is more predictable than by their mesh silhouette.
+2. **Don't let tall things hide tappable things.** Keep tall characters/props out of the cells
+   directly in front of tappable cells, fade/cut away occluders near the finger, or raise the
+   camera angle. Check it in the screenshot review.
+3. **Tap-precision test in e2e:** for every scene, tap the screen-space centre of every legal
+   cell (including cells partly covered by meshes) and assert the intended action happened.
+   Also tap near cell edges. The playthrough bot alone doesn't catch this, because it taps
+   wherever is easiest.
+4. Fat-finger tolerance: snap to the nearest *legal* target within ~0.4 cells when the exact cell
+   is illegal.
+
+## Fix: rendering (black box flicker on High, Galaxy S24)
+
+**What happened.** On the High tier only, a black box flickered around Dot on a Galaxy S24.
+Screenshots and headless SwiftShader never showed it. High is the only tier with 4× MSAA on the
+**half-float** HDR scene target (`post.js` `rtType = HalfFloatType`, `samples: msaa`) and it feeds
+bloom/tilt-shift blurs. The signature — a *box*, flickering, around the brightest/glossiest
+object — is the classic NaN/Inf propagation pattern: one bad HDR pixel (a specular or emissive
+term overflowing half-float's 65504 max, or `pow`/`normalize`/divide on a zero or negative input
+in a custom shader, e.g. Dot's rim/star shader) survives the MSAA resolve and the blur kernel
+smears it into a rectangle, which turns black after tone mapping. Mobile GPUs differ from desktop
+in half-float precision and NaN handling, so it appears on some phones only. (Root cause not
+confirmed on device; game #1 is intentionally left unchanged.)
+
+**Rules for the next game.**
+1. **Sanitize every HDR output.** In every custom material shader: guard `pow` with `max(x, 0.0)`,
+   `normalize` with a length check, divisions with an epsilon; clamp final fragment colour to a
+   sane max (e.g. `min(c, vec3(64.0))`). In the first post pass (bright-pass / downsample) replace
+   NaN/Inf with 0 (`c = any(isnan(c)) || any(isinf(c)) ? vec3(0.0) : c;` — WebGL2 GLSL ES 3.0).
+2. **HDR sanity test:** render every scene (each tier) to a float target in Playwright, read the
+   pixels back, fail on NaN/Inf or values above the clamp.
+3. **Prefer stable over clever on the High tier:** if MSAA + half-float is used, test it with the
+   above; consider FXAA/SMAA-style post AA instead of MSAA on float targets.
+4. **Flicker doesn't show in screenshots** — record a short frame sequence (e.g. 30 frames) around
+   animated characters and diff them for sudden dark blocks.
+5. Ship a hidden `?debug=1` overlay (tier, DPR, GPU renderer string via
+   `WEBGL_debug_renderer_info`, frame time) so the user can report what their phone is running.
+
+## Fix: the Low tier looked bad
+
+**What happened.** Low = pixel ratio 1 on a DPR-3 phone (very soft), no bloom, no tilt-shift,
+1024 shadow map — the look depended on post effects, so removing them removed the look. The
+quality governor also only ever steps *down* and never back up mid-scene.
+
+**Rules for the next game.**
+1. **Design Low as an art direction.** Bake the look into materials so it survives without post:
+   gradient/toon ramps and colour grading in the material shaders, vertex-colour ambient
+   occlusion, rim light in-material, fake glow sprites instead of bloom, soft blob or projected
+   shadows where shadow maps are too costly, outlines if the style allows.
+2. **Spend cheap wins first:** keep pixel ratio ≥ 1.5 on Low if possible and drop expensive
+   passes instead; resolution is the most visible loss.
+3. **Every tier gets screenshot-reviewed**, side by side, at phone size. Low must still be
+   something you'd put in a store listing.
+4. **Governor:** allow stepping back up after sustained headroom, and don't drop on a load-time
+   hitch (ignore the first seconds after a scene builds).
+5. Modern flagship phones (S24, recent iPhones) should land on High and stay there.
+
+## Process notes (how the first build actually ran)
+
+- One prompt, ~3.5 h wall time, `xhigh` effort, auto permission mode, ~$17. Phases committed and
+  pushed one by one on the session branch. No PR; the user merged later.
+- Phase order that worked: pitch → scaffold + ADRs → Story Package + linter → rules engine +
+  solver + design tools → all puzzles verified → vertical slice + review → full build → e2e
+  (playthrough bot on iPhone 13 + Pixel 7 descriptors, menus, scenes, budgets) → fresh-eyes
+  playtest → fixes → polish → deploy → live verification.
+- Headless Chromium renders with SwiftShader: colours and correctness are real, frame rates are
+  not. Use draw calls/triangles per frame and throttled load time as the device-independent
+  budget; don't claim 60 fps from CI.
+- The playthrough bot reads live state and re-solves with the same BFS as the hints, so it
+  recovers if a drag lands on a different stop than intended. Copy this pattern.
+- `axiom-weaver` was attached with `add_repo` (read access) and its `CONTEXT.md`/docs read for the
+  Story Package vocabulary. The adapted linter lives at
+  `projects/sun-who-kept-a-shadow/src/logic/story-lint.js`; you may read it for reference, but
+  write the new game's code fresh (no copied game code between games either).
