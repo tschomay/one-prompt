@@ -22,7 +22,7 @@ Five chapters, nineteen puzzles, about forty minutes, one thumb.
 |---|---|
 | Press a figure or crate and drag it onto a glowing pan or terrace | It hops there; then every scale settles. A preview by your finger says what will happen first. |
 | …or tap it, then tap where it should go | The same, without dragging. |
-| Heavier pan | Sinks one terrace; the other rises one. |
+| Heavier pan | Settles one terrace below the middle; the lighter settles one above — in a single swing. |
 | Equal pans | The scale comes **level**: both pans stop at the middle terrace. |
 | A swing bigger than **1** with a creature aboard | Refused — porcelain cracks. (Crates don't mind.) |
 | Crates, sacks, the anchor, jugs | Move only when the creatures beside them weigh at least as much, together. |

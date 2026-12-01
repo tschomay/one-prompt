@@ -8,12 +8,13 @@ a puzzle misses its difficulty target.
 
 - **One verb:** move one thing — a creature, a crate, a jug — to any terrace, pan or spot it can reach. Reaching
   means: along terraces, across any pan that is docked at that height, and (small folk only) up and down ladders.
-- **Then every scale settles.** The heavier pan sinks one terrace and the lighter rises one. **Equal weights bring a
+- **Then every scale settles.** The heavier pan settles one terrace *below* the middle and the lighter one terrace *above* it, in one move, however far that is. **Equal weights bring a
   scale to rest level**, both pans at the middle terrace — where you can step from pan to pan.
 - **Gentle rides only.** Porcelain cracks: a scale will not swing with a creature aboard if its pans differ by more
-  than **1**. The move is refused (a crack warning, nobody breaks). Cargo rides any swing.
-- **Team lifts.** Cargo (crates, sacks, the anchor, jugs) moves only when the creatures standing with it together
-  weigh at least as much as it.
+  than **1**: any move that would cause such a swing — including stepping out of a pan — is refused (a crack
+  warning, nobody breaks). Cargo rides any swing.
+- **Team lifts.** Cargo (crates, sacks, the anchor, jugs) moves only when the creatures who can walk to it (no
+  ladders) together weigh at least as much as it.
 - **Ladders are for small folk.** Bartolo (7), Brioche (5) and Nanette (8) — and all cargo — can't use them.
 - **Water (Chapter 3+).** A jug weighs 1 empty, 4 full. Put it on a spout to fill it, on a drain to empty it.
 - **The feud (Chapter 4+).** Uppers (Brioche, Nanette) and Lowers (Bartolo, the gulls) won't share a pan.
@@ -307,7 +308,7 @@ GL==|...
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Whit can always ride down alone against an empty pan — but the Even Keel is past a second scale that has to be balanced first. |
+| 1 · nudge | Whit can always ride down alone against an empty pan — but to reach the Even Keel she has to cross the lower scale, and it must not come to rest level with her stranded in the middle. |
 | 2 · insight | The gulls are a matched pair, two and two. Shuttle them so Tare can be the last counterweight, lowering Whit to the boat. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
@@ -384,8 +385,8 @@ S=|===|.
 
 | Hint | Text |
 |---|---|
-| 1 · nudge | Bartolo weighs seven. He can cross a pan only while it's docked at his level, and a pan only stays down while it's the heavier one. |
-| 2 · insight | A full jug at a drain weighs one again. Empty it so the pans swing the right way, then let Whit tip the balance. |
+| 1 · nudge | A full jug weighs four, so only Bartolo (or creatures weighing four together) can lift one. Whit alone can't. |
+| 2 · insight | Walk Bartolo over to a full jug and have him tip it out at the drain — empty, it weighs one. Then the pans swing the way Bartolo needs, and Whit tips the balance. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 3-2 · Laundry Day
@@ -758,7 +759,7 @@ GL==|===
 | Hint | Text |
 |---|---|
 | 1 · nudge | Each Keeper is the other's best counterweight — eight against seven is a gentle ride, in opposite pans. |
-| 2 · insight | Fill the jug to help Bartolo down first; then Nanette can ride down against him. |
+| 2 · insight | Nanette can only ride the right-hand pan of the lower scale. Park Tare and a full jug at the bottom and load them into her pan after she rides down, so stepping out leaves it level. Whit, on the middle terrace, is your last ±1 — twice. |
 | 3 · next move | Computed live by the solver from the player's state (ADR 0003). |
 
 ### 5-3 · And a Pinch

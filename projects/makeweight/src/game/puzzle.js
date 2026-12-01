@@ -352,7 +352,7 @@ export class Puzzle {
       const top = this.stage.project(f.group.position.clone().add(new THREE.Vector3(0, f.height, 0)));
       const rad = Math.max(26, Math.abs(c.y - top.y) * 1.3);
       const d = Math.hypot(sx - c.x, sy - c.y);
-      if (d < rad) out.push({ e, r: d / rad });
+      if (d < rad) out.push({ e, r: d });
     });
     return out.sort((a, b) => a.r - b.r).map((o) => o.e);
   }
@@ -364,7 +364,8 @@ export class Puzzle {
       const top = this.stage.project(f.group.position.clone().add(new THREE.Vector3(0, f.height, 0)));
       const rad = Math.max(26, Math.abs(c.y - top.y) * 1.3);
       const d = Math.hypot(sx - c.x, sy - c.y);
-      if (d < rad && d / rad < bestD) { bestD = d / rad; best = e; }
+      // nearest centre wins (in pixels), so a small jug beside a big seal can still be picked
+      if (d < rad && d < bestD) { bestD = d; best = e; }
     });
     return best;
   }

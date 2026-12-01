@@ -333,7 +333,7 @@
     },
     {
      "who": "gran",
-     "text": "Bartolo weighs seven. Nanette weighs eight. You weigh one."
+     "text": "Two Keepers who won't speak to each other, and one very small bird."
     },
     {
      "who": "whit",
@@ -592,11 +592,11 @@
     },
     {
      "who": "whit",
-     "text": "Ooh. It's heavy."
+     "text": "Ooh. It's shiny."
     },
     {
      "who": "gran",
-     "text": "It weighs nothing at all, dear. That's the trick of it."
+     "text": "It's not for weighing, dear. It's for remembering."
     }
    ]
   },
@@ -1121,7 +1121,7 @@
     },
     {
      "who": "bartolo",
-     "text": "Put a jug under a spout and it fills: four. Tip it out at a drain: one again. And water only goes downhill, mind."
+     "text": "Put a jug under a spout and it fills: four. Tip it out at a drain: one again. And water won't climb a ladder, mind."
     },
     {
      "who": "whit",
@@ -1897,15 +1897,11 @@
     },
     {
      "who": "whit",
-     "text": "Gran. What's a pinch?"
+     "text": "…Gran. You rode in Bartolo's pan."
     },
     {
      "who": "gran",
-     "text": "The smallest thing you can add, dear. The bit that makes it come out exact."
-    },
-    {
-     "who": "gran",
-     "text": "For forty years I rode in Bartolo's pan. Every morning, every evening. Nobody counted me."
+     "text": "Forty years. Every morning, every evening. Nobody counted me."
     },
     {
      "who": "nanette",
@@ -1921,7 +1917,7 @@
     },
     {
      "who": "gran",
-     "text": "Then my wing chipped and I stopped riding. The Scale came up one short, and you two blamed each other instead of the missing bird."
+     "text": "Then my wing chipped, the Scale came up one short, and you two blamed each other instead of the missing bird."
     },
     {
      "who": "nanette",
@@ -2150,7 +2146,7 @@
     },
     {
      "who": "whit",
-     "text": "Then I'll make the weight for somebody who's one and a crumb short!"
+     "text": "Then I'll make the weight for somebody who's a crumb short!"
     },
     {
      "who": "narrator",

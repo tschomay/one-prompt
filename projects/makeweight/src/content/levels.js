@@ -40,7 +40,7 @@ const META = {
   '5-1': { why: 'Bartolo goes first: down to the Middle Square, where the Great Scale stands.', chapter: 5, title: 'Lower Keeper', goal: { id: 'square', kind: 'square', name: 'Middle Square' }, what: 'Bartolo', tagName: 'the Middle Square',
     hints: ['The jug is the only weight you can change. Decide where it must be full and where it must be empty.', 'Brioche is five, a full jug is four, Whit and Tare are four together. Bartolo needs six to eight on the other side.'] },
   '5-2': { why: 'Then Nanette — with Bartolo there too, and nobody sharing a pan.', chapter: 5, title: 'Upper Keeper', goal: { id: 'square', kind: 'square', name: 'Middle Square' }, what: 'Nanette and Bartolo', tagName: 'the Middle Square',
-    hints: ["Each Keeper is the other's best counterweight — eight against seven is a gentle ride, in opposite pans.", 'Fill the jug to help Bartolo down first; then Nanette can ride down against him.'] },
+    hints: ["Each Keeper is the other's best counterweight — eight against seven is a gentle ride, in opposite pans.", 'Nanette can only ride the right-hand pan of the lower scale. Park Tare and a full jug at the bottom and load them into her pan after she rides down, so stepping out leaves it level. Whit, on the middle terrace, is your last ±1 — twice.'] },
   '5-3': { why: "Eight sinks against seven. One small bird is the difference: into Bartolo's pan.", chapter: 5, title: 'And a Pinch', goal: { id: 'great', kind: 'great', label: 'GREAT SCALE' }, what: 'Whit', tagName: "Bartolo's pan",
     hints: ['Eight. Seven. And…', "Whit goes in Bartolo's pan."] },
 };
