@@ -16,8 +16,21 @@ const { launch, tap, drag, snapshot, nodePoint, waitIdle } = require('./lib.cjs'
   await page.evaluate(() => { try { localStorage.clear(); } catch {} });
   await page.reload();
   await page.waitForTimeout(2500);
-  // title → Play
-  await page.click('button[data-a=new]');
+  const fromArg = process.argv.find((a) => a.startsWith('--from='));
+  if (fromArg) {
+    // resume from a puzzle: mark everything before it solved, then Continue
+    const from = fromArg.slice(7);
+    await page.evaluate((from) => {
+      const order = ['1-1', '1-2', '1-3', '1-4', '2-1', '2-2', '2-3', '2-4', '3-1', '3-2', '3-3', '3-4', '4-1', '4-2', '4-3', '4-4', '5-1', '5-2', '5-3'];
+      localStorage.setItem('makeweight.v1', JSON.stringify({ solved: order.slice(0, order.indexOf(from)), current: from, seenIntro: [], settings: {} }));
+    }, from);
+    await page.reload();
+    await page.waitForTimeout(2500);
+    await page.click('button[data-a=continue]');
+  } else {
+    // title → Play
+    await page.click('button[data-a=new]');
+  }
   const solved = [];
   let stalls = 0;
   let lastKey = '';
