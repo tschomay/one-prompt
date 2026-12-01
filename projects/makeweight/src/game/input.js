@@ -87,7 +87,13 @@ export class Input {
         P.dropHint = null;
         return;
       }
-      if (onSelf) { this.select(-1); return; }
+      if (onSelf) {
+        // several pieces stacked under the finger: a second tap picks the next one
+        const stack = P.entitiesAt(ev.clientX, ev.clientY);
+        if (stack.length > 1) { this.select(stack[(stack.indexOf(P.selected) + 1) % stack.length]); return; }
+        this.select(-1);
+        return;
+      }
     }
     if (tapE >= 0) this.select(tapE);
     else this.select(-1);

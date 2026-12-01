@@ -97,7 +97,7 @@ export class Puzzle {
         const pending = [];
         for (const e of list) {
           const p = prefer(e);
-          if (p !== null && (taken.get(p) || 0) < 2) { taken.set(p, (taken.get(p) || 0) + 1); out[e] = { n, cell: p, k: taken.get(p) - 1 }; }
+          if (p !== null && (taken.get(p) || 0) < 3) { taken.set(p, (taken.get(p) || 0) + 1); out[e] = { n, cell: p, k: taken.get(p) - 1 }; }
           else pending.push(e);
         }
         for (const e of pending) {
@@ -108,9 +108,12 @@ export class Puzzle {
         }
         for (const e of list) {
           const s = out[e];
-          const count = list.filter((o) => out[o].cell === s.cell).length;
-          s.dx = count > 1 ? (s.k ? 0.22 : -0.22) : 0;
-          s.dz = count > 1 ? (s.k ? -0.15 : 0.08) : 0;
+          const mates = list.filter((o) => out[o].cell === s.cell);
+          const count = mates.length;
+          const idx = mates.indexOf(e);
+          const offs = count === 2 ? [-0.2, 0.2] : count === 3 ? [-0.27, 0, 0.27] : count >= 4 ? [-0.3, -0.1, 0.1, 0.3] : [0];
+          s.dx = offs[idx % offs.length];
+          s.dz = count > 1 ? (idx % 2 ? -0.15 : 0.08) : 0;
         }
       }
     }
@@ -310,9 +313,9 @@ export class Puzzle {
       if (nd.kind === 'pan') {
         const a = this.nodeAnchor(n);
         const py = nd.side < 0 ? this.panY[nd.scale].L : this.panY[nd.scale].R;
-        x0 = a.x - 0.55; x1 = a.x + 0.55; y0 = py - 0.15; y1 = py + 1.2;
+        x0 = a.x - COL * 0.5; x1 = a.x + COL * 0.5; y0 = py - 0.15; y1 = py + 1.2;
       } else if (nd.kind === 'spot') {
-        x0 = cellX(nd.x) - 0.5; x1 = cellX(nd.x) + 0.5; y0 = floorY(nd.y) - 0.3; y1 = floorY(nd.y) + 1.3;
+        x0 = cellX(nd.x) - COL * 0.45; x1 = cellX(nd.x) + COL * 0.45; y0 = floorY(nd.y) - 0.3; y1 = floorY(nd.y) + 1.3;
       } else {
         x0 = nd.x0 * COL; x1 = (nd.x1 + 1) * COL; y0 = floorY(nd.y) - 0.3; y1 = floorY(nd.y) + 1.35;
       }
@@ -342,6 +345,18 @@ export class Puzzle {
   }
 
   // Which entity is under a screen point? Distance to each figure's projected centre, scaled by size.
+  entitiesAt(sx, sy) {
+    const out = [];
+    this.figs.forEach((f, e) => {
+      const c = this.stage.project(f.group.position.clone().add(new THREE.Vector3(0, f.height * 0.5, 0)));
+      const top = this.stage.project(f.group.position.clone().add(new THREE.Vector3(0, f.height, 0)));
+      const rad = Math.max(26, Math.abs(c.y - top.y) * 1.3);
+      const d = Math.hypot(sx - c.x, sy - c.y);
+      if (d < rad) out.push({ e, r: d / rad });
+    });
+    return out.sort((a, b) => a.r - b.r).map((o) => o.e);
+  }
+
   entityAt(sx, sy) {
     let best = -1, bestD = Infinity;
     this.figs.forEach((f, e) => {
