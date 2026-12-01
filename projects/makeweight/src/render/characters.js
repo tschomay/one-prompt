@@ -4,6 +4,31 @@ import * as THREE from 'three';
 import { glaze, bisque, brass } from './materials.js';
 import { figurePaint, PAL } from './textures.js';
 import { FIG_SCALE } from './layout.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// Merge the static meshes directly under `root` (not inside keep-groups) into one mesh per material.
+function mergeStatic(root, keep) {
+  const byMat = new Map();
+  const victims = [];
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  for (const child of [...root.children]) {
+    if (!child.isMesh || keep.has(child) || child.material.wireframe || child.material.transparent) continue;
+    const g = (child.geometry.index ? child.geometry.toNonIndexed() : child.geometry.clone());
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, child.matrixWorld));
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    if (!byMat.has(child.material)) byMat.set(child.material, []);
+    byMat.get(child.material).push(g);
+    victims.push(child);
+  }
+  for (const v of victims) root.remove(v);
+  for (const [mat, list] of byMat) {
+    const mesh = new THREE.Mesh(mergeGeometries(list, false), mat);
+    mesh.castShadow = true;
+    root.add(mesh);
+  }
+}
 
 const sph = (r, ws = 20, hs = 14) => new THREE.SphereGeometry(r, ws, hs);
 function m(geo, mat, x = 0, y = 0, z = 0) {
@@ -35,10 +60,13 @@ function wren({ gran = false } = {}) {
   const group = new THREE.Group();
   const body = new THREE.Group();
   group.add(body);
-  const coat = glaze('#ffffff', { map: figurePaint(gran ? 'gran' : 'feathers') });
+  const coat = gran ? glaze('#d9e2f0', { map: figurePaint('gran') }) : glaze('#ffffff', { map: figurePaint('wren') });
   const torso = m(sph(0.17), coat, 0, 0.19, 0);
   torso.scale.set(1.12, 0.95, 0.92);
   body.add(torso);
+  const belly = m(sph(0.13), glaze(gran ? '#f4efe6' : '#f8f2e4'), 0.07, 0.15, 0.04);
+  belly.scale.set(0.9, 0.85, 0.9);
+  body.add(belly);
   const head = new THREE.Group();
   head.position.set(0.1, 0.32, 0);
   body.add(head);
@@ -52,11 +80,11 @@ function wren({ gran = false } = {}) {
   // the near eye faces the camera
   eyes[0].position.set(0.065, 0.035, 0.08);
   eyes[1].visible = false;
-  const tail = m(new THREE.ConeGeometry(0.06, 0.22, 4), glaze(PAL.cobalt), -0.2, 0.33, 0);
-  tail.rotation.z = 0.9;
-  tail.scale.set(1, 1, 0.35);
+  const tail = m(new THREE.CapsuleGeometry(0.04, 0.12, 4, 8), glaze(gran ? '#8ea2c0' : PAL.cobaltDeep), -0.17, 0.33, 0);
+  tail.rotation.z = 0.45;
+  tail.scale.set(1, 1, 0.45);
   body.add(tail);
-  const wing = m(sph(0.1), glaze(gran ? '#b9c8e0' : PAL.cobaltSoft, { map: figurePaint('feathers') }), -0.02, 0.2, 0.12);
+  const wing = m(sph(0.1), glaze(gran ? '#b9c8e0' : '#ffffff', { map: figurePaint(gran ? 'feathers' : 'wren') }), -0.02, 0.2, 0.12);
   wing.scale.set(1.2, 0.7, 0.4);
   body.add(wing);
   if (gran) {
@@ -102,6 +130,10 @@ function cat() {
   eyes.forEach((e) => e.scale.set(1, 0.55, 1)); // Tare's eyes are permanently half-closed
   const nose = m(sph(0.018, 8, 6), glaze('#e08a9a'), 0.14, -0.01, 0.06);
   head.add(nose);
+  const collar = m(new THREE.TorusGeometry(0.1, 0.022, 6, 16), glaze(PAL.terracotta), 0.2, 0.25, 0);
+  collar.rotation.y = Math.PI / 2;
+  collar.rotation.x = 0.5;
+  body.add(collar);
   const tail = m(new THREE.TorusGeometry(0.12, 0.03, 8, 16, Math.PI * 1.2), coat, -0.26, 0.12, 0.05);
   tail.rotation.set(Math.PI / 2, 0, 0.6);
   body.add(tail);
@@ -147,11 +179,11 @@ function seal() {
   const body = new THREE.Group();
   group.add(body);
   const coat = glaze('#ffffff', { map: figurePaint('seal') });
-  const torso = m(new THREE.CapsuleGeometry(0.26, 0.42, 8, 18), coat, -0.05, 0.3, 0);
-  torso.rotation.z = Math.PI / 2 - 0.35;
+  const torso = m(new THREE.CapsuleGeometry(0.25, 0.38, 8, 18), coat, -0.02, 0.36, 0);
+  torso.rotation.z = Math.PI / 2 - 0.95;
   body.add(torso);
   const head = new THREE.Group();
-  head.position.set(0.3, 0.62, 0);
+  head.position.set(0.22, 0.78, 0);
   body.add(head);
   head.add(m(sph(0.2), coat));
   const muzzle = m(sph(0.1), glaze('#e7ecf3'), 0.16, -0.05, 0);
@@ -175,14 +207,15 @@ function seal() {
   cap.add(peak);
   head.add(cap);
   for (const s of [-1, 1]) {
-    const flip = m(sph(0.1), coat, 0.14, 0.12, s * 0.2);
-    flip.scale.set(1.5, 0.4, 0.6);
+    const flip = m(sph(0.1), coat, 0.12, 0.2, s * 0.17);
+    flip.scale.set(1.3, 0.35, 0.6);
+    flip.rotation.set(s * 0.4, s * 0.5, -0.6);
     body.add(flip);
   }
-  const tail = m(sph(0.1), coat, -0.52, 0.08, 0);
-  tail.scale.set(1.3, 0.4, 1.3);
+  const tail = m(sph(0.1), coat, -0.42, 0.06, 0);
+  tail.scale.set(1.5, 0.35, 1.3);
   body.add(tail);
-  return { group, body, head, eyes, parts: { tail }, height: 0.85, width: 1.05 };
+  return { group, body, head, eyes, parts: { tail }, height: 1.0, width: 0.95 };
 }
 
 function pig() {
@@ -198,15 +231,20 @@ function pig() {
   apron.rotation.y = -Math.PI / 2;
   body.add(apron);
   const head = new THREE.Group();
-  head.position.set(0.1, 0.72, 0);
+  head.position.set(0.12, 0.7, 0);
   body.add(head);
-  head.add(m(sph(0.2), coat));
-  const snout = m(new THREE.CylinderGeometry(0.07, 0.08, 0.06, 16), glaze('#efb7b0'), 0.2, -0.03, 0.04);
+  const skull = m(sph(0.23), glaze('#f6dcd6', { map: figurePaint('pig') }));
+  skull.scale.set(1.05, 0.95, 1);
+  head.add(skull);
+  const snout = m(new THREE.CylinderGeometry(0.1, 0.11, 0.1, 18), glaze('#eea5a0'), 0.24, -0.04, 0.0);
   snout.rotation.z = Math.PI / 2;
   head.add(snout);
+  for (const s of [-1, 1]) head.add(m(sph(0.022, 8, 6), glaze('#8a4a52'), 0.3, -0.04, s * 0.04));
+  for (const s of [-1, 1]) { const ck = m(sph(0.05, 10, 8), glaze('#f2a3a8', { gloss: 0.4 }), 0.15, -0.08, s * 0.15); ck.scale.set(0.6, 0.6, 0.3); head.add(ck); }
   for (const s of [-1, 1]) {
-    const ear = m(new THREE.ConeGeometry(0.06, 0.1, 6), glaze('#efb7b0'), -0.02, 0.18, s * 0.11);
-    ear.rotation.x = s * 0.5;
+    const ear = m(new THREE.ConeGeometry(0.08, 0.14, 6), glaze('#eea5a0'), -0.04, 0.2, s * 0.13);
+    ear.rotation.x = s * 0.6;
+    ear.rotation.z = 0.3;
     head.add(ear);
   }
   const eyes = addEyes(head, 0.13, 0.05, 0.1, 0, 0.026);
@@ -372,12 +410,21 @@ export function buildEntity(E) {
   const look = E.look || E.id;
   const f = BUILDERS[look] || BUILDERS[E.id];
   const fig = f ? f() : cargoMesh(cargoLook(E), E.w);
+  const keep = new Set([fig.head, ...fig.eyes, ...Object.values(fig.parts)].filter(Boolean));
+  mergeStatic(fig.body, keep);
+  if (fig.head) mergeStatic(fig.head, new Set(fig.eyes));
   fig.body.scale.setScalar(1);
   fig.group.children[0].scale.setScalar(1);
   const inner = fig.group.children[0];
   inner.scale.setScalar(FIG_SCALE);
   fig.height *= FIG_SCALE;
   fig.width *= FIG_SCALE;
+  // only the big masses cast shadows (draw calls matter on phones)
+  fig.group.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.computeBoundingSphere();
+    o.castShadow = o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) > 0.12;
+  });
   fig.group.userData.entity = E.id;
   fig.blinkAt = 1 + Math.random() * 3;
   fig.seed = Math.random() * 10;

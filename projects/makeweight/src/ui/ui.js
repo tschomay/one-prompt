@@ -32,6 +32,18 @@ export class UI {
     this.layers.world.appendChild(this.goalTag);
     this.previewEl = $('<div class="preview" style="display:none"></div>');
     this.layers.fx.appendChild(this.previewEl);
+    this.wipeEl = $('<div id="wipe"></div>');
+    root.appendChild(this.wipeEl);
+  }
+
+  // Fade through porcelain; `mid` runs while the screen is covered.
+  async wipe(mid) {
+    const rm = this.game.settings.reducedMotion;
+    this.wipeEl.classList.add('on');
+    await new Promise((r) => setTimeout(r, rm ? 120 : 340));
+    await mid();
+    await new Promise((r) => setTimeout(r, 60));
+    this.wipeEl.classList.remove('on');
   }
 
   applySettings(s) {
@@ -91,7 +103,7 @@ export class UI {
     if (!text || !p) { this.goalTag.style.display = 'none'; return; }
     this.goalTag.style.display = 'block';
     this.goalTag.textContent = text;
-    this.goalTag.style.left = `${p.x}px`;
+    this.goalTag.style.left = `${Math.max(70, Math.min(window.innerWidth - 70, p.x))}px`;
     this.goalTag.style.top = `${p.y}px`;
   }
 

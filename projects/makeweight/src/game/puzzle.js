@@ -5,7 +5,7 @@ import { compileLevel, tryMove, destinations, panContents, weightOf, isGoal, clo
 import { nextStep } from '../logic/solver.js';
 import { buildWorld, poseRig } from '../render/world.js';
 import { buildEntity, animateIdle } from '../render/characters.js';
-import { blobTexture, glowTexture } from '../render/textures.js';
+import { blobTexture, glowTexture, pillarTexture } from '../render/textures.js';
 import { glowMaterial } from '../render/materials.js';
 import { COL, LEV, cellX, floorY, panFloorY, Z_FRONT } from '../render/layout.js';
 
@@ -50,6 +50,7 @@ export class Puzzle {
     this.hintMark = null;
     this.ghosts = [];
     this.stage.scene.add(this.group);
+    this.world.setShadows(this.stage.tier.shadows);
     const b = this.world.bounds;
     this.stage.frame(b, { snap: true });
     this.lastProgress = performance.now();
@@ -191,10 +192,33 @@ export class Puzzle {
     return r;
   }
 
+  burst(at) {
+    if (this.game.settings.reducedMotion) return;
+    const cols = ['#1f4fa0', '#ffffff', '#f3cd4e', '#c9694b', '#6d8fc9'];
+    const geo = new THREE.BoxGeometry(0.09, 0.09, 0.02);
+    const bits = [];
+    for (let k = 0; k < 46; k++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: cols[k % cols.length] }));
+      m.position.copy(at);
+      const a = Math.random() * Math.PI * 2;
+      const sp = 2.2 + Math.random() * 2.4;
+      m.userData.v = new THREE.Vector3(Math.cos(a) * sp * 0.6, 3 + Math.random() * 3, Math.sin(a) * 0.8 + 1);
+      m.userData.r = new THREE.Vector3(Math.random() * 9, Math.random() * 9, 0);
+      this.group.add(m);
+      bits.push(m);
+    }
+    this.bits = { list: bits, t: 0 };
+  }
+
   afterMove() {
     this.game.ui.updateLabels?.();
     if (isGoal(this.lv, this.state)) {
       this.solved = true;
+      this.world.celebrate();
+      const g = this.lv.goal.at[0];
+      const gn = g ? this.lv.board.nodes[g.nodes[0]] : null;
+      const at = gn && gn.kind === 'spot' ? new THREE.Vector3(cellX(gn.x), floorY(gn.y) + 0.8, 0.3) : this.world.rigs[0] ? this.world.rigs[0].pivot.clone() : new THREE.Vector3();
+      this.burst(at);
       this.game.audio.sfx('solve');
       this.game.onSolved(this);
     }
@@ -339,23 +363,31 @@ export class Puzzle {
 
   // ---------------------------------------------------------------- highlights & previews
   makeHighlights() {
-    const mat = glowMaterial('#ffd77a', glowTexture(), 0);
     const pool = [];
     return {
       show: (dests, hover = -1) => {
         let i = 0;
         for (const d of dests) {
+          if (!d.ok && d.to !== hover) continue;
           const nd = this.lv.board.nodes[d.to];
           let m = pool[i];
-          if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat.clone()); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; this.group.add(m); pool.push(m); }
+          if (!m) {
+            m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: pillarTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+            m.renderOrder = 3;
+            this.group.add(m);
+            pool.push(m);
+          }
           i++;
-          const a = this.nodeAnchor(d.to);
-          const w = nd.kind === 'seg' ? (nd.x1 - nd.x0 + 1) * COL * 0.95 : 1.0;
-          const y = nd.kind === 'pan' ? (nd.side < 0 ? this.panY[nd.scale].L : this.panY[nd.scale].R) + 0.03 : a.y + 0.02;
-          m.position.set(nd.kind === 'spot' ? cellX(nd.x) : a.x, y, 0.05);
-          m.scale.set(w, 0.95, 1);
-          m.material.color.set(d.ok ? (d.to === hover ? '#fff1b8' : '#ffd77a') : '#ff8a7a');
-          m.material.opacity = d.ok ? (d.to === hover ? 0.95 : 0.55) : (d.to === hover ? 0.6 : 0.0);
+          let x, w, y;
+          if (nd.kind === 'pan') { x = cellX(nd.x); w = 1.0; y = nd.side < 0 ? this.panY[nd.scale].L : this.panY[nd.scale].R; }
+          else if (nd.kind === 'spot') { x = cellX(nd.x); w = 0.9; y = floorY(nd.y); }
+          else { x = (cellX(nd.x0) + cellX(nd.x1)) / 2; w = (nd.x1 - nd.x0 + 1) * COL * 0.98; y = floorY(nd.y); }
+          const h = 1.35;
+          m.scale.set(w, h, 1);
+          m.position.set(x, y + h / 2 - 0.05, nd.kind === 'pan' ? -0.12 : -0.35);
+          const hot = d.to === hover;
+          m.material.color.set(d.ok ? (hot ? '#ffe9a0' : '#ffd36a') : '#ff7a6a');
+          m.material.opacity = d.ok ? (hot ? 0.95 : 0.5) : 0.7;
           m.visible = true;
         }
         for (; i < pool.length; i++) pool[i].visible = false;
@@ -434,6 +466,16 @@ export class Puzzle {
     });
     this.world.update(t, dt);
     if (this.hintMark) this.hintMark.update(t);
+    if (this.bits) {
+      this.bits.t += dt;
+      for (const m of this.bits.list) {
+        m.userData.v.y -= 9 * dt;
+        m.position.addScaledVector(m.userData.v, dt);
+        m.rotation.x += m.userData.r.x * dt;
+        m.rotation.y += m.userData.r.y * dt;
+      }
+      if (this.bits.t > 2.5) { for (const m of this.bits.list) this.group.remove(m); this.bits = null; }
+    }
   }
 
   updateJugs() {
@@ -447,16 +489,30 @@ export class Puzzle {
     const out = [];
     this.lv.ents.forEach((E, e) => {
       const f = this.figs[e];
-      const p = this.stage.project(f.group.position.clone().add(new THREE.Vector3(0, -0.02, Z_FRONT * 0.4)));
+      const p = this.stage.project(f.group.position.clone().add(new THREE.Vector3(0, f.height + 0.16, 0.1)));
       out.push({ key: 'e' + e, x: p.x, y: p.y, text: String(weightOf(this.lv, this.state, e)), kind: E.kind, side: E.side });
     });
+    // spread entity tags that would overlap (figures sharing a cell or a pan)
+    const ent = out.slice();
+    for (let pass = 0; pass < 3; pass++) {
+      for (let a = 0; a < ent.length; a++) for (let b = a + 1; b < ent.length; b++) {
+        const A = ent[a], B = ent[b];
+        const dx = B.x - A.x, dy = B.y - A.y;
+        if (Math.abs(dx) < 24 && Math.abs(dy) < 20) {
+          const push = (24 - Math.abs(dx)) / 2 + 1;
+          const s = dx >= 0 ? 1 : -1;
+          A.x -= push * s; B.x += push * s;
+        }
+      }
+    }
     this.lv.board.scales.forEach((sc, i) => {
       const c = panContents(this.lv, this.state, i);
       for (const side of ['L', 'R']) {
         const x = cellX(side === 'L' ? sc.l : sc.r);
         const y = side === 'L' ? this.panY[i].L : this.panY[i].R;
-        const p = this.stage.project(new THREE.Vector3(x, y - 0.22, 0.3));
-        out.push({ key: `p${i}${side}`, x: p.x, y: p.y, text: String(side === 'L' ? c.wL : c.wR), kind: 'pan' });
+        const p = this.stage.project(new THREE.Vector3(x, y - 0.25, 0.35));
+        const w = side === 'L' ? c.wL : c.wR;
+        out.push({ key: `p${i}${side}`, x: p.x, y: p.y, text: String(w), kind: w ? 'pan' : 'pan empty' });
       }
     });
     return out;

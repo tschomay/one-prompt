@@ -247,7 +247,7 @@ export class Audio {
     const t = this.ctx.currentTime + 0.01;
     const voice = VOICE[o.who] || VOICE.default;
     switch (name) {
-      case 'pick': this.clink(voice.f * 2, t, 0.06, 0.25); break;
+      case 'pick': this.clink(Math.min(voice.f * 2, 2000), t, 0.06, 0.25); break;
       case 'hop': this.blip(voice.f, t, 0.08, 0.07, 'triangle', 1.5); this.clink(voice.f * 1.5, t + 0.32, 0.05, 0.2); break;
       case 'shove': this.noise(t, 0.25, { freq: 400 + (o.w || 1) * 30, q: 1.2, vel: 0.08, bus: this.sfxBus }); break;
       case 'swing': {

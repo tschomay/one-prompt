@@ -3,16 +3,16 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { glaze, bisque, brass, glowMaterial } from './materials.js';
-import { azulejo, limestone, roofTiles, skyTexture, PAL, glowTexture } from './textures.js';
+import { azulejo, limestone, roofTiles, skyTexture, PAL, glowTexture, pillarTexture } from './textures.js';
 import { COL, LEV, SLAB, Z_FRONT, Z_BACK, Z_WALL, Z_BEAM, cellX, floorY, panFloorY, PAN_R } from './layout.js';
 import { makeProp } from './props.js';
 
 export const THEMES = {
-  1: { motif: 'rosette', wall: '#efe7d8', accent: PAL.terracotta, sea: false, top: false, name: 'weighhouse' },
-  2: { motif: 'wave', wall: '#ece6da', accent: '#3d7fbf', sea: true, top: false, name: 'harbour' },
-  3: { motif: 'quatrefoil', wall: '#e9e6df', accent: '#4f8fb0', sea: false, top: false, name: 'cisterns' },
-  4: { motif: 'leaf', wall: '#f1e9d6', accent: PAL.lemon, sea: false, top: true, name: 'upper' },
-  5: { motif: 'star', wall: '#efe5d6', accent: PAL.brass, sea: false, top: false, name: 'square' },
+  1: { motif: 'rosette', wall: '#eadcc3', niche: '#d4b98e', accent: PAL.terracotta, sea: false, top: false, name: 'weighhouse' },
+  2: { motif: 'wave', wall: '#e3dccd', niche: '#c9b493', accent: '#3d7fbf', sea: true, top: false, name: 'harbour' },
+  3: { motif: 'quatrefoil', wall: '#dfdcd2', niche: '#bfb7a3', accent: '#4f8fb0', sea: false, top: false, name: 'cisterns' },
+  4: { motif: 'leaf', wall: '#efe2c4', niche: '#d9bf86', accent: PAL.lemon, sea: false, top: true, name: 'upper' },
+  5: { motif: 'star', wall: '#ecdcc0', niche: '#d1b48a', accent: PAL.brass, sea: false, top: false, name: 'square' },
 };
 
 function rng(seed) {
@@ -91,7 +91,7 @@ export function buildWorld(lv, meta) {
     group.add(lip);
   }
 
-  const niche = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.5, (b.H - 1) * LEV + 2.1), bisque('#e3dccd', { map: wallTex }));
+  const niche = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.5, (b.H - 1) * LEV + 2.1), bisque(theme.niche || '#d6bf98', { map: wallTex }));
   niche.position.set(W / 2, ((b.H - 1) * LEV + 2.1) / 2 - 0.55, Z_WALL + 0.004);
   niche.receiveShadow = true;
   group.add(niche);
@@ -107,6 +107,9 @@ export function buildWorld(lv, meta) {
 
   // --- terraces --------------------------------------------------------------------------------
   const segs = b.nodes.filter((n) => n.kind === 'seg');
+  const overlay = new Batch();
+  const fakeBatch = new Batch();
+  const fakeMat = new THREE.MeshBasicMaterial({ color: '#2a2440', transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false });
   for (const s of segs) {
     const x0 = s.x0 * COL + 0.02;
     const x1 = (s.x1 + 1) * COL - 0.02;
@@ -125,9 +128,9 @@ export function buildWorld(lv, meta) {
       const m = new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(cellX(k), y - SLAB - 0.12, Z_BACK + 0.25);
       decor.add(new THREE.CylinderGeometry(0.12, 0.04, 0.5, 6, 1), underMat, m);
     }
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.3, 0.9), shadowMat);
-    sh.position.set(cx, y - SLAB - 0.42, Z_WALL + 0.01);
-    group.add(sh);
+    overlay.add(new THREE.PlaneGeometry(w + 0.3, 0.9), shadowMat, new THREE.Matrix4().setPosition(cx, y - SLAB - 0.42, Z_WALL + 0.01));
+    const fk = skewShadow(x0, x1, y, fakeMat);
+    fakeBatch.add(fk.geometry, fakeMat, new THREE.Matrix4().setPosition(0, 0, Z_WALL + 0.012));
   }
 
   // --- ladders -----------------------------------------------------------------------------------
@@ -142,6 +145,7 @@ export function buildWorld(lv, meta) {
 
   // --- houses and decor on the wall ------------------------------------------------------------
   addHouses(decor, group, b, theme, r, wallTop, wallBottom);
+  addLandmarks(group, decor, b, theme, r);
 
   // --- spouts and drains -------------------------------------------------------------------------
   const spots = new Map();
@@ -192,6 +196,7 @@ export function buildWorld(lv, meta) {
   for (const p of lv.def.props || []) {
     const obj = makeProp(p.kind || p.id, { theme, prop: p, board: b, lv });
     if (!obj) continue;
+    obj.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingSphere(); o.castShadow = o.geometry.boundingSphere.radius > 0.3; } });
     obj.position.set(cellX(p.x), floorY(p.y), 0);
     group.add(obj);
     props.set(p.id, { obj, x: cellX(p.x), y: floorY(p.y), prop: p });
@@ -202,9 +207,8 @@ export function buildWorld(lv, meta) {
   for (const g of lv.goal.at) for (const n of g.nodes) {
     const nd = b.nodes[n];
     if (nd.kind !== 'spot') continue;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.42, 40), glowMaterial('#ffd77a', null, 0.0));
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.set(cellX(nd.x), floorY(nd.y) + 0.02, 0.05);
+    const ring = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.6), new THREE.MeshBasicMaterial({ map: pillarTexture(), color: '#ffd77a', transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    ring.position.set(cellX(nd.x), floorY(nd.y) + 0.75, Z_BACK + 0.05);
     ring.renderOrder = 2;
     group.add(ring);
     goalRings.push(ring);
@@ -223,16 +227,45 @@ export function buildWorld(lv, meta) {
 
   statics.build(group, { cast: true, receive: true });
   decor.build(group, { cast: false, receive: true });
+  overlay.build(group, { cast: false, receive: false });
+  const fakeGroup = new THREE.Group();
+  fakeBatch.build(fakeGroup, { cast: false, receive: false });
+  fakeGroup.children.forEach((m) => { m.renderOrder = -1; });
+  group.add(fakeGroup);
+  const setShadows = (on) => { fakeGroup.visible = !on; };
 
   const bounds = { x0: 0, x1: W, y0: -SLAB - 0.3, y1: topY + 1.6 };
 
+  let celebrateT = -1;
+  const celebrate = () => { celebrateT = 0; };
   function update(t, dt) {
+    for (const { obj } of props.values()) {
+      if (obj.userData.idle) obj.userData.idle(t);
+      if (celebrateT >= 0 && obj.userData.celebrate) obj.userData.celebrate(celebrateT);
+    }
+    if (celebrateT >= 0) celebrateT += dt;
     for (const s of water) s.material.opacity = 0.45 + 0.15 * Math.sin(t * 9 + s.position.x);
     if (sea) sea.userData.update(t);
-    for (const ring of goalRings) { ring.material.opacity = 0.5 + 0.3 * Math.sin(t * 2.4); ring.scale.setScalar(1 + 0.06 * Math.sin(t * 2.4)); }
+    for (const ring of goalRings) ring.material.opacity = 0.35 + 0.2 * Math.sin(t * 2.4);
   }
 
-  return { group, rigs, props, spots, bounds, update, theme, goalRings };
+  return { group, rigs, props, spots, bounds, update, theme, goalRings, setShadows, celebrate };
+}
+
+// A baked stand-in for the terrace's cast shadow on the wall (Low tier): a parallelogram thrown
+// down and to the right, the same way the key light throws the real one.
+function skewShadow(x0, x1, y, mat) {
+  const d = 1.15;
+  const shape = new THREE.Shape();
+  shape.moveTo(x0, y - 0.02);
+  shape.lineTo(x1, y - 0.02);
+  shape.lineTo(x1 + d * 0.62, y - d - 0.2);
+  shape.lineTo(x0 + d * 0.62, y - d - 0.2);
+  shape.closePath();
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), mat);
+  m.position.z = Z_WALL + 0.012;
+  m.renderOrder = -1;
+  return m;
 }
 
 function shadowStrip() {
@@ -267,7 +300,7 @@ function addHouses(decor, group, b, theme, r, wallTop, wallBottom) {
       const w = 1.4 + r() * 1.8;
       const h = 0.9 + r() * 0.5;
       const base = y * LEV + 0.05;
-      const inBoard = x + w > -0.3 && x < W + 0.3 && base + h > -0.5 && base < (b.H - 1) * LEV + 1.4;
+      const inBoard = x + w > -0.3 && x < W + 0.3 && base + h > -0.5 && base < (b.H - 1) * LEV + 3.3;
       const z = Z_WALL + 0.02;
       if (!inBoard && r() < 0.85) {
         const mat = r() < 0.6 ? facadeMats[Math.floor(r() * facadeMats.length)] : plain;
@@ -301,6 +334,62 @@ function addHouses(decor, group, b, theme, r, wallTop, wallBottom) {
   }
 }
 
+// Chapter landmarks in the niche behind the board: they say where we are without words.
+function addLandmarks(group, decor, b, theme, r) {
+  const W = b.W * COL;
+  const topY = floorY(b.H - 1);
+  const wallZ = Z_WALL + 0.03;
+  const plaque = (text, x, y, w = 2.2) => {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 96;
+    const g = c.getContext('2d');
+    g.fillStyle = '#f7f3ea'; g.fillRect(0, 0, 512, 96);
+    g.strokeStyle = PAL.cobalt; g.lineWidth = 8; g.strokeRect(6, 6, 500, 84);
+    g.fillStyle = PAL.cobaltDeep; g.font = 'bold 46px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, 256, 52);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.1875), glaze('#ffffff', { map: t, gloss: 0.7 }));
+    m.position.set(x, y, wallZ + 0.02);
+    group.add(m);
+  };
+  const above = topY + 2.55;
+  if (theme.name === 'weighhouse') {
+    plaque('THE WEIGHHOUSE', W / 2, above, 2.6);
+    // a row of hanging brass weights (1, 2, 4, 8) along the top
+    [1, 2, 4, 8].forEach((wgt, k) => {
+      const x = W / 2 - 1.5 + k * 1.0;
+      const h = 0.12 + wgt * 0.035;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.9, h, h * 1.4, 14), brass());
+      body.position.set(x, above - 0.6, wallZ + 0.15);
+      group.add(body);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(h * 0.35, 10, 8), brass());
+      knob.position.set(x, above - 0.6 + h * 0.85, wallZ + 0.15);
+      group.add(knob);
+    });
+  } else if (theme.name === 'harbour') {
+    plaque('LOWER POISE', W / 2, above, 2.4);
+    for (let k = 0; k < 5; k++) {
+      decor.add(new THREE.SphereGeometry(0.13, 12, 10), glaze(k % 2 ? '#e46d6d' : '#ffffff'), new THREE.Matrix4().setPosition(0.6 + k * (W - 1.2) / 4, above - 0.5 + Math.sin(k) * 0.1, wallZ + 0.12));
+    }
+  } else if (theme.name === 'cisterns') {
+    plaque('THE CISTERN STAIRS', W / 2, above, 2.8);
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, W + 1, 12), brass('#b9965a'));
+    pipe.rotation.z = Math.PI / 2;
+    pipe.position.set(W / 2, above - 0.45, wallZ + 0.1);
+    group.add(pipe);
+  } else if (theme.name === 'upper') {
+    plaque('UPPER POISE', W / 2, above, 2.4);
+  } else if (theme.name === 'square') {
+    plaque('THE MIDDLE SQUARE', W / 2, above, 2.8);
+    // bunting
+    for (let k = 0; k < 14; k++) {
+      const x = -0.3 + k * (W + 0.6) / 13;
+      const m = new THREE.Matrix4().makeRotationZ(Math.PI).setPosition(x, above - 0.55 - Math.sin((k / 13) * Math.PI) * 0.25, wallZ + 0.2);
+      decor.add(new THREE.ConeGeometry(0.11, 0.24, 3), glaze([PAL.cobalt, '#ffffff', PAL.lemon, PAL.terracotta][k % 4], { gloss: 0.5 }), m);
+    }
+  }
+}
+
 function buildScaleRig(group, sc, lv, meta) {
   const xl = cellX(sc.l), xr = cellX(sc.r);
   const pivot = new THREE.Vector3((xl + xr) / 2, floorY(sc.y + 1) + 1.28, Z_BEAM);
@@ -330,6 +419,7 @@ function buildScaleRig(group, sc, lv, meta) {
     beam.add(knob);
   }
   const crest = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 4), metal);
+  crest.castShadow = false;
   crest.position.set(0, 0.25, 0);
   beam.add(crest);
   // dial (porcelain face, cobalt ticks, brass needle that stays upright as the beam tilts)
@@ -350,6 +440,10 @@ function buildScaleRig(group, sc, lv, meta) {
     dish.castShadow = true;
     dish.receiveShadow = true;
     pan.add(dish);
+    const rimRing = new THREE.Mesh(new THREE.TorusGeometry(PAN_R + 0.01, 0.025, 6, 32), glaze(PAL.cobalt));
+    rimRing.rotation.x = Math.PI / 2;
+    rimRing.position.y = 0.1;
+    pan.add(rimRing);
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(PAN_R - 0.04, PAN_R - 0.04, 0.03, 28), glaze('#ffffff', { map: azulejo('star'), gloss: 0.8 }));
     floor.position.y = -0.02;
     floor.receiveShadow = true;
@@ -359,6 +453,7 @@ function buildScaleRig(group, sc, lv, meta) {
     const chains = [];
     for (let k = 0; k < 4; k++) {
       const c = new THREE.Mesh(new THREE.CylinderGeometry(k === 3 ? 0.016 : 0.011, k === 3 ? 0.016 : 0.011, 1, 5, 1), chainMat);
+      c.castShadow = false;
       root.add(c);
       chains.push(c);
     }

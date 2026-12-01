@@ -90,7 +90,10 @@ export function makeProp(kind, ctx) {
       const mouth = mesh(cyl(0.32, 0.2, 0.3, 20), brass(), 0, 0.42, Z_BACK + 0.25);
       g.add(mouth);
       const flap = mesh(new THREE.BoxGeometry(0.36, 0.26, 0.04), glaze(PAL.cobalt), 0, 0.75, Z_BACK + 0.46);
+      flap.geometry.translate(0, -0.13, 0);
+      flap.position.y += 0.13;
       g.add(flap);
+      g.userData.celebrate = (t) => { flap.rotation.x = Math.sin(Math.min(1, t) * Math.PI) * 1.2; };
       const s = sign('POST', 0.6);
       s.position.set(0, 1.25, Z_BACK + 0.47);
       g.add(s);
@@ -102,8 +105,14 @@ export function makeProp(kind, ctx) {
       for (let k = -3; k <= 3; k++) g.add(mesh(cyl(0.015, 0.015, 0.95, 6), iron, k * 0.1, 0.5, -0.2));
       const arch = mesh(new THREE.TorusGeometry(0.4, 0.035, 8, 24, Math.PI), iron, 0, 1.0, -0.2);
       g.add(arch);
-      g.add(mesh(new THREE.BoxGeometry(0.8, 0.04, 0.04), iron, 0, 0.12, -0.2));
-      g.add(mesh(new THREE.BoxGeometry(0.8, 0.04, 0.04), iron, 0, 0.9, -0.2));
+      // the gate leaf (bars + rails) swings open on success
+      const leaf = new THREE.Group();
+      leaf.position.set(-0.36, 0, -0.2);
+      for (const ch of [...g.children]) if (ch.geometry && ch.geometry.type === 'CylinderGeometry') { g.remove(ch); ch.position.x += 0.36; ch.position.z = 0; leaf.add(ch); }
+      leaf.add(mesh(new THREE.BoxGeometry(0.72, 0.04, 0.04), iron, 0.36, 0.12, 0));
+      leaf.add(mesh(new THREE.BoxGeometry(0.72, 0.04, 0.04), iron, 0.36, 0.9, 0));
+      g.add(leaf);
+      g.userData.celebrate = (t) => { leaf.rotation.y = -Math.min(1, t * 1.5) * 1.9; };
       if (P && P.label) { const s = sign(P.label, 0.75); s.position.set(0, 1.55, -0.2); g.add(s); }
       break;
     }
@@ -130,6 +139,9 @@ export function makeProp(kind, ctx) {
       b.position.set(P && P.x === 0 ? -0.9 : 0.9, -0.6, 1.0);
       if (P && P.x === 0) b.scale.x = -1;
       g.add(b);
+      const by = b.position.y;
+      g.userData.idle = (t) => { b.position.y = by + Math.sin(t * 1.3) * 0.04; b.rotation.z = Math.sin(t * 0.9) * 0.03; };
+      g.userData.celebrate = (t) => { b.position.y = by + Math.sin(t * 9) * 0.08 * Math.max(0, 1 - t); };
       // mooring post and a little gangplank to the cell
       g.add(mesh(cyl(0.07, 0.08, 0.6, 10), bisque('#8f6b48'), 0, 0.2, 0.42));
       break;
@@ -144,6 +156,7 @@ export function makeProp(kind, ctx) {
       handle.rotation.z = 0.4;
       g.add(handle);
       g.add(mesh(cyl(0.22, 0.2, 0.12, 16), glaze(PAL.cobalt), 0.25, 0.06, -0.25));
+      g.userData.celebrate = (t) => { handle.rotation.z = 0.4 + Math.sin(t * 14) * 0.3 * Math.max(0, 1 - t / 1.5); };
       break;
     }
     case 'washing': {
@@ -157,10 +170,16 @@ export function makeProp(kind, ctx) {
         sheet.userData.flutter = k;
         g.add(sheet);
       }
+      g.userData.idle = (t) => { g.children.forEach((c) => { if (c.userData.flutter !== undefined) c.rotation.x = Math.sin(t * 2.2 + c.userData.flutter) * 0.18; }); };
       break;
     }
     case 'office': {
-      g.add(mesh(new THREE.BoxGeometry(0.62, 1.05, 0.06), glaze('#2a4f8f', { gloss: 0.8 }), 0, 0.53, Z_BACK + 0.06));
+      const od = new THREE.Group();
+      od.position.set(-0.31, 0, Z_BACK + 0.06);
+      od.add(mesh(new THREE.BoxGeometry(0.62, 1.05, 0.06), glaze('#2a4f8f', { gloss: 0.8 }), 0.31, 0.53, 0));
+      g.add(mesh(new THREE.BoxGeometry(0.64, 1.07, 0.02), bisque('#1b2440'), 0, 0.53, Z_BACK + 0.02));
+      g.add(od);
+      g.userData.celebrate = (t) => { od.rotation.y = -Math.min(1, t * 1.4) * 1.3; };
       g.add(mesh(new THREE.TorusGeometry(0.31, 0.05, 8, 20, Math.PI), glaze('#f4efe6'), 0, 1.05, Z_BACK + 0.07));
       g.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), brass(), 0.2, 0.52, Z_BACK + 0.12));
       const s = sign('CISTERN OFFICE', 0.9);
@@ -193,7 +212,12 @@ export function makeProp(kind, ctx) {
       break;
     }
     case 'door': {
-      g.add(mesh(new THREE.BoxGeometry(0.6, 1.1, 0.06), glaze('#2f63b8', { gloss: 0.9 }), 0, 0.55, Z_BACK + 0.06));
+      const leafD = new THREE.Group();
+      leafD.position.set(-0.3, 0, Z_BACK + 0.06);
+      leafD.add(mesh(new THREE.BoxGeometry(0.6, 1.1, 0.06), glaze('#2f63b8', { gloss: 0.9 }), 0.3, 0.55, 0));
+      g.add(mesh(new THREE.BoxGeometry(0.62, 1.12, 0.02), bisque('#1b2440'), 0, 0.55, Z_BACK + 0.02));
+      g.add(leafD);
+      g.userData.celebrate = (t) => { leafD.rotation.y = -Math.min(1, t * 1.4) * 1.4; };
       g.add(mesh(new THREE.TorusGeometry(0.16, 0.05, 8, 20), glaze(PAL.leaf, { gloss: 0.4 }), 0, 0.8, Z_BACK + 0.12));
       for (let k = 0; k < 6; k++) g.add(mesh(new THREE.SphereGeometry(0.035, 6, 5), glaze(PAL.lemon), Math.cos(k) * 0.16, 0.8 + Math.sin(k) * 0.16, Z_BACK + 0.15));
       g.add(mesh(new THREE.SphereGeometry(0.03, 8, 6), brass(), 0.2, 0.5, Z_BACK + 0.12));

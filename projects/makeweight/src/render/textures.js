@@ -324,7 +324,19 @@ export function figurePaint(kind) {
     g.strokeStyle = PAL.cobalt;
     g.fillStyle = PAL.cobalt;
     g.lineCap = 'round';
-    if (kind === 'feathers' || kind === 'gran') {
+    if (kind === 'wren') {
+      g.fillStyle = '#2353a8';
+      g.fillRect(0, 0, S, S);
+      g.strokeStyle = '#9ec0f0';
+      g.lineWidth = 4;
+      for (let y = 16; y < S; y += 22) for (let x = (y / 22) % 2 ? 0 : 12; x < S + 20; x += 24) {
+        g.globalAlpha = 0.7;
+        g.beginPath();
+        g.arc(x, y, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    } else if (kind === 'feathers' || kind === 'gran') {
       // scalloped feather strokes in rows
       g.lineWidth = 5;
       for (let y = 20; y < S; y += 26) for (let x = (y / 26) % 2 ? 0 : 14; x < S + 20; x += 28) {
@@ -335,7 +347,7 @@ export function figurePaint(kind) {
       }
       g.globalAlpha = 1;
     } else if (kind === 'cat') {
-      g.lineWidth = 9;
+      g.lineWidth = 14;
       for (let i = 0; i < 9; i++) {
         const x = 10 + i * 28 + r() * 6;
         g.beginPath();
@@ -391,13 +403,15 @@ export function figurePaint(kind) {
       g.lineWidth = 10;
       g.strokeRect(14, 14, S - 28, S - 28);
     } else if (kind === 'sack') {
-      g.fillStyle = '#e8dcc4';
+      g.fillStyle = '#cdb184';
       g.fillRect(0, 0, S, S);
-      for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(140,110,70,${r() * 0.15})`; g.fillRect(r() * S, r() * S, 2, 6); }
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(110,80,40,${r() * 0.22})`; g.fillRect(r() * S, r() * S, 2, 7); }
       g.fillStyle = PAL.cobalt;
-      g.font = 'bold 70px Georgia, serif';
+      g.fillRect(0, S * 0.42, S, S * 0.16);
+      g.fillStyle = '#f7f3ea';
+      g.font = 'bold 34px Georgia, serif';
       g.textAlign = 'center';
-      g.fillText('✉', S / 2, S * 0.62);
+      g.fillText('POST', S / 2, S * 0.545);
     } else {
       g.lineWidth = 6;
       for (let i = 0; i < 12; i++) { g.globalAlpha = 0.6; g.beginPath(); g.arc(r() * S, r() * S, 10 + r() * 20, 0, Math.PI); g.stroke(); }
@@ -435,6 +449,26 @@ export function glowTexture() {
     gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr;
     g.fillRect(0, 0, S, S);
+    return tex(c, { srgb: false });
+  });
+}
+
+// Upright glow for "you can drop here": bright at the floor, fading upward, soft at the sides.
+export function pillarTexture() {
+  return memo('pillar', () => {
+    const W = 64, H = 128;
+    const c = canvas(W, H);
+    const g = c.getContext('2d');
+    const img = g.createImageData(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const fy = 1 - y / (H - 1); // 1 at the top row of the canvas → we want bright at the bottom
+      const v = Math.pow(1 - fy, 2.2) * 0.9 + 0.1 * (1 - fy);
+      const ex = Math.min(x, W - 1 - x) / (W * 0.18);
+      const a = Math.min(1, ex) * v;
+      const i = (y * W + x) * 4;
+      img.data[i] = 255; img.data[i + 1] = 255; img.data[i + 2] = 255; img.data[i + 3] = Math.round(a * 255);
+    }
+    g.putImageData(img, 0, 0);
     return tex(c, { srgb: false });
   });
 }

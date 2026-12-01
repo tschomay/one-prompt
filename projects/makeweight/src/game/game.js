@@ -35,6 +35,7 @@ export class Game {
     this.t = 0;
     this.nameOf = nameOf;
     const tier = this.params.tier || (this.settings.quality === 'auto' ? pickTier() : this.settings.quality);
+    this.stage.onTierChange = (name) => { if (this.puzzle) this.puzzle.world.setShadows(this.stage.tier.shadows); };
     this.stage.setTier(tier, { auto: !this.params.tier && this.settings.quality === 'auto' });
     document.getElementById('scene').addEventListener('pointerdown', (e) => { this.audio.unlock(); if (this.stageTap) this.stageTap(e); });
     window.__mw = this; // test hook
@@ -105,12 +106,41 @@ export class Game {
   // ---------------------------------------------------------------- title
   async boot() {
     document.getElementById('boot')?.classList.add('gone');
+    if (this.params.lineup) { this.lineup(); return; }
     if (this.params.level && LEVEL_BY_ID[this.params.level]) {
       this.audio.unlock();
       await this.startPuzzle(this.params.level, { intro: this.params.story !== '0' });
       return;
     }
     this.showTitle();
+  }
+
+  // ?lineup=1 — the whole cast on one shelf (for art review and the README).
+  lineup() {
+    this.loadBoard('1-1', { attract: true });
+    this.puzzle.group.visible = false;
+    const ids = ['whit', 'gran', 'tare', 'hearsay', 'rumour', 'brioche', 'bartolo', 'nanette'];
+    const g = new THREE.Group();
+    let x = 0;
+    ids.forEach((id) => {
+      const fig = buildEntity({ id, kind: 'creature', w: 0 });
+      fig.group.position.set(x + fig.width / 2, 0, 0);
+      fig.group.rotation.y = 0.45;
+      x += fig.width + 0.15;
+      g.add(fig.group);
+      this.extras.push({ id, fig });
+    });
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(x + 0.4, 0.2, 1.2), new THREE.MeshLambertMaterial({ color: '#efe6d6' }));
+    shelf.position.set(x / 2, -0.1, 0);
+    shelf.receiveShadow = true;
+    g.add(shelf);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(x + 6, 6), new THREE.MeshLambertMaterial({ color: '#d4b98e' }));
+    back.position.set(x / 2, 1.5, -0.8);
+    back.receiveShadow = true;
+    g.add(back);
+    this.stage.scene.add(g);
+    this.stage.frame({ x0: -0.1, x1: x + 0.1, y0: -0.3, y1: 1.4 }, { snap: true, top: 0.3, bottom: 0.3, pitch: 0.12 });
+    this.mode = 'lineup';
   }
 
   showTitle() {
@@ -216,7 +246,8 @@ export class Game {
     this.progress.current = id;
     save(this.progress);
     const prevChapter = this.chapterShown;
-    this.loadBoard(id);
+    if (this.puzzle) await this.ui.wipe(async () => this.loadBoard(id));
+    else this.loadBoard(id);
     this.hintTier = 0;
     this.audio.music(L.meta.chapter);
     const ch = story.chapters.find((c) => c.id === L.meta.chapter);
