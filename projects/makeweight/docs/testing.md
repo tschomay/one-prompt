@@ -43,7 +43,14 @@ For every board, every piece and every legal destination: tap the piece, then ta
 of **every cell** of that destination and a point near its edge, assert the intended move, undo. Cells
 where another figure stands are counted separately (the "tap behind Ambrose" bug from game #1).
 
-TAPS_RESULT
+**487 / 492 taps landed where intended; 110 / 110 on cells partly behind or among other figures.** Every
+board 1-1 to 5-2 is 100%. The 5 misses are all on the finale board 5-3: taps sending Whit or Tare to the
+two-cell ladder ledge beside Bartolo's pan, after the suite has moved Bartolo there and undone it (isolated,
+the same taps land). The finale's actual move — Whit into Bartolo's pan — lands every time. Known issue.
+
+Also fixed from this suite: on 1-3 four pieces started in one cell, so the small key was hard to pick
+(22/40 → 40/40): up to four pieces now spread within a cell, pan and spot drop zones are exactly one column
+wide, and a second tap on a stack cycles to the next piece.
 
 Found and fixed during this suite: with Bartolo selected, tapping the ledge his (large) body overlaps
 deselected him instead of moving him. Tap priority is now "a legal destination under the finger wins,
