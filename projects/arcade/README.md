@@ -22,11 +22,12 @@ Append an object to `games.json` and add a portrait thumbnail to `thumbs/`:
 | `chapters`, `puzzles`, `minutes`, `built` | `5`, `19`, `"30–45"`, `"2026-11-30"` | |
 | `tags` | `["light & shadow", "garden diorama"]` | Three short tags: mechanic, setting, tone. |
 
-Then commit, push, and redeploy (see below). The game's own folder is never touched.
+Commit on the session branch; it ships to production when the branch is merged to `main`. The game's own folder is never touched.
 
 ## Deploy
 
 Vercel project `one-prompt-arcade`, Git-connected to `tschomay/one-prompt`, root directory
-`projects/arcade`, no framework, no build, output `.` (see `vercel.json`). Redeploy with the Vercel
-MCP `create_deployment` (`project: "one-prompt-arcade"`, `gitSource` = this repo + branch + sha,
-`target: "production"`).
+`projects/arcade`, no framework, no build, output `.` (see `vercel.json`). Production deploys
+automatically from `main`; every other branch gets a preview at
+`https://one-prompt-arcade-git-<branch>-tschomay.vercel.app` (behind Vercel Authentication; use a
+share link to view it on a phone — see `game-factory/README.md` § "Deploy").

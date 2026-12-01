@@ -98,8 +98,15 @@ projects/README.md, with README, docs/, and ADRs for big decisions.
 7. Polish pass: transitions, juice, character animation, writing punch-up, accessibility.
 8. Deploy to Vercel, verify the live URL on emulated iPhone and Android, and finish with a
    short report: the URL, how to play, what you're proudest of, known issues.
-   **[v2]** Then register the game: add its card to the arcade (`projects/arcade/games.json` +
-   thumbnail), redeploy the arcade, and add its fingerprint to `game-factory/catalog.md`
-   (see [`README.md`](README.md) § "Finish").
+   **[v2]** "Deploy" means a **preview dev link** from your branch, not production: register the
+   game (arcade card + thumbnail, catalog fingerprint, projects registry) on the branch, verify the
+   preview, send the user the dev link with the report, and wait for their playtest. Production
+   deploys come only from `main`; merge to `main` only when the user says to ship. See
+   [`README.md`](README.md) § "Deploy".
+
+**[v2] Track the build.** Keep this build's entry in [`build-log.md`](build-log.md) from the first
+minute: session, model, effort, prompt time, a timeline row per phase commit, cost and tokens
+from `get_session` at the dev link and at ship, user messages, and the user's playtest verdict.
+End with one line on what cost the most time and what would have saved it.
 
 Make it fun.

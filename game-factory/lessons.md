@@ -62,9 +62,11 @@ above.
   (322 → 115 draw calls), a hand-rolled post chain instead of `EffectComposer`/UnrealBloom,
   title menu interactive before the 3D scene finishes building, ~0.8 MB payload with no assets.
 - **Everything generated in code, system fonts only.** Zero downloads besides the JS bundle.
-- **Deploy** was a Vercel project per game, Git-connected to `tschomay/one-prompt`, root directory
-  `projects/<name>`, framework Vite, deployed with the Vercel MCP `create_deployment`
-  (`gitSource` = this repo + the session branch, `target: production`). See [`README.md`](README.md).
+- **Deploy** is a Vercel project per game, Git-connected to `tschomay/one-prompt`, root directory
+  `projects/<name>`, framework Vite. Game #1 pushed production straight from its session branch;
+  the user then asked for the normal flow instead: **previews from session branches as dev links
+  for playtesting, production only from `main`**, merged when the user approves. See
+  [`README.md`](README.md) § "Deploy".
 
 ## Fix: puzzle difficulty
 
@@ -190,8 +192,10 @@ quality governor also only ever steps *down* and never back up mid-scene.
 
 ## Process notes (how the first build actually ran)
 
-- One prompt, ~3.5 h wall time, `xhigh` effort, auto permission mode, ~$17. Phases committed and
-  pushed one by one on the session branch. No PR; the user merged later.
+- One prompt, 3 h 37 m wall time, `xhigh` effort, auto permission mode, ~$17 reported. Phases
+  committed and pushed one by one on the session branch. Full timeline in
+  [`build-log.md`](build-log.md). **The user found the timing data useful, so every build now keeps
+  a build-log entry** (time, cost, model, effort, phase timeline, playtest verdict).
 - Phase order that worked: pitch → scaffold + ADRs → Story Package + linter → rules engine +
   solver + design tools → all puzzles verified → vertical slice + review → full build → e2e
   (playthrough bot on iPhone 13 + Pixel 7 descriptors, menus, scenes, budgets) → fresh-eyes
