@@ -35,6 +35,7 @@ const { launch, tap, drag, snapshot, nodePoint, waitIdle } = require('./lib.cjs'
   let stalls = 0;
   let lastKey = '';
   let refusals = 0;
+  let untilHit = false;
   for (let step = 0; step < 4000; step++) {
     const s = await snapshot(page);
     const ui = await page.evaluate(() => ({ credits: !!document.querySelector('.credits'), card: !!document.querySelector('.chapter-card'), caption: document.querySelector('#captions')?.classList.contains('on'), title: !!document.querySelector('.title-logo') }));
@@ -47,6 +48,8 @@ const { launch, tap, drag, snapshot, nodePoint, waitIdle } = require('./lib.cjs'
     const key = s.id + '|' + s.at.join(',') + '|' + s.pos.join(',');
     if (key === lastKey) { if (++stalls > 25) throw new Error(`stalled on ${s.id} at ${key}`); } else stalls = 0;
     lastKey = key;
+    const untilArg = process.argv.find((a) => a.startsWith('--until='));
+    if (untilArg && s.id === untilArg.slice(8)) { console.log(`reached ${s.id}: stopping (--until)`); untilHit = true; break; }
     if (!solved.includes(s.id)) { solved.push(s.id); console.log(`  playing ${s.id} (${((Date.now() - t0) / 1000).toFixed(0)}s)`); }
     const h = await page.evaluate(() => window.__mw.puzzle.hint());
     if (h.deadEnd) throw new Error(`dead end on ${s.id}`);
@@ -64,5 +67,5 @@ const { launch, tap, drag, snapshot, nodePoint, waitIdle } = require('./lib.cjs'
   console.log(`${device}: ${solved.length} puzzles played, credits ${credits}, ${refusals} drags that didn't land first time, ${secs}s`);
   if (errors.length) { console.log('CONSOLE:\n' + errors.join('\n')); }
   await browser.close();
-  process.exit(credits && !errors.length ? 0 : 1);
+  process.exit((credits || untilHit) && !errors.length ? 0 : 1);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
