@@ -211,3 +211,66 @@ quality governor also only ever steps *down* and never back up mid-scene.
   Story Package vocabulary. The adapted linter lives at
   `projects/sun-who-kept-a-shadow/src/logic/story-lint.js`; you may read it for reference, but
   write the new game's code fresh (no copied game code between games either).
+
+---
+
+# Lessons from game #2 (*Makeweight*) — the build itself
+
+Written before the user's playtest; their feedback gets its own section when it arrives. Each lesson
+ends with the rule; rules marked **[v3]** are folded into [`brief.md`](brief.md).
+
+## Puzzle generation: search for designs, don't sample them
+
+**What happened.** Hand-drawn maps with searched placements kept producing unsolvable topologies;
+random sampling of whole designs (map + pieces + goal) was solvable ~1% of the time and almost never
+long. What worked: **reach-based generation** — draw a random board and cast, explore *every* reachable
+state with BFS, then *choose* the goal place whose shortest distance lands in the puzzle's length band.
+Solvable by construction; then score on dead-end share, first-move traps and state count, and reject any
+board a greedy agent solves. ~1 h of tooling bought 18 measured puzzles (`projects/makeweight/scripts/lab`).
+
+**Rules.**
+1. **[v3]** Generate puzzles by reachability (start → BFS → pick the goal in band), not by sampling goals.
+2. Rule choices change the design space more than any map does: "the strongest lifts cargo" made heavy
+   puzzles impossible; "the creatures present lift together" fixed it. When the generator finds nothing,
+   question the rule, not just the map.
+3. Story constraints become generator constraints (boats at the water's edge, gates at the bottom).
+4. Prune what nobody can reach; keep the hand for the tutorial and the finale.
+5. **[v3]** Write hints *after* the board exists, from the solver's own solution. Hints written from the
+   design intent were wrong for half the boards; the playtester called one "ambiguous" ("which is the
+   second scale?") — name things the way the screen shows them.
+
+## Art: contrast and camera geometry
+
+- **White on white is invisible.** Porcelain figures on white tiles on a cream wall read as blobs; the
+  protagonist was the least visible thing on screen. Rule: **[v3]** the protagonist must be the
+  highest-contrast object in every scene; give the board a backdrop tone the pieces pop against, and
+  check a greyscale screenshot.
+- **Flat highlights vanish from a side-on camera.** Glows lying on the floor are seen edge-on. Rule: put
+  affordances in the plane the camera faces (upright "light pillars", tags above heads).
+- Figurines built from many primitives cost draw calls; merge static parts per material per figure and let
+  only large masses cast shadows (176–344 → 120–229 calls).
+- Playwright's `iPhone 13` descriptor is **390×664** (not 844): resize contact sheets to that, or they're
+  stretched.
+
+## Rendering: avoid the problem class
+
+No float render target, no MSAA on float, no post chain: tone mapping and grade live in the material,
+output clamped, the vignette is CSS. The HDR test still renders every board at every tier into a float
+target and scans for NaN/Inf (all clean; max linear ≈ 1.9). Low tier gets baked shadow decals thrown in
+the key light's direction — a designed look for one draw call.
+
+## Process
+
+- **Usage limits are a real failure mode.** The account's 5-hour limit hit mid-testing (08:25 UTC) and
+  the session restarted at 11:45: ~3 h 20 m of dead wall-clock, and the playtester subagent died
+  mid-run. Rule: **[v3]** commit at every phase (it saved everything here), keep subagent prompts lean
+  (cap runs per puzzle), and record any pause in the build log so wall time isn't misread.
+- Run bots and playtesters against a **frozen build** (`vite build` + `vite preview` on another port),
+  never the dev server you're editing — hot reload breaks long runs.
+- **Vercel:** the very first Git deployment of a newly created project was promoted to **production**
+  even though it came from the session branch (later pushes are previews). The production alias then
+  serves branch code until `main` is merged. The MCP can't set the production branch. Rule: say so in the
+  dev-link report; if it matters, the user can set *Settings → Git → Production Branch*, or redeploy
+  `main` after the merge (which happens anyway at ship).
+- Generated game names may be taken on `*.vercel.app` (`makeweight` → `makeweight-theta`); check the
+  project's domains before writing the arcade URL.

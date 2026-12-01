@@ -1,4 +1,4 @@
-# The brief (v2) — what every new game is built to
+# The brief (v3) — what every new game is built to
 
 This is the [original prompt](original-prompt.md) with the amendments learned from building and
 playing *The Sun Who Kept a Shadow*. Treat it exactly as if the user had pasted it as their only
@@ -108,5 +108,14 @@ projects/README.md, with README, docs/, and ADRs for big decisions.
 minute: session, model, effort, prompt time, a timeline row per phase commit, cost and tokens
 from `get_session` at the dev link and at ship, user messages, and the user's playtest verdict.
 End with one line on what cost the most time and what would have saved it.
+
+**[v3] Amendments from game #2** (see [`lessons.md`](lessons.md) § "Lessons from game #2"):
+- Generate puzzles by reachability: start state → BFS → choose the goal place whose shortest solution
+  is in band; reject boards a greedy agent solves; question the rules when nothing generates.
+- Write tier-1/2 hints after the board exists, from the solver's solution, naming things as the screen
+  shows them.
+- The protagonist is the highest-contrast object in every scene; check a greyscale screenshot.
+- Commit every phase, keep subagents lean, run long tests against a frozen build, and log any pause
+  (usage limits, restarts) in the build log.
 
 Make it fun.

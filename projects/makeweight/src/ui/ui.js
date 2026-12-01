@@ -92,7 +92,7 @@ export class UI {
       if (el.textContent !== L.text) el.textContent = L.text;
       el.style.left = `${L.x}px`;
       el.style.top = `${L.y}px`;
-      el.style.opacity = visible ? 1 : 0;
+      el.style.visibility = visible ? 'visible' : 'hidden';
     }
     for (const [k, el] of this.tags) if (!seen.has(k)) { el.remove(); this.tags.delete(k); }
   }
