@@ -35,7 +35,7 @@ drag lands somewhere unexpected; it fails on console errors, dead ends or stalls
 | Device | Result | Drags that missed first time | Console | Wall time (software GL) |
 |---|---|---|---|---|
 | iPhone 13 (reduced motion) | **19 / 19**, title → credits | 0 | clean | 25 min |
-| Pixel 7 | PIXEL_RESULT | | | |
+| Pixel 7 | **19 / 19**, title → credits (run 1 played 1-1 → 4-3 before a test timeout; run 2 resumed with `--from=4-4` to the credits) | 1 (recovered) | clean | 40 min + 14 min |
 
 ## 3. Tap precision (`tests/e2e/taps.cjs`)
 
@@ -65,7 +65,17 @@ MSAA on float in the first place — ADR 0001.)
 
 ## 6. Budgets (`tests/e2e/budgets.cjs`)
 
-BUDGET_TABLE
+| Budget | Target | Measured |
+|---|---|---|
+| Payload (dist/) | < 15 MB | **0.89 MB** |
+| First playable frame, Pixel 7, 4× CPU throttle, 4G (9 Mbps, 60 ms) | < 5 s | **3.38 s** |
+| First playable frame, Pixel 7, 4× CPU throttle, Slow 4G (1.6 Mbps, 150 ms) | < 5 s | **3.94 s** |
+| Draw calls per frame, worst board (5-2), High, incl. shadow pass | ≤ 260 | **229** |
+| Triangles per frame, worst board | ≤ 300k | **57.1k** |
+
+Measured on a frozen production build with the CPU otherwise idle (an earlier run while three test
+jobs shared the machine read 4.4–5.5 s; the fixes that got it under were a cheaper sky texture, reusing the
+renderer's GL context for tier detection, and showing the title menu before building the board).
 
 Per board (High, calls incl. shadow pass / triangles): 120–229 calls, 27–57 k triangles.
 
@@ -75,4 +85,29 @@ Two agents with no access to solutions played through `tests/e2e/playtest.cjs`, 
 each puzzle and reporting whether the first plan worked. (The first was cut short when the account hit
 its usage limit; the second covered the back half.)
 
-PLAYTEST_RESULT
+| Puzzle | Tester | Solved | Hints | First plan worked? | Notes |
+|---|---|---|---|---|---|
+| 1-1 | #1 | yes | — | yes | tutorial |
+| 1-2 | #1 | yes | — | **yes** | |
+| 2-1 | #1 | yes | — | **yes** | chapter opener |
+| 2-3 | #1 | yes | tiers 1 + 2 | no | "much harder"; tier 1 was ambiguous ("which is the second scale?") → reworded |
+| 3-1 | #1 | (cut off by the usage limit) | tiers 1 + 2 | no | didn't see who can lift a full jug (4) → both hints rewritten |
+| 3-4 | #2 | yes, 17 moves | tier 1 | **no** | ~8 runs lost to a drag grabbing the creature next to a jug → picking fixed |
+| 4-3 | #2 | yes, 14 moves | — | **no** (second plan worked) | the jug and spout are a red herring it never needed |
+| 5-2 | #2 | yes, 19 moves | tiers 1 + 2 | **no** (third plan) | tier 2 pointed the wrong way → rewritten from the solution |
+| 5-3 | #2 | yes, 1 move | — | yes | the ceremonial finale |
+
+Back half: **0 of 3 real puzzles fell to the first plan** (the target was "not more than about a third").
+Front half: 1-2 and 2-1 did — acceptable for a chapter-1 mid puzzle and a chapter opener.
+
+**Fixed from the reports:** drags now pick the piece whose centre is nearest the finger (a small jug beside a
+big seal); a second tap on a stack cycles to the next piece; drop zones are column-wide; the 2-3, 3-1 and
+5-2 hints rewritten from the solver's solutions; the 5-2 reveal tightened (Whit works it out: "Gran. You
+rode in Bartolo's pan."); the prologue no longer states all three weights; "It's heavy" (read as a rules
+question) became "It's shiny"; "water only goes downhill" became "water won't climb a ladder"; rules wording
+in the docs says the scale settles fully in one move and that stepping out of a pan can be refused.
+
+**Writing that landed** (tester #2): "Tare isn't a passenger, dear. Tare is a condition." · "She waved. I
+nodded. A nod's a wave, for a seal." · "One's the difference… No. But it sounded good." → "Turns out it
+was." · "Somebody small went missing. That's all it ever takes." The ending "lands"; the Pinch mystery is
+"very guessable… satisfying emotionally" — we cut clues and explanation rather than add any.

@@ -23,7 +23,7 @@ Where the numbers come from:
 |---|---|---|---|---|---|---|---|
 | 1 | Build *The Sun Who Kept a Shadow* | 2026-11-30 | claude-opus-5-5 · xhigh | 3 h 37 m | $16.79 | 1 (the prompt) | Shipped; user verdict "great", puzzles too easy |
 | — | Factory setup (this folder + arcade) | 2026-12-01 | claude-opus-5-5 · medium | ~0 h 25 m to first report | $4.79 at first report | 2 | Playbook + arcade live |
-| 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | in progress | — | 1 ("Build another game") | in progress |
+| 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | 7 h 50 m to dev link (≈ 4 h 30 m active; ≈ 3 h 20 m usage-limit pause) | $20.70 at dev link (worker epoch 2: lower bound) | 1 (the prompt) | Dev link sent; awaiting playtest |
 
 ---
 
@@ -81,13 +81,18 @@ Details and the resulting rules: [`lessons.md`](lessons.md).
 | Branch | `ccr-681d11c2-zignsg` → merged to `main`: not yet |
 | Model / effort / permissions | `claude-opus-5-5` (last served the same) · `xhigh` · auto |
 | Prompt | "Build another game" |
-| Prompt sent / final report sent | 2026-12-01 05:32:12 UTC (session created) / — |
-| Wall time | — · user messages during the build: 0 |
-| Cost / tokens (reported) | — |
-| Peak context / compactions | — |
-| Subagents | — |
+| Prompt sent / final report sent | 2026-12-01 05:32:12 UTC (session created) / ≈ 13:20 UTC (dev link) |
+| Wall time | **7 h 50 m** to the dev link, of which ≈ 3 h 20 m was dead time: the account's 5-hour usage limit hit at 08:25 UTC (reset 10:40) and the worker restarted at 11:45. Active ≈ 4 h 30 m. User messages during the build: 0 |
+| Cost / tokens (reported) | **$20.70** · in 224 · out 207.6 k · cache read 45.4 M · cache write 1.04 M · worker epoch 2 (counts may be low) |
+| Peak context / compactions | ≈ 821 k of 1 M / 0 at the dev link |
+| Subagents | 2 fresh-eyes playtesters: the first (whole game) died at the usage limit after 1-1, 1-2, 2-1, 2-3, 3-1; the second covered 3-4, 4-3, 5-2, 5-3 and the script (284 k tokens, 70 min) |
 | Repos attached | `tschomay/axiom-weaver` **denied** by the auto-mode permission classifier; used game #1's documented adaptation (`docs/story.md`, ADR 0004, `story-lint.js`) as the Story Package reference instead |
-| Dev link given / user approved ship | — / — |
+| Dev link given / user approved ship | ≈ 13:20 UTC / — |
+| Vercel | project `makeweight`, Git-linked; `makeweight.vercel.app` was taken → production alias `makeweight-theta.vercel.app`. The project's **first** deployment was auto-promoted to production from the session branch; all later pushes were previews. |
+
+**Outcome:** 5 chapters · 19 puzzles (shortest 3–18 moves, 70–14.7 k states, 40–90 % dead-end states; greedy agent 0/6 on all 15 non-openers) · 0.89 MB payload (245 KB gz) · first playable frame 3.4 s 4G / 3.9 s Slow 4G at 4× CPU · worst board 229 draw calls / 57 k tris · bot 19/19 by touch on iPhone 13 and Pixel 7 · HDR scan clean on 57 renders · fresh-eyes: back-half first plans failed on 3-4, 4-3, 5-2.
+
+**What cost the most time, and what would have saved it:** puzzle generation — ~1 h of trying hand-drawn maps and random sampling before switching to reach-based generation (start → BFS → choose the goal in band); starting with that, and with the "team lift" rule, would have saved most of it. Second: the usage-limit pause; a leaner playtester and earlier testing would have kept the build inside one 5-hour window.
 
 **Phase timeline** (commit times, UTC; duration since the previous milestone):
 
@@ -96,6 +101,13 @@ Details and the resulting rules: [`lessons.md`](lessons.md).
 | 1 Concept (3 pitches + uniqueness table, scaffold, ADR 0001) | `90f93d7` | 05:47 | 15 m |
 | 2 Story Package + story↔board linter | `1fb6b19` | 06:46 | 59 m (written in parallel with phase 3's design search) |
 | 3 Rules, solver, naive agent, design search, 19 verified puzzles, first playable | `9acbdb5` | 06:50 | 4 m after phase 2 (≈ 1 h of search tooling overlapped with it) |
+| 4 Vertical slice + review (all tiers) | `72ca147` | 07:11 | 21 m |
+| 5 Full build (hints, Great Scale, finale flow, harnesses; bot 19/19 iPhone) | `eb6260f` | 07:50 | 39 m |
+| — usage-limit pause and worker restart | — | 08:25 → 11:45 | ≈ 3 h 20 m dead |
+| 6 Testing suites (menus, HDR, budgets, taps, playtest), design doc | `bab3f4f` | 11:47 | (≈ 35 m before the pause) |
+| 7 Register (arcade, catalog, registry), README, lessons/brief v3 | `6aea8d7` | 11:50 | 3 m |
+| 6b Tap-precision fixes, playtest fixes (picking, hints, writing) | `9e9e22d`, `9498c9b` | 12:58 | 68 m (mostly waiting on bots) |
+| 8 Preview verified on iPhone 13 + Pixel 7, dev link | `6912839` | ≈ 13:20 | 22 m |
 
 ## Factory setup
 
