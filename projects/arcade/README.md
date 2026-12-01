@@ -17,7 +17,7 @@ Append an object to `games.json` and add a portrait thumbnail to `thumbs/`:
 | `title` | `"The Sun Who Kept a Shadow"` | |
 | `logline` | one sentence | What you do, in the player's terms. |
 | `url` | `"https://sun-who-kept-a-shadow.vercel.app"` | Live production URL. |
-| `thumb` | `"thumbs/<id>.jpg"` | 390×664 title screen at phone size works well; the card shows its top ~80%. Keep under ~60 KB. |
+| `thumb` | `"thumbs/<id>.jpg"` | 390×425: the title screen at phone size, cropped above its menu buttons. Keep under ~60 KB. |
 | `accent` | `"#f2b45a"` | Play-button colour, from the game's palette. |
 | `chapters`, `puzzles`, `minutes`, `built` | `5`, `19`, `"30–45"`, `"2026-11-30"` | |
 | `tags` | `["light & shadow", "garden diorama"]` | Three short tags: mechanic, setting, tone. |

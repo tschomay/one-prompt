@@ -54,7 +54,7 @@ ready to deploy (static `dist/`).
 
 1. **Arcade:** add an entry to `projects/arcade/games.json` (fields documented in
    `projects/arcade/README.md`) and a portrait thumbnail at
-   `projects/arcade/thumbs/<game-folder-name>.jpg` (390×664, the title screen at phone size works
+   `projects/arcade/thumbs/<game-folder-name>.jpg` (390×425: the title screen at phone size, cropped above its menu buttons, works
    well). Commit, push, and redeploy the `one-prompt-arcade` Vercel project the same way as above
    (it's a static site with no build step). Verify the new card links to the live game.
 2. **Catalog:** add the game's fingerprint to `catalog.md` with every heading filled in,
