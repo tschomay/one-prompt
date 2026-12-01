@@ -12,6 +12,7 @@ const LEVELS = process.argv[2] ? process.argv[2].split(',') : ['1-1', '1-2', '1-
   let total = 0, ok = 0, behind = 0, behindOk = 0;
   const fails = [];
   for (const id of LEVELS) {
+    const okBefore = ok, totBefore = total, missBefore = fails.length;
     await page.evaluate((id) => { const g = window.__mw; g.loadBoard(id); g.mode = 'play'; }, id);
     await page.waitForTimeout(400);
     // every (piece, destination, cell) triple from the start state
@@ -55,7 +56,7 @@ const LEVELS = process.argv[2] ? process.argv[2].split(',') : ['1-1', '1-2', '1-
         if (res) { ok++; if (pts.occupied) behindOk++; } else fails.push(`${id} ${label} e${item.e}→n${item.to} cell ${item.cx}${pts.occupied ? ' (behind a figure)' : ''}`);
       }
     }
-    console.log(`  ${id}: ${plan.length} targets checked`);
+    console.log(`  ${id}: ${ok - okBefore}/${total - totBefore} taps landed${fails.length > missBefore ? ' — misses: ' + fails.slice(missBefore).join('; ') : ''}`);
   }
   console.log(`taps: ${ok}/${total} landed where intended; behind/among other figures: ${behindOk}/${behind}`);
   if (fails.length) console.log('misses:\n' + fails.slice(0, 40).join('\n'));
