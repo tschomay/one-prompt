@@ -66,7 +66,9 @@ above.
   `projects/<name>`, framework Vite. Game #1 pushed production straight from its session branch;
   the user then asked for the normal flow instead: **previews from session branches as dev links
   for playtesting, production only from `main`**, merged when the user approves. See
-  [`README.md`](README.md) § "Deploy".
+  [`README.md`](README.md) § "Deploy". Game #1's Vercel project was created without a Git
+  link (deploys were API calls only), so it never auto-deploys; create every project *with*
+  `gitRepository` and confirm a preview appears after the first push.
 
 ## Fix: puzzle difficulty
 
