@@ -23,6 +23,7 @@ Where the numbers come from:
 |---|---|---|---|---|---|---|---|
 | 1 | Build *The Sun Who Kept a Shadow* | 2026-11-30 | claude-opus-5-5 · xhigh | 3 h 37 m | $16.79 | 1 (the prompt) | Shipped; user verdict "great", puzzles too easy |
 | — | Factory setup (this folder + arcade) | 2026-12-01 | claude-opus-5-5 · medium | ~0 h 25 m to first report | $4.79 at first report | 2 | Playbook + arcade live |
+| 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | in progress | — | 1 ("Build another game") | in progress |
 
 ---
 
@@ -71,6 +72,27 @@ time, give the slice and polish phases more time and tier-by-tier screenshots (s
 black box flicker around Dot on High · taps behind Ambrose select him · Low looks poor · story
 names things that aren't on the board / goal feels arbitrary · puzzles too easy (Ch4 better).
 Details and the resulting rules: [`lessons.md`](lessons.md).
+
+## 2. *Makeweight* — build
+
+| Field | Value |
+|---|---|
+| Session | `session_018LjyqB6eogbTRMEv4G3Ue7` (cloud, started from Android) |
+| Branch | `ccr-681d11c2-zignsg` → merged to `main`: not yet |
+| Model / effort / permissions | `claude-opus-5-5` (last served the same) · `xhigh` · auto |
+| Prompt | "Build another game" |
+| Prompt sent / final report sent | 2026-12-01 05:32:12 UTC (session created) / — |
+| Wall time | — · user messages during the build: 0 |
+| Cost / tokens (reported) | — |
+| Peak context / compactions | — |
+| Subagents | — |
+| Repos attached | `tschomay/axiom-weaver` **denied** by the auto-mode permission classifier; used game #1's documented adaptation (`docs/story.md`, ADR 0004, `story-lint.js`) as the Story Package reference instead |
+| Dev link given / user approved ship | — / — |
+
+**Phase timeline** (commit times, UTC; duration since the previous milestone):
+
+| Phase | Commit | Time | Took |
+|---|---|---|---|
 
 ## Factory setup
 
