@@ -24,7 +24,7 @@ Where the numbers come from:
 | 1 | Build *The Sun Who Kept a Shadow* | 2026-11-30 | claude-opus-5-5 · xhigh | 3 h 37 m | $16.79 | 1 (the prompt) | Shipped; user verdict "great", puzzles too easy |
 | — | Factory setup (this folder + arcade) | 2026-12-01 | claude-opus-5-5 · medium | ~0 h 25 m to first report | $4.79 at first report | 2 | Playbook + arcade live |
 | 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | 7 h 50 m to dev link (≈ 4 h 30 m active; ≈ 3 h 20 m usage-limit pause) | $20.70 at dev link (worker epoch 2: lower bound) | 1 (the prompt) | Shipped 2026-12-06 (merged to `main` on the user's request); playtest verdict pending |
-| 3 | Build *The Last Night at the Halfway Hotel* | 2026-12-06 | claude-opus-5-5 · medium | (in progress) | (in progress) | 1 (prompt v2 + process change) | In progress |
+| 3 | Build *The Last Night at the Halfway Hotel* | 2026-12-06 | claude-opus-5-5 · medium | ≈ 5 h 55 m (≈ 2 h 15 m active + ≈ 3 h 40 m container-restart pause) | not reported by the session API | 1 (prompt v2 + process change) | Live with Playtest badge: https://halfway-hotel.vercel.app |
 
 ---
 
@@ -120,6 +120,7 @@ Details and the resulting rules: [`lessons.md`](lessons.md).
 | Prompt | Brief v4 genre-menu prompt, pasted in full, in the same message as "add Makeweight to the main launcher" and the playtest-tag process change |
 | Prompt sent | 2026-12-06 06:47:53 UTC (session created) |
 | Repos attached | `tschomay/axiom-weaver` read via the git proxy (public; nothing attached) |
+| Context at finish | ≈ 117 k of 400 k tokens after one auto-compaction; cost isn't exposed by `get_session` |
 
 **Phase timeline** (commit times, UTC):
 
@@ -132,6 +133,8 @@ Details and the resulting rules: [`lessons.md`](lessons.md).
 | 5 e2e suite (28 checks) on iPhone 13 + Pixel 7, framing fixes | `53552bf` | 08:27 | 23 m |
 | — Pause: the worker container restarted (≈ 08:30 → 12:09, ≈ 3 h 40 m idle). The playtester subagent had finished; its report was recovered from its transcript. | — | — | — |
 | 5b–6 Fresh-eyes playtest fixes (rule lines, dark rooms, tags, wording), README, testing doc, ADR 0002 | `b622eb8` | 12:28 | 19 m |
+| 7 Register (arcade card with Playtest badge, catalog, registry, lessons); Vercel project `halfway-hotel`; merged to `main` | `8030940` | 12:29 | 1 m |
+| 7b Live verification: bot finishes on halfway-hotel.vercel.app on iPhone 13 (214 s) and Pixel 7 (245 s) with 0 errors; arcade shows both Playtest cards; all three production builds from `main` READY | (this commit) | ≈ 12:40 | 11 m |
 <!-- timeline:halfway -->
 
 ## Factory setup
