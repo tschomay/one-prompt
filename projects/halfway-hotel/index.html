@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d1030">
+<meta name="description" content="The Last Night at the Halfway Hotel — a one-thumb 3D mystery for phones. A stoat night porter has one snowed-in night to solve six small crimes.">
+<title>The Last Night at the Halfway Hotel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1f3b'/%3E%3Cpath d='M14 30 32 14 50 30v22H14z' fill='%23f4ead3'/%3E%3Crect x='28' y='38' width='8' height='14' fill='%23ffb54d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/ui/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="c" aria-label="The Halfway Hotel, a cut-away building with nine rooms"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="markers" aria-hidden="false"></div>
+  <header id="hud" hidden>
+    <button class="hb" id="btn-menu" aria-label="Menu">☰</button>
+    <div id="hud-title"><span id="hud-case"></span><span id="hud-sub"></span></div>
+    <button class="hb" id="btn-hint" aria-label="Help and hints">?</button>
+  </header>
+  <div id="phase-bar" hidden><span id="phase-text"></span><button id="btn-back" class="pill" hidden>← Back to the hotel</button></div>
+  <section id="ledger" hidden aria-label="The ledger">
+    <button id="ledger-tab" aria-expanded="true"><span class="lt-title">The Ledger</span><span id="ledger-sum"></span></button>
+    <div id="ledger-body">
+      <ol id="ledger-list"></ol>
+    </div>
+    <div id="ledger-actions">
+      <button class="pill" id="btn-clear">Clear the board</button>
+      <button class="pill big" id="btn-accuse" disabled>Name the culprit</button>
+    </div>
+  </section>
+  <div id="ring" hidden role="dialog" aria-label="Who was in this room?"></div>
+  <div id="dialogue" hidden role="dialog" aria-live="polite">
+    <img id="dlg-portrait" alt="">
+    <div id="dlg-body"><div id="dlg-name"></div><div id="dlg-text"></div></div>
+    <div id="dlg-next" aria-hidden="true">▾</div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="screen" hidden></div>
+  <div id="debug" hidden></div>
+</div>
+<div id="boot"><div class="boot-mark"></div><p>Lighting the lamps…</p></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
