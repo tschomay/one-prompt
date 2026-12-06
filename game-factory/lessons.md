@@ -287,3 +287,38 @@ arcade. Dev links are friction on a phone.
 arcade card (a yellow *Playtest* badge). The user plays them from the arcade like any other game and
 says when one is cleared; then the field is removed. Makeweight was the first game to wear the badge.
 The same day the user replaced the puzzle-adventure-only prompt with a **genre menu** (brief v4).
+
+---
+
+# Game #3: *The Last Night at the Halfway Hotel* (mystery, medium effort)
+
+## What worked
+
+- **Genre D as constraint satisfaction.** Deduction turned into a finite placement puzzle that an
+  exhaustive solver can certify. It reports unique solution, per-clue necessity, minimum clues to fix
+  the culprit, and naive-agent failure rate, so difficulty became numbers before any art existed. The
+  same `nextStep()` powers tier-3 hints and the bot.
+- **Live ✓/✗/● ledger entries** make logic tactile on a phone, and the "no accusation until all ✓" rule
+  removes fail states entirely.
+- **A design lab that searches clue sets** against targets, then hand-tuning of the testimony. The lab
+  must account for fixed testimony when it prunes, or it keeps redundant clues.
+- **A fresh-eyes subagent solving on paper** from a generated text dump of the ledger, with no code
+  access, found a real tutorial hole: an unstated rule only appeared in dialogue. It is cheap and
+  should be standard for any logic genre.
+
+## What to do differently
+
+- **State every standing rule in the UI**, not just in dialogue. "The crime room is occupied" and the
+  case-1 floor limit now appear as **Rule** lines at the top of the ledger.
+- **An overlay opened by a tap must ignore that tap's trailing `click`.** The radial ring opened on
+  `pointerup` and closed on the synthetic click a few ms later. Guard with an opened-at timestamp.
+- **Buttons outside scroll containers.** An action button inside a scrolling list scrolled out of reach.
+  Keep primary actions in a fixed footer.
+- **e2e on SwiftShader:** force `?dpr=1` (about 5× faster). Tap at bounding-box centres, because
+  pulsing elements are never "stable" for `locator.tap()`. Scroll with `el.scrollIntoView()` inside
+  `evaluate`, not `scrollIntoViewIfNeeded()`, which also waits for stability.
+- **Dark must look dark.** A ☾ glyph wasn't enough. The shader now dims anything inside an unlit
+  room's box.
+- **Container restarts lose background agent notifications**, but the subagent's transcript survives
+  under `~/.claude/projects/…/subagents/`. Read its final `SubagentHandback` from there rather than
+  re-running it.

@@ -126,6 +126,12 @@ Details and the resulting rules: [`lessons.md`](lessons.md).
 | Phase | Commit | Time | Took |
 |---|---|---|---|
 | 0 Ship Makeweight + factory v4 (playtest tag, genre brief) | `eb74b0e` | 06:52 | 5 m |
+| 1 Pitch (3 concepts: D/B/F), ADR 0001, scaffold | `7bbc2d9` | 06:55 | 3 m |
+| 2 Story Package, rules engine, solver, design lab, six certified cases, linter, unit tests | `925456d` | 07:23 | 28 m |
+| 3–4 Vertical slice → full build: ink shader, hotel, cast, ledger and ring UI, jazz trio, ending; bot finishes by touch | `46d1427` | 08:04 | 41 m |
+| 5 e2e suite (28 checks) on iPhone 13 + Pixel 7, framing fixes | `53552bf` | 08:27 | 23 m |
+| — Pause: the worker container restarted (≈ 08:30 → 12:09, ≈ 3 h 40 m idle). The playtester subagent had finished; its report was recovered from its transcript. | — | — | — |
+| 5b–6 Fresh-eyes playtest fixes (rule lines, dark rooms, tags, wording), README, testing doc, ADR 0002 | `b622eb8` | 12:28 | 19 m |
 <!-- timeline:halfway -->
 
 ## Factory setup

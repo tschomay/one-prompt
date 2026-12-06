@@ -96,7 +96,7 @@
   }
   games.sort((a, b) => a.number - b.number);
   const cards = games.map((g) => {
-    const meta = [g.chapters && g.chapters + ' chapters', g.minutes && g.minutes + ' min'].filter(Boolean).join(' · ');
+    const meta = [g.chapters && g.chapters + ' ' + (g.unit || 'chapters'), g.minutes && g.minutes + ' min'].filter(Boolean).join(' · ');
     const pt = g.status === 'playtest';
     return `<a class="card${pt ? ' playtest' : ''}" href="${esc(g.url)}" style="--card-accent:${esc(g.accent || '')}">
       <div class="thumb"><img src="${esc(g.thumb)}" alt="" loading="lazy" decoding="async"><span class="num">Game ${esc(g.number)}</span>${pt ? '<span class="badge">Playtest</span>' : ''}</div>

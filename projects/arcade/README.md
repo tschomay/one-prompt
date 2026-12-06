@@ -23,6 +23,7 @@ Append an object to `games.json` and add a portrait thumbnail to `thumbs/`:
 | `tags` | `["light & shadow", "garden diorama"]` | Three short tags: mechanic, setting, tone. |
 | `genre` | `"puzzle adventure"` | Optional. The brief's genre (v4 onward). |
 | `status` | `"playtest"` | Optional. Shows a **Playtest** badge: the game is live but the user hasn't cleared it yet. Remove the field when they do. |
+| `unit` | `"cases"` | Optional. What `chapters` counts; defaults to "chapters". |
 
 New games are added with `"status": "playtest"` and merged to `main` straight away; the badge comes off when the user clears the game for release. The game's own folder is never touched.
 

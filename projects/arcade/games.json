@@ -37,5 +37,26 @@
     ],
     "genre": "puzzle adventure",
     "status": "playtest"
+  },
+  {
+    "id": "halfway-hotel",
+    "number": 3,
+    "title": "The Last Night at the Halfway Hotel",
+    "logline": "A snowed-in mountain hotel's last night: a stoat night porter has one ledger and six small crimes. Tap a room, pick who was in it, and watch the clues tick true.",
+    "url": "https://halfway-hotel.vercel.app",
+    "thumb": "thumbs/halfway-hotel.jpg",
+    "accent": "#ffb54d",
+    "chapters": 6,
+    "puzzles": 6,
+    "minutes": "30–45",
+    "built": "2026-12-06",
+    "tags": [
+      "deduction",
+      "cut-away hotel",
+      "a last night"
+    ],
+    "genre": "mystery",
+    "status": "playtest",
+    "unit": "cases"
   }
 ]
