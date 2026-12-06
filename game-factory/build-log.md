@@ -24,6 +24,7 @@ Where the numbers come from:
 | 1 | Build *The Sun Who Kept a Shadow* | 2026-11-30 | claude-opus-5-5 · xhigh | 3 h 37 m | $16.79 | 1 (the prompt) | Shipped; user verdict "great", puzzles too easy |
 | — | Factory setup (this folder + arcade) | 2026-12-01 | claude-opus-5-5 · medium | ~0 h 25 m to first report | $4.79 at first report | 2 | Playbook + arcade live |
 | 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | 7 h 50 m to dev link (≈ 4 h 30 m active; ≈ 3 h 20 m usage-limit pause) | $20.70 at dev link (worker epoch 2: lower bound) | 1 (the prompt) | Shipped 2026-12-06 (merged to `main` on the user's request); playtest verdict pending |
+| 3 | Build *The Last Night at the Halfway Hotel* | 2026-12-06 | claude-opus-5-5 · medium | (in progress) | (in progress) | 1 (prompt v2 + process change) | In progress |
 
 ---
 
@@ -108,6 +109,24 @@ Details and the resulting rules: [`lessons.md`](lessons.md).
 | 7 Register (arcade, catalog, registry), README, lessons/brief v3 | `6aea8d7` | 11:50 | 3 m |
 | 6b Tap-precision fixes, playtest fixes (picking, hints, writing) | `9e9e22d`, `9498c9b` | 12:58 | 68 m (mostly waiting on bots) |
 | 8 Preview verified on iPhone 13 + Pixel 7, dev link | `6912839` | ≈ 13:20 | 22 m |
+
+## 3. *The Last Night at the Halfway Hotel* — build
+
+| Field | Value |
+|---|---|
+| Session | `session_018Ljyq8me178a38NPsaBaSS` (cloud, started from Android) |
+| Branch | `ccr-ae38a9b8-5rmh9s` → merged to `main` with `status: playtest` (process v4) |
+| Model / effort / permissions | `claude-opus-5-5` (last served the same) · `medium` (the user's choice: "to see how it comes out") · auto |
+| Prompt | Brief v4 genre-menu prompt, pasted in full, in the same message as "add Makeweight to the main launcher" and the playtest-tag process change |
+| Prompt sent | 2026-12-06 06:47:53 UTC (session created) |
+| Repos attached | `tschomay/axiom-weaver` read via the git proxy (public; nothing attached) |
+
+**Phase timeline** (commit times, UTC):
+
+| Phase | Commit | Time | Took |
+|---|---|---|---|
+| 0 Ship Makeweight + factory v4 (playtest tag, genre brief) | `eb74b0e` | 06:52 | 5 m |
+<!-- timeline:halfway -->
 
 ## Factory setup
 

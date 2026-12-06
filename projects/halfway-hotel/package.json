@@ -1,0 +1,19 @@
+{
+  "name": "halfway-hotel",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Last Night at the Halfway Hotel — a one-handed 3D mystery for phones. A stoat night porter has one snowed-in night to solve six small crimes in a cut-away mountain hotel.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173",
+    "lint:story": "node scripts/lint-story.mjs",
+    "verify:cases": "node scripts/verify-cases.mjs",
+    "test:unit": "node --test tests/unit/",
+    "test:e2e": "node tests/e2e/run-all.cjs",
+    "check": "npm run lint:story && npm run verify:cases && npm run test:unit"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "vite": "7.3.8" }
+}
