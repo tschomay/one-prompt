@@ -21,8 +21,10 @@ Append an object to `games.json` and add a portrait thumbnail to `thumbs/`:
 | `accent` | `"#f2b45a"` | Play-button colour, from the game's palette. |
 | `chapters`, `puzzles`, `minutes`, `built` | `5`, `19`, `"30–45"`, `"2026-11-30"` | |
 | `tags` | `["light & shadow", "garden diorama"]` | Three short tags: mechanic, setting, tone. |
+| `genre` | `"puzzle adventure"` | Optional. The brief's genre (v4 onward). |
+| `status` | `"playtest"` | Optional. Shows a **Playtest** badge: the game is live but the user hasn't cleared it yet. Remove the field when they do. |
 
-Commit on the session branch; it ships to production when the branch is merged to `main`. The game's own folder is never touched.
+New games are added with `"status": "playtest"` and merged to `main` straight away; the badge comes off when the user clears the game for release. The game's own folder is never touched.
 
 ## Deploy
 

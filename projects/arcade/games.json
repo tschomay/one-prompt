@@ -15,7 +15,8 @@
       "light & shadow",
       "garden diorama",
       "bittersweet"
-    ]
+    ],
+    "genre": "puzzle adventure"
   },
   {
     "id": "makeweight",
@@ -33,6 +34,8 @@
       "balance scales",
       "porcelain cliff town",
       "reconciliation"
-    ]
+    ],
+    "genre": "puzzle adventure",
+    "status": "playtest"
   }
 ]

@@ -9,6 +9,7 @@ For each axis below, a new game must be **different** from every game in the cat
 
 | Axis | Must differ | Notes |
 |---|---|---|
+| **Genre** (v4) | prefer | Games #1–#2 are both *puzzle adventure* (brief genre A). Pick an untaken genre from the brief's menu unless the pitch argues why a taken one is better. |
 | **Core mechanic / verb** | yes | Not a reskin: "move a global light source" and "move a global water level" are the same shape (one slider controls the world). Change *what the player manipulates* and *how that changes the board*. |
 | **Input shape** | yes | The primary gesture pattern (e.g. "horizontal drag scrubs a global parameter + tap a tile to walk"). One-thumb is fixed; within that, find a different interaction. |
 | **Puzzle structure** | yes | Grid walk-to-goal, sliding, routing, sequencing, sorting, construction, stealth-ish line of sight (no timing!), logic deduction… pick a different family or a clearly different twist on it. |
@@ -32,6 +33,7 @@ If a concept is close on any "must differ" axis, change it or drop it, and say s
   <https://sun-who-kept-a-shadow.vercel.app> · built 2026-11-30 from the original prompt.
 - **Logline:** You are the sun. Drag one finger to turn the sky; a small round shadow named Dot
   can only walk where you've made shade.
+- **Genre:** A, puzzle adventure.
 - **Core mechanic / verb:** move the sun across discrete hours of a fixed arc; shadows from
   casters define walkable tiles. Twists: light grows cover (sunflower seeds sprout when lit),
   light removes cover (ice melts), light is someone else's road (a tortoise who only walks in
@@ -82,6 +84,7 @@ a reason — reuse only if you fix the critique.
 - **Logline:** In Poise, a porcelain town stacked up a sea cliff, every lift is a giant balance scale;
   Whit, a wren who weighs exactly one, can't move a scale on her own — and is the one who tips the
   biggest.
+- **Genre:** A, puzzle adventure.
 - **Core mechanic / verb:** move one weighted piece at a time onto a pan or terrace; every scale then
   settles — heavier pan sinks one terrace, lighter rises one, **equal comes level** (both pans at the
   middle terrace). Gentle rides only (a creature won't ride a difference > 1), team lifts for cargo,

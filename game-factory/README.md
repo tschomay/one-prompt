@@ -28,67 +28,59 @@ This folder turns one successful one-prompt game into a repeatable pattern. When
 5. **Execute the brief's development cycle**, phase by phase, committing and pushing at the end of
    each phase on the session's branch. Concept phase includes the uniqueness table against the
    catalog. Append each phase to the build-log timeline as you commit it.
-6. **Register the game on the branch** (§ "Register the game"), so the arcade card, catalog and
-   registry ship together with the game.
-7. **Dev link, then stop** (§ "Deploy"): deploy a preview, verify it, and send the user the dev
-   link with how to play, what you're proudest of, known issues, and how the new game differs from
-   every earlier one. **Do not merge to `main` yet.** End your turn and wait for their playtest.
-8. **Iterate on feedback** if the user asks for changes: fix on the same branch; each push makes a
-   new preview, so send a fresh dev link.
-9. **Ship when the user says so** ("ship it", "looks good, merge", …): merge to `main`, verify
-   production, finish the build-log entry, and report the production and arcade URLs.
+6. **Register the game** (§ "Register the game") with `"status": "playtest"` on its arcade card,
+   so the card, catalog and registry ship together with the game.
+7. **Ship to production, tagged for playtest** (§ "Deploy"): merge the session branch to `main`,
+   verify the live game and the arcade, and send the user the production link with how to play,
+   what you're proudest of, known issues, and how the new game differs from every earlier one.
+   The game is live but wears a *Playtest* badge in the arcade. End your turn.
+8. **Iterate on feedback** if the user asks for changes: fix on a session branch and merge to `main`
+   again (each merge redeploys production).
+9. **Clear for release when the user says so** ("cleared", "release it", "good to go", …): remove
+   `"status": "playtest"` from the game's `games.json` entry, push to `main`, confirm the arcade
+   redeployed without the badge, and finish the build-log entry with the verdict.
 
-## Deploy: dev link first, `main` is production
+## Deploy: straight to production, tagged for playtest  **[v4]**
+
+The user's rule (2026-12-06): *new games deploy to the arcade directly, with a tag until the user has
+played them and cleared them for release.* So there are no dev links any more: every new game goes to
+production from `main`, and the arcade card carries `"status": "playtest"`, which renders a yellow
+**Playtest** badge and a "not yet cleared" note. The user's request to build a game is the permission
+to merge that game's branch into `main` (fast-forward or a normal merge commit; never force-push
+`main`). Nothing else on `main` is changed along the way.
 
 Each game is its own Vercel project in the user's Vercel team (`team_BBjSHVmgUVnkSIjrgeOw9tcU`),
-Git-connected to `tschomay/one-prompt`. **Production deploys come only from `main`**, via Vercel's
-normal Git integration — never point a production deployment at a session branch. Session
-branches get **preview** deployments, which are the dev links the user playtests.
+Git-connected to `tschomay/one-prompt`; production deploys come from `main` via the Git integration.
 
 **First deploy of a new game**
-1. Add `projects/<game>/vercel.json` (copy the shape from
-   `projects/sun-who-kept-a-shadow/vercel.json`: `npm ci`, `npm run build`, `dist`, immutable
-   asset caching).
+1. Add `projects/<game>/vercel.json` (shape: `npm ci`, `npm run build`, `dist`, immutable asset
+   caching).
 2. `create_project` with `name: <game>`, `framework: "vite"`, `rootDirectory: "projects/<game>"`,
    `gitRepository: {type: "github", repo: "tschomay/one-prompt"}`,
-   `ssoProtection: {deploymentType: "all_except_custom_domains"}` (same as the other projects).
-   Production branch is the repo default (`main`).
-3. Push the session branch. Vercel builds a **preview** for it automatically. If none appears
-   within a couple of minutes (the project was created after the push), call `create_deployment`
-   with `project: <game>`, `gitSource: {type: "github", org: "tschomay", repo: "one-prompt", ref:
-   <branch>, sha: <commit>}` and **no `target`** (that means preview). Poll `get_deployment`
-   until `READY`; on `ERROR` read the build logs.
+   `ssoProtection: {deploymentType: "all_except_custom_domains"}`. Check `list_project_domains` for
+   the real production domain (`<game>.vercel.app` may be taken → `<game>-<suffix>.vercel.app`) and
+   use that in `games.json`.
+3. Push the session branch (Vercel builds a preview — useful for a pre-merge smoke test with
+   `web_fetch_vercel_url`), then merge to `main` and push. Confirm with `list_deployments`
+   (`target: production`, the merge sha) that the game and `one-prompt-arcade` are `READY`; if the
+   game project was created after the push and no production build appears, `create_deployment` with
+   `gitSource: {type: "github", org: "tschomay", repo: "one-prompt", ref: "main", sha: <sha>}` and
+   `target: "production"`.
+4. Run the Playwright live checks (emulated iPhone + Android) against the production URL and check
+   the arcade shows the card with its Playtest badge.
 
-**The dev link**
-- The stable preview URL for a branch is
-  `https://<game>-git-<branch-name>-tschomay.vercel.app` (it always points at the branch's latest
-  preview). Previews are behind Vercel Authentication, which a phone browser usually isn't
-  logged into. So give the user a **shareable link**: `get_access_to_vercel_url` on the preview URL
-  returns it with a `_vercel_share` token (valid 23 h). Use `patch_url_protection_bypass` with a
-  `ttl` (e.g. 7 days) if a longer playtest is expected. Never turn off the project's protection to
-  do this.
-- Run the Playwright live checks (emulated iPhone + Android) against the preview before sending
-  the link. Your own automated checks can use `web_fetch_vercel_url` or the share link.
-- The arcade's preview for the same branch shows the new card, but its Play link points at the
-  game's production URL, which doesn't exist until you ship; send the game's dev link directly.
-
-**Shipping**
-1. Only after the user approves: `git fetch origin main`, merge the session branch into `main`
-   (fast-forward if possible, otherwise a normal merge commit; never force-push `main`), push.
-   The user's approval in chat is the permission to push `main` for this game.
-2. Vercel deploys production for the game and the arcade from that push. Confirm with
-   `list_deployments` (`target: production`, the merge sha) that both are `READY`, then rerun the
-   live checks against `https://<game>.vercel.app` and `https://one-prompt-arcade.vercel.app`.
+**Clearing for release:** delete the `status` field from the entry, commit "Clear <game> for
+release", push `main`, confirm the arcade's production deploy is `READY`.
 
 If the Vercel tools aren't available in the session, say so and leave the build ready to deploy
 (static `dist/`).
 
 ## Register the game
 
-Do this on the session branch before sending the dev link, so it ships in the same merge.
+Do this on the session branch before merging, so it ships in the same merge.
 
-1. **Arcade:** add an entry to `projects/arcade/games.json` (fields in
-   `projects/arcade/README.md`; `url` = the future production URL `https://<game>.vercel.app`) and
+1. **Arcade:** add an entry to `projects/arcade/games.json` with `"status": "playtest"` (fields in
+   `projects/arcade/README.md`; `url` = the production URL) and
    a portrait thumbnail at `projects/arcade/thumbs/<game>.jpg` (390×425: the title screen at phone
    size, cropped above its menu buttons).
 2. **Catalog:** add the game's fingerprint to `catalog.md` with every heading filled in,
@@ -103,7 +95,7 @@ Every build keeps an entry in [`build-log.md`](build-log.md) (template at its bo
 - **At the start:** `get_session` (no id) for the session id, model, effort, origin; note the
   prompt time.
 - **At every phase commit:** add a timeline row (phase, commit, UTC time, how long it took).
-- **When sending the dev link, and again when shipping:** `get_session` again for cost, tokens,
+- **When sending the report, and again when the game is cleared:** `get_session` again for cost, tokens,
   context and worker epoch; record wall time and the number of user messages.
 - **After the user playtests:** record their verdict and issues in the entry, and turn each issue
   into a lesson (`lessons.md`) and, where it generalizes, a brief amendment.

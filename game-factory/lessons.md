@@ -274,3 +274,16 @@ the key light's direction — a designed look for one draw call.
   `main` after the merge (which happens anyway at ship).
 - Generated game names may be taken on `*.vercel.app` (`makeweight` → `makeweight-theta`); check the
   project's domains before writing the arcade URL.
+
+---
+
+# Process change (2026-12-06): playtest tag instead of dev links
+
+**What happened.** Makeweight sat on its session branch for five days behind a preview dev link (behind
+Vercel Authentication, share tokens expiring in 23 h) before the user asked for it to be added to the
+arcade. Dev links are friction on a phone.
+
+**Rule. [v4]** New games ship straight to production from `main` with `"status": "playtest"` on their
+arcade card (a yellow *Playtest* badge). The user plays them from the arcade like any other game and
+says when one is cleared; then the field is removed. Makeweight was the first game to wear the badge.
+The same day the user replaced the puzzle-adventure-only prompt with a **genre menu** (brief v4).

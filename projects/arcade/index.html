@@ -46,6 +46,11 @@
   .num { position: absolute; top: 12px; left: 12px; font: 600 12px/1 var(--ui); letter-spacing: .12em;
          text-transform: uppercase; color: #fff; background: rgba(20,17,31,.55); padding: 7px 10px;
          border-radius: 999px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .badge { position: absolute; top: 12px; right: 12px; font: 700 11px/1 var(--ui); letter-spacing: .1em;
+           text-transform: uppercase; color: #1d1830; background: #ffd36e; padding: 7px 10px; border-radius: 999px;
+           box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  .card.playtest .thumb img { filter: saturate(.85); }
+  .note { margin: 0; font-size: 13px; color: var(--muted); border-left: 3px solid #ffd36e; padding-left: 10px; }
   .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
   h2 { font: 600 22px/1.15 var(--display); margin: 0; }
   .log { margin: 0; color: var(--muted); font-size: 15px; }
@@ -92,11 +97,13 @@
   games.sort((a, b) => a.number - b.number);
   const cards = games.map((g) => {
     const meta = [g.chapters && g.chapters + ' chapters', g.minutes && g.minutes + ' min'].filter(Boolean).join(' · ');
-    return `<a class="card" href="${esc(g.url)}" style="--card-accent:${esc(g.accent || '')}">
-      <div class="thumb"><img src="${esc(g.thumb)}" alt="" loading="lazy" decoding="async"><span class="num">Game ${esc(g.number)}</span></div>
+    const pt = g.status === 'playtest';
+    return `<a class="card${pt ? ' playtest' : ''}" href="${esc(g.url)}" style="--card-accent:${esc(g.accent || '')}">
+      <div class="thumb"><img src="${esc(g.thumb)}" alt="" loading="lazy" decoding="async"><span class="num">Game ${esc(g.number)}</span>${pt ? '<span class="badge">Playtest</span>' : ''}</div>
       <div class="body">
         <h2>${esc(g.title)}</h2>
         <p class="log">${esc(g.logline)}</p>
+        ${pt ? '<p class="note">Fresh from the factory — not yet cleared for release.</p>' : ''}
         <ul class="tags">${(g.tags || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
         <div class="foot"><span class="meta">${esc(meta)}</span>
           <span class="play">Play <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span></div>
