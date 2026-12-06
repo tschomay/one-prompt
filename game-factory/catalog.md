@@ -77,7 +77,7 @@ a reason — reuse only if you fix the critique.
 ## 2. Makeweight
 
 - **Folder:** [`projects/makeweight/`](../projects/makeweight/) · **Play:**
-  <https://makeweight-theta.vercel.app> (after merge; `makeweight.vercel.app` was taken) · built
+  <https://makeweight-theta.vercel.app> (`makeweight.vercel.app` was taken) · built
   2026-12-01 from brief v2.
 - **Logline:** In Poise, a porcelain town stacked up a sea cliff, every lift is a giant balance scale;
   Whit, a wren who weighs exactly one, can't move a scale on her own — and is the one who tips the

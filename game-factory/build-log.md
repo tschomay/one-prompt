@@ -23,7 +23,7 @@ Where the numbers come from:
 |---|---|---|---|---|---|---|---|
 | 1 | Build *The Sun Who Kept a Shadow* | 2026-11-30 | claude-opus-5-5 · xhigh | 3 h 37 m | $16.79 | 1 (the prompt) | Shipped; user verdict "great", puzzles too easy |
 | — | Factory setup (this folder + arcade) | 2026-12-01 | claude-opus-5-5 · medium | ~0 h 25 m to first report | $4.79 at first report | 2 | Playbook + arcade live |
-| 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | 7 h 50 m to dev link (≈ 4 h 30 m active; ≈ 3 h 20 m usage-limit pause) | $20.70 at dev link (worker epoch 2: lower bound) | 1 (the prompt) | Dev link sent; awaiting playtest |
+| 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | 7 h 50 m to dev link (≈ 4 h 30 m active; ≈ 3 h 20 m usage-limit pause) | $20.70 at dev link (worker epoch 2: lower bound) | 1 (the prompt) | Shipped 2026-12-06 (merged to `main` on the user's request); playtest verdict pending |
 
 ---
 
@@ -78,7 +78,7 @@ Details and the resulting rules: [`lessons.md`](lessons.md).
 | Field | Value |
 |---|---|
 | Session | `session_018LjyqB6eogbTRMEv4G3Ue7` (cloud, started from Android) |
-| Branch | `ccr-681d11c2-zignsg` → merged to `main`: not yet |
+| Branch | `ccr-681d11c2-zignsg` → merged to `main` 2026-12-06 (from session `session_018Ljyq8me178a38NPsaBaSS`, on the user's "add Makeweight to the main launcher") |
 | Model / effort / permissions | `claude-opus-5-5` (last served the same) · `xhigh` · auto |
 | Prompt | "Build another game" |
 | Prompt sent / final report sent | 2026-12-01 05:32:12 UTC (session created) / ≈ 13:20 UTC (dev link) |
@@ -87,7 +87,7 @@ Details and the resulting rules: [`lessons.md`](lessons.md).
 | Peak context / compactions | ≈ 821 k of 1 M / 0 at the dev link |
 | Subagents | 2 fresh-eyes playtesters: the first (whole game) died at the usage limit after 1-1, 1-2, 2-1, 2-3, 3-1; the second covered 3-4, 4-3, 5-2, 5-3 and the script (284 k tokens, 70 min) |
 | Repos attached | `tschomay/axiom-weaver` **denied** by the auto-mode permission classifier; used game #1's documented adaptation (`docs/story.md`, ADR 0004, `story-lint.js`) as the Story Package reference instead |
-| Dev link given / user approved ship | ≈ 13:20 UTC / — |
+| Dev link given / user approved ship | ≈ 13:20 UTC / 2026-12-06 |
 | Vercel | project `makeweight`, Git-linked; `makeweight.vercel.app` was taken → production alias `makeweight-theta.vercel.app`. The project's **first** deployment was auto-promoted to production from the session branch; all later pushes were previews. |
 
 **Outcome:** 5 chapters · 19 puzzles (shortest 3–18 moves, 70–14.7 k states, 40–90 % dead-end states; greedy agent 0/6 on all 15 non-openers) · 0.89 MB payload (245 KB gz) · first playable frame 3.4 s 4G / 3.9 s Slow 4G at 4× CPU · worst board 229 draw calls / 57 k tris · bot 19/19 by touch on iPhone 13 and Pixel 7 · HDR scan clean on 57 renders · fresh-eyes: back-half first plans failed on 3-4, 4-3, 5-2.
