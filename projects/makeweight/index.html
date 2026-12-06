@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#1f4fa0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="description" content="A one-handed puzzle-adventure. In a porcelain town on a sea cliff every lift is a balance scale, and a wren who weighs exactly one is the one who tips it." />
+    <title>Makeweight</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f4ee'/%3E%3Cpath d='M10 24h44' stroke='%23c9a24a' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='6' fill='%231f4fa0'/%3E%3Cpath d='M8 26l6 14h-12zM56 26l6 14h-12z' fill='%231f4fa0'/%3E%3Ccircle cx='32' cy='46' r='9' fill='%231f4fa0'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/ui/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="The cliff town of Poise"></canvas>
+      <div id="vignette"></div>
+      <div id="ui" aria-live="polite"></div>
+      <div id="boot"><div class="boot-scale"></div><p>balancing the town…</p></div>
+    </div>
+    <noscript>This game needs JavaScript and WebGL.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

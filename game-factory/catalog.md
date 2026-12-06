@@ -74,4 +74,60 @@ a reason — reuse only if you fix the critique.
 
 ---
 
+## 2. Makeweight
+
+- **Folder:** [`projects/makeweight/`](../projects/makeweight/) · **Play:**
+  <https://makeweight-theta.vercel.app> (after merge; `makeweight.vercel.app` was taken) · built
+  2026-12-01 from brief v2.
+- **Logline:** In Poise, a porcelain town stacked up a sea cliff, every lift is a giant balance scale;
+  Whit, a wren who weighs exactly one, can't move a scale on her own — and is the one who tips the
+  biggest.
+- **Core mechanic / verb:** move one weighted piece at a time onto a pan or terrace; every scale then
+  settles — heavier pan sinks one terrace, lighter rises one, **equal comes level** (both pans at the
+  middle terrace). Gentle rides only (a creature won't ride a difference > 1), team lifts for cargo,
+  ladders only for small creatures. Twists: level as a place (Ch2), water as weight you can pour —
+  jugs fill on spouts / empty on drains (Ch3), the feud — Uppers and Lowers won't share a pan (Ch4),
+  everything plus the one-move finale (Ch5).
+- **Input shape:** press-and-drag a piece onto a pan/terrace (or tap piece, tap place) with live
+  "what the scale will do" preview; no global parameter, no camera control.
+- **Puzzle structure:** counterweight logistics / sequencing on a side-on graph of terraces and
+  three-position scales; 19 puzzles, shortest solutions 3–18 moves (1-1 tutorial 3; finales 13–15;
+  5-2 18), 1k–15k reachable states, 40–90% dead-end states, a greedy agent fails every non-opener.
+  Boards found by a solver-driven design search, not hand-placed (except 1-1 and the finale).
+- **Protagonist & cast:** Whit (loud, scrappy, tiny cobalt-blue wren); Gran (retired makeweight,
+  dry wit — secretly "Pinch"); Tare (silent cat, "a condition, not a passenger"); Hearsay & Rumour
+  (gossip-gull double act); Bartolo (sulking harbour seal, Lower Keeper); Brioche (feeding-obsessed
+  pig baker); Nanette (proud goat, Upper Keeper).
+- **Story premise & theme:** two old friends who worked the Great Scale fell out when it stopped
+  coming level, each blaming the other's weight; the missing weight was the little bird nobody
+  counted. Theme: two sides meeting in the middle; the smallest thing tips it. Ending: a reunion the
+  player balances by putting the lightest piece in the lighter pan — nobody sacrifices anything.
+  Warm, witty; lump-in-throat at "I was also one".
+- **Setting:** a vertical seaside cliff town — the Weighhouse (middle), the harbour (bottom), the
+  Cistern Stairs, Upper Poise (clifftop), the Middle Square.
+- **Art style & palette:** glazed porcelain figurines and azulejo-tiled terraces; one glaze shader
+  (Lambert + matcap highlight + fresnel rim, clamped) carries the look on every tier; cobalt and
+  white, terracotta roofs, brass scales, lemon accents, a warm sand niche behind each board; no
+  post-processing, no float targets; Low has baked shadow decals.
+- **Camera:** side-on cliff elevation, portrait, framed by board width; eases toward speakers.
+- **Music & sound:** a 3/4 seaside café waltz per chapter — Karplus–Strong plucked mandolin and
+  pizzicato bass, two-reed musette accordion, brushes; porcelain clinks, creaking beams, a LEVEL chime;
+  the Keepers' theme plays whole only in the finale.
+- **Signature elements now taken:** balance scales / counterweights / weighing as the mechanic;
+  "equal weights meet in the middle"; water-as-weight jugs; a wren protagonist; a gossiping-gull duo;
+  a seal, a goat, a pig baker, a cat; glazed porcelain + cobalt azulejo look; a sea-cliff town;
+  café-waltz score; solver-searched puzzle boards (a method, reusable).
+
+### Concepts pitched for game #2 but not built
+
+From `projects/makeweight/docs/pitch.md`:
+
+- **Bad Company** — you're a ferry on a lake of islands; passengers' relationships are the rules
+  (river-crossing logistics). Rejected: twists are new passengers rather than twists of the verb;
+  islands drift toward game #1's look; water is costly.
+- **Two Windows** — two pen pals in two cities, one swipe moves both. Rejected: still grid
+  walk-to-goal (game #1's structure); lots of prior art in synchronized movement.
+
+---
+
 <!-- Add the next game here, using the same headings. -->

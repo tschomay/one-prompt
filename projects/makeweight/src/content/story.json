@@ -1,0 +1,2166 @@
+{
+ "title": "Makeweight",
+ "characters": [
+  {
+   "id": "whit",
+   "name": "Whit",
+   "kind": "wren",
+   "weight": 1,
+   "voice": "loud, grand, scrappy; tiny bird, enormous declarations"
+  },
+  {
+   "id": "gran",
+   "name": "Gran",
+   "kind": "old wren",
+   "weight": 1,
+   "voice": "dry, wry, fond; retired makeweight"
+  },
+  {
+   "id": "tare",
+   "name": "Tare",
+   "kind": "cat",
+   "weight": 3,
+   "voice": "silent; a condition, not a passenger"
+  },
+  {
+   "id": "hearsay",
+   "name": "Hearsay",
+   "kind": "gull",
+   "weight": 2,
+   "voice": "starts the gossip"
+  },
+  {
+   "id": "rumour",
+   "name": "Rumour",
+   "kind": "gull",
+   "weight": 2,
+   "voice": "finishes the gossip"
+  },
+  {
+   "id": "bartolo",
+   "name": "Bartolo",
+   "kind": "seal",
+   "weight": 7,
+   "voice": "gruff harbour grumble; secretly soft; Lower keeper"
+  },
+  {
+   "id": "brioche",
+   "name": "Brioche",
+   "kind": "pig",
+   "weight": 5,
+   "voice": "warm baker; weight is love; calls everyone petal"
+  },
+  {
+   "id": "nanette",
+   "name": "Nanette",
+   "kind": "goat",
+   "weight": 8,
+   "voice": "proud, clipped, sharp; Upper keeper; secretly lonely"
+  },
+  {
+   "id": "narrator",
+   "name": "",
+   "kind": "stage direction",
+   "weight": 0,
+   "voice": "italic stage directions, no speaker"
+  }
+ ],
+ "chapters": [
+  {
+   "id": 1,
+   "title": "The Weighhouse",
+   "subtitle": "Middle Poise",
+   "puzzles": [
+    "1-1",
+    "1-2",
+    "1-3",
+    "1-4"
+   ]
+  },
+  {
+   "id": 2,
+   "title": "The Harbour",
+   "subtitle": "Lower Poise",
+   "puzzles": [
+    "2-1",
+    "2-2",
+    "2-3",
+    "2-4"
+   ]
+  },
+  {
+   "id": 3,
+   "title": "The Cistern Stairs",
+   "subtitle": "Up the cliff",
+   "puzzles": [
+    "3-1",
+    "3-2",
+    "3-3",
+    "3-4"
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Upper Poise",
+   "subtitle": "The clifftop",
+   "puzzles": [
+    "4-1",
+    "4-2",
+    "4-3",
+    "4-4"
+   ]
+  },
+  {
+   "id": 5,
+   "title": "The Great Scale",
+   "subtitle": "The middle",
+   "puzzles": [
+    "5-1",
+    "5-2",
+    "5-3"
+   ]
+  }
+ ],
+ "facts": [
+  {
+   "id": "f_whit_one",
+   "text": "Whit weighs exactly one grain — the lightest thing in Poise."
+  },
+  {
+   "id": "f_great_scale_stuck",
+   "text": "The Great Scale in the Middle Square has been roped down for years."
+  },
+  {
+   "id": "f_ledger",
+   "text": "The ledger's last Great Scale entry: Nanette, eight. Bartolo, seven. And a pinch."
+  },
+  {
+   "id": "f_keepers_blame",
+   "text": "Each Keeper says the other changed weight; the Great Scale wouldn't come level."
+  },
+  {
+   "id": "f_feud_when_gran_retired",
+   "text": "The feud began the spring Gran retired.",
+   "caused_by": []
+  },
+  {
+   "id": "f_brass_band",
+   "text": "Gran gives Whit her old brass leg band."
+  },
+  {
+   "id": "f_gran_love_bartolo",
+   "text": "Gran sends Bartolo her love — 'don't tell him I said so'."
+  },
+  {
+   "id": "f_pinch_named",
+   "text": "Somebody called Pinch used to come down to the Great Scale, until she stopped."
+  },
+  {
+   "id": "f_bartolo_seven",
+   "text": "Bartolo weighs seven, and always has."
+  },
+  {
+   "id": "f_passed_twice",
+   "text": "The Keepers passed each other twice a day on the Scale: she waved, he nodded."
+  },
+  {
+   "id": "f_scale_had_makeweight",
+   "text": "The Great Scale once had a makeweight's perch — in Bartolo's pan."
+  },
+  {
+   "id": "f_one_difference",
+   "text": "Bartolo: 'One's the difference between a sunk boat and a floating one.'"
+  },
+  {
+   "id": "f_uppers_lowers",
+   "text": "Since the Feud, Uppers and Lowers won't share a pan."
+  },
+  {
+   "id": "f_bun",
+   "text": "Whit refuses Brioche's buns: 'a makeweight watches her weight'."
+  },
+  {
+   "id": "f_nanette_lonely",
+   "text": "Nanette stopped coming down; she watches the Scale from the clifftop."
+  },
+  {
+   "id": "f_nanette_eight",
+   "text": "Nanette weighs eight, and always has."
+  },
+  {
+   "id": "f_gran_is_pinch",
+   "text": "Gran was Pinch: for forty years she rode in Bartolo's pan, and made the Scale come level.",
+   "caused_by": [
+    "f_ledger",
+    "f_pinch_named"
+   ]
+  },
+  {
+   "id": "f_nobody_changed",
+   "text": "Nobody changed weight. The Scale came up one short when Pinch's wing chipped and she stopped riding.",
+   "caused_by": [
+    "f_gran_is_pinch"
+   ]
+  },
+  {
+   "id": "f_whit_is_the_one",
+   "text": "Whit rides in Bartolo's pan: eight and eight. The Keepers meet in the middle."
+  }
+ ],
+ "fabula": [
+  {
+   "id": "e01",
+   "when": "fifty years ago",
+   "what": "Poise builds the Great Scale in the Middle Square: a lift between Upper and Lower Poise, worked by two Keepers who weigh nearly the same."
+  },
+  {
+   "id": "e02",
+   "when": "forty years ago",
+   "what": "Nanette (eight) and Bartolo (seven) become the Keepers. A young wren called Pinch rides in Bartolo's pan as makeweight. Eight and eight: the Scale comes level twice a day and the Keepers meet in the middle."
+  },
+  {
+   "id": "e03",
+   "when": "the forty years between",
+   "what": "Nobody counts Pinch. She's 'company'. The ledger records her as 'and a pinch'.",
+   "facts": [
+    "f_ledger"
+   ]
+  },
+  {
+   "id": "e04",
+   "when": "some years ago, spring",
+   "what": "Pinch's wing chips; she retires to the Weighhouse windowsill. Next morning the Scale tips to Nanette's side and won't come level.",
+   "facts": [
+    "f_feud_when_gran_retired"
+   ]
+  },
+  {
+   "id": "e05",
+   "when": "the same week",
+   "what": "Nanette says Bartolo got light; Bartolo says Nanette got heavy. They rope the Great Scale down and stop speaking. Uppers and Lowers stop sharing pans.",
+   "facts": [
+    "f_keepers_blame",
+    "f_great_scale_stuck",
+    "f_uppers_lowers"
+   ]
+  },
+  {
+   "id": "e06",
+   "when": "today, morning",
+   "what": "Whit, Pinch's granddaughter, starts work as makeweight and goes to fix the Keepers.",
+   "facts": [
+    "f_whit_one"
+   ]
+  },
+  {
+   "id": "e07",
+   "when": "today",
+   "what": "Whit fetches Bartolo from the harbour and climbs the Cistern Stairs with him; finds the makeweight's perch.",
+   "facts": [
+    "f_bartolo_seven",
+    "f_scale_had_makeweight"
+   ]
+  },
+  {
+   "id": "e08",
+   "when": "today, afternoon",
+   "what": "Whit finds Nanette on the clifftop and brings both Keepers down to the Great Scale.",
+   "facts": [
+    "f_nanette_eight"
+   ]
+  },
+  {
+   "id": "e09",
+   "when": "today, evening",
+   "what": "On the Scale, eight sinks against seven. Gran tells them who Pinch was. Whit rides in Bartolo's pan; the Scale comes level; the Keepers meet in the middle.",
+   "facts": [
+    "f_gran_is_pinch",
+    "f_nobody_changed",
+    "f_whit_is_the_one"
+   ]
+  }
+ ],
+ "beats": [
+  {
+   "id": "b_prologue",
+   "order": 1,
+   "trigger": {
+    "at": "prologue"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "tare"
+   ],
+   "reader_must_learn": [
+    "f_whit_one",
+    "f_great_scale_stuck"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [],
+   "mentions": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Poise. A town of glazed porcelain, stacked up a sea cliff. Nobody here climbs: every lift is a scale."
+    },
+    {
+     "who": "narrator",
+     "text": "In the Middle Square stands the Great Scale. It has been roped down for years."
+    },
+    {
+     "who": "whit",
+     "text": "Good morning, Poise! It is I, Whit — weighing in at exactly ONE grain!",
+     "anim": "puff"
+    },
+    {
+     "who": "gran",
+     "text": "Inside voice, dear. The cliff echoes."
+    },
+    {
+     "who": "whit",
+     "text": "Today I start work. Official Makeweight of Poise!"
+    },
+    {
+     "who": "gran",
+     "text": "Makeweight of what? Nothing's been weighed on the Great Scale since the Keepers fell out."
+    },
+    {
+     "who": "whit",
+     "text": "Then I'll un-fall them. Fetch Bartolo up from the harbour, fetch Nanette down from the clifftop, put them on the Great Scale, and — ta-da."
+    },
+    {
+     "who": "gran",
+     "text": "Two Keepers who won't speak to each other, and one very small bird."
+    },
+    {
+     "who": "whit",
+     "text": "Exactly one. Precision, Gran.",
+     "anim": "puff"
+    },
+    {
+     "who": "gran",
+     "text": "Before you fix the town, fix my yard. And remember, on a scale the heavier pan sinks."
+    },
+    {
+     "who": "gran",
+     "text": "If you want to go up, somebody else has to come down."
+    }
+   ]
+  },
+  {
+   "id": "b_1_1_start",
+   "order": 2,
+   "trigger": {
+    "at": "start",
+    "puzzle": "1-1"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [],
+   "mentions": [
+    "ledger",
+    "tare"
+   ],
+   "lines": [
+    {
+     "who": "gran",
+     "text": "First job: the ledger, up in the loft. Every weighing this town ever did is in it."
+    },
+    {
+     "who": "whit",
+     "text": "And soon, me. In big letters."
+    },
+    {
+     "who": "gran",
+     "text": "Tare will help. Tare weighs three."
+    },
+    {
+     "who": "narrator",
+     "text": "Tare is the Weighhouse cat. Tare sits wherever Tare is put, and stays."
+    },
+    {
+     "who": "gran",
+     "text": "Tare isn't a passenger, dear. Tare is a condition."
+    }
+   ]
+  },
+  {
+   "id": "b_1_1_end",
+   "order": 3,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "1-1"
+   },
+   "characters_present": [
+    "whit",
+    "gran"
+   ],
+   "reader_must_learn": [
+    "f_ledger"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [],
+   "mentions": [
+    "ledger"
+   ],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "The ledger! Last entry for the Great Scale: 'Nanette — eight. Bartolo — seven. And a pinch.'"
+    },
+    {
+     "who": "whit",
+     "text": "'And a pinch.' A pinch of what? Salt?"
+    },
+    {
+     "who": "gran",
+     "text": "…Something like that."
+    },
+    {
+     "who": "whit",
+     "text": "Eight and seven don't balance, Gran. I can do sums."
+    },
+    {
+     "who": "gran",
+     "text": "They balanced for forty years. Now come and sort the post."
+    }
+   ]
+  },
+  {
+   "id": "b_1_2_start",
+   "order": 4,
+   "trigger": {
+    "at": "start",
+    "puzzle": "1-2"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "sack",
+    "chute"
+   ],
+   "lines": [
+    {
+     "who": "gran",
+     "text": "The post sack goes down the post chute. It weighs two, dear. That's twice you."
+    },
+    {
+     "who": "whit",
+     "text": "Nothing outweighs my determination!"
+    },
+    {
+     "who": "gran",
+     "text": "The sack does. Nobody can lift something heavier than themselves."
+    },
+    {
+     "who": "whit",
+     "text": "…Tare? Tare. Tare, please."
+    }
+   ]
+  },
+  {
+   "id": "b_1_2_end",
+   "order": 5,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "1-2"
+   },
+   "characters_present": [
+    "whit",
+    "gran"
+   ],
+   "reader_must_learn": [
+    "f_keepers_blame",
+    "f_feud_when_gran_retired"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [],
+   "mentions": [],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "Gran, why did the Keepers fall out?"
+    },
+    {
+     "who": "gran",
+     "text": "One morning the Great Scale wouldn't come level. Bartolo said Nanette had put on weight. Nanette said Bartolo had lost some."
+    },
+    {
+     "who": "gran",
+     "text": "So they roped it down, and stopped speaking. That was the spring I retired."
+    },
+    {
+     "who": "whit",
+     "text": "Over a scale?"
+    },
+    {
+     "who": "gran",
+     "text": "Over who was right. That's heavier than any scale."
+    }
+   ]
+  },
+  {
+   "id": "b_1_3_start",
+   "order": 6,
+   "trigger": {
+    "at": "start",
+    "puzzle": "1-3"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "key",
+    "gate"
+   ],
+   "lines": [
+    {
+     "who": "gran",
+     "text": "Going down to the harbour, you'll need the gate key. It's on the top shelf. The yard gate is at the bottom."
+    },
+    {
+     "who": "whit",
+     "text": "Keys. Sacks. Books. When do I get to weigh something IMPORTANT?"
+    },
+    {
+     "who": "gran",
+     "text": "Everything's important to somebody, dear."
+    }
+   ]
+  },
+  {
+   "id": "b_1_3_end",
+   "order": 7,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "1-3"
+   },
+   "characters_present": [
+    "whit",
+    "gran"
+   ],
+   "reader_must_learn": [
+    "f_brass_band"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [],
+   "mentions": [],
+   "lines": [
+    {
+     "who": "gran",
+     "text": "Why are you so set on this, Whit?"
+    },
+    {
+     "who": "whit",
+     "text": "Because a makeweight with nothing to weigh is just… a very small bird."
+    },
+    {
+     "who": "gran",
+     "text": "I was a very small bird for sixty years. It has its moments."
+    },
+    {
+     "who": "gran",
+     "text": "Here. My old brass band. For luck.",
+     "anim": "band"
+    },
+    {
+     "who": "whit",
+     "text": "Ooh. It's shiny."
+    },
+    {
+     "who": "gran",
+     "text": "It's not for weighing, dear. It's for remembering."
+    }
+   ]
+  },
+  {
+   "id": "b_1_4_start",
+   "order": 8,
+   "trigger": {
+    "at": "start",
+    "puzzle": "1-4"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "sack",
+    "stairs"
+   ],
+   "lines": [
+    {
+     "who": "gran",
+     "text": "Take the second post sack down with you. The Harbour Stairs start at the bottom of the Weighhouse steps."
+    },
+    {
+     "who": "whit",
+     "text": "Me AND the post, both at the Harbour Stairs. Delivering the town back to itself!"
+    },
+    {
+     "who": "gran",
+     "text": "Delivering the post, dear. Start there. And take Tare. Tare's coming anyway."
+    }
+   ]
+  },
+  {
+   "id": "b_1_4_end",
+   "order": 9,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "1-4"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "tare"
+   ],
+   "reader_must_learn": [
+    "f_gran_love_bartolo"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [],
+   "mentions": [
+    "stairs"
+   ],
+   "lines": [
+    {
+     "who": "gran",
+     "text": "Whit! Give Bartolo my love! Don't tell him I said so!"
+    },
+    {
+     "who": "whit",
+     "text": "How do I give him your love without telling him you said so?"
+    },
+    {
+     "who": "gran",
+     "text": "Be small about it."
+    }
+   ]
+  },
+  {
+   "id": "b_2_1_start",
+   "order": 10,
+   "trigger": {
+    "at": "start",
+    "puzzle": "2-1"
+   },
+   "characters_present": [
+    "whit",
+    "tare",
+    "hearsay",
+    "rumour"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "bench"
+   ],
+   "lines": [
+    {
+     "who": "hearsay",
+     "text": "Well, well. A wren."
+    },
+    {
+     "who": "rumour",
+     "text": "A very small wren."
+    },
+    {
+     "who": "hearsay",
+     "text": "We're Hearsay."
+    },
+    {
+     "who": "rumour",
+     "text": "And Rumour. We sit on the gossip bench and know everything."
+    },
+    {
+     "who": "whit",
+     "text": "Then you know where Bartolo is!"
+    },
+    {
+     "who": "hearsay",
+     "text": "Might do. Come and sit on the bench."
+    },
+    {
+     "who": "rumour",
+     "text": "Only the bench is in the middle. And you only get to the middle when a scale comes dead level."
+    },
+    {
+     "who": "hearsay",
+     "text": "Same weight both sides, pans stop halfway. Everybody knows that."
+    }
+   ]
+  },
+  {
+   "id": "b_2_1_end",
+   "order": 11,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "2-1"
+   },
+   "characters_present": [
+    "whit",
+    "hearsay",
+    "rumour"
+   ],
+   "reader_must_learn": [
+    "f_pinch_named"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [
+    {
+     "fact_ref": "f_keepers_blame",
+     "plant": "b_1_2_end"
+    }
+   ],
+   "mentions": [
+    "bench"
+   ],
+   "lines": [
+    {
+     "who": "rumour",
+     "text": "Bartolo's on his boat. Hasn't come ashore in years."
+    },
+    {
+     "who": "hearsay",
+     "text": "Sulking."
+    },
+    {
+     "who": "rumour",
+     "text": "Majestically."
+    },
+    {
+     "who": "hearsay",
+     "text": "Nanette told the whole clifftop he'd got FAT."
+    },
+    {
+     "who": "rumour",
+     "text": "So he told the whole harbour she'd got SKINNY and STUCK-UP."
+    },
+    {
+     "who": "hearsay",
+     "text": "Scale's never come level since old Pinch stopped coming down."
+    },
+    {
+     "who": "whit",
+     "text": "Who's Pinch?"
+    },
+    {
+     "who": "rumour",
+     "text": "Nobody. Little bird."
+    },
+    {
+     "who": "hearsay",
+     "text": "You wouldn't have noticed her."
+    },
+    {
+     "who": "whit",
+     "text": "I notice EVERYTHING.",
+     "anim": "puff"
+    }
+   ]
+  },
+  {
+   "id": "b_2_2_start",
+   "order": 12,
+   "trigger": {
+    "at": "start",
+    "puzzle": "2-2"
+   },
+   "characters_present": [
+    "whit",
+    "hearsay",
+    "rumour"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "pot",
+    "fishing_boat"
+   ],
+   "lines": [
+    {
+     "who": "hearsay",
+     "text": "Bartolo's boat is out past the fishing boat. And the fishing boat's owed a lobster pot."
+    },
+    {
+     "who": "rumour",
+     "text": "Which is up here. With us."
+    },
+    {
+     "who": "hearsay",
+     "text": "We'd carry it down ourselves, but we're very busy."
+    },
+    {
+     "who": "rumour",
+     "text": "Sitting."
+    },
+    {
+     "who": "whit",
+     "text": "Fine! The lobster pot goes down to the fishing boat, and you two are coming with me."
+    },
+    {
+     "who": "hearsay",
+     "text": "Ooh."
+    },
+    {
+     "who": "rumour",
+     "text": "A trip."
+    }
+   ]
+  },
+  {
+   "id": "b_2_2_end",
+   "order": 13,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "2-2"
+   },
+   "characters_present": [
+    "whit",
+    "hearsay",
+    "rumour"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "fishing_boat"
+   ],
+   "lines": [
+    {
+     "who": "rumour",
+     "text": "Look at that. A wren doing a gull's job."
+    },
+    {
+     "who": "whit",
+     "text": "A makeweight's job! Getting things where they belong."
+    },
+    {
+     "who": "hearsay",
+     "text": "That's not what a makeweight's for."
+    },
+    {
+     "who": "rumour",
+     "text": "A makeweight's for making the weight."
+    },
+    {
+     "who": "whit",
+     "text": "…I KNOW that."
+    }
+   ]
+  },
+  {
+   "id": "b_2_3_start",
+   "order": 14,
+   "trigger": {
+    "at": "start",
+    "puzzle": "2-3"
+   },
+   "characters_present": [
+    "whit",
+    "tare",
+    "hearsay",
+    "rumour"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "keel"
+   ],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "There! The Even Keel. Bartolo's boat."
+    },
+    {
+     "who": "hearsay",
+     "text": "He won't come ashore."
+    },
+    {
+     "who": "rumour",
+     "text": "So you'll have to go out to it."
+    },
+    {
+     "who": "whit",
+     "text": "Then out I go! Down to the Even Keel!"
+    }
+   ]
+  },
+  {
+   "id": "b_2_3_end",
+   "order": 15,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "2-3"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "hearsay",
+    "rumour"
+   ],
+   "reader_must_learn": [
+    "f_bartolo_seven"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [
+    {
+     "fact_ref": "f_gran_love_bartolo",
+     "plant": "b_1_4_end"
+    }
+   ],
+   "mentions": [
+    "keel"
+   ],
+   "lines": [
+    {
+     "who": "bartolo",
+     "text": "Who's that knocking on my hull?"
+    },
+    {
+     "who": "whit",
+     "text": "Whit! Official Makeweight of Poise! I've come to fix you and Nanette!"
+    },
+    {
+     "who": "bartolo",
+     "text": "Fix? Nothing to fix. I weigh seven. I've weighed seven since the day I started. SHE'S the one who changed."
+    },
+    {
+     "who": "whit",
+     "text": "She says you got fat."
+    },
+    {
+     "who": "bartolo",
+     "text": "SHE says. Seven! Ask anyone."
+    },
+    {
+     "who": "hearsay",
+     "text": "He's seven."
+    },
+    {
+     "who": "rumour",
+     "text": "Always has been."
+    },
+    {
+     "who": "whit",
+     "text": "Also, somebody sends you their love. I'm not allowed to say who. It's very small love."
+    },
+    {
+     "who": "bartolo",
+     "text": "…Hm."
+    }
+   ]
+  },
+  {
+   "id": "b_2_4_start",
+   "order": 16,
+   "trigger": {
+    "at": "start",
+    "puzzle": "2-4"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "tare",
+    "hearsay",
+    "rumour"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "gate",
+    "anchor"
+   ],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "Come up to the Great Scale and prove it! Step in, weigh seven, done."
+    },
+    {
+     "who": "bartolo",
+     "text": "If I go up there, I'm not TALKING to her. I'm going to stand near her and be RIGHT."
+    },
+    {
+     "who": "whit",
+     "text": "Perfect. Being right is my favourite thing."
+    },
+    {
+     "who": "bartolo",
+     "text": "One problem. Seven doesn't ride up on nothing. I'll want my old anchor down at the Cistern Stairs gate — that's five. Five and the cat makes eight."
+    },
+    {
+     "who": "hearsay",
+     "text": "Anchor's still up on the harbour wall."
+    },
+    {
+     "who": "rumour",
+     "text": "Where he left it. In a huff."
+    },
+    {
+     "who": "whit",
+     "text": "Then everybody helps bring the anchor down to the Cistern Stairs gate!"
+    }
+   ]
+  },
+  {
+   "id": "b_2_4_end",
+   "order": 17,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "2-4"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "hearsay",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [],
+   "mentions": [
+    "gate"
+   ],
+   "lines": [
+    {
+     "who": "bartolo",
+     "text": "Anchor, five. Cat, three. Me, seven. Up I go, gently."
+    },
+    {
+     "who": "narrator",
+     "text": "At the foot of the Cistern Stairs, the anchor and Tare sink, and Bartolo rises for the first time in years."
+    },
+    {
+     "who": "bartolo",
+     "text": "Funny thing, little one. You hop into every pan like it'll make a difference."
+    },
+    {
+     "who": "whit",
+     "text": "It makes a difference of ONE!"
+    },
+    {
+     "who": "bartolo",
+     "text": "Hm. One. …Used to know a bird like you."
+    },
+    {
+     "who": "hearsay",
+     "text": "We'll stay down here. Somebody has to know things."
+    }
+   ]
+  },
+  {
+   "id": "b_3_1_start",
+   "order": 18,
+   "trigger": {
+    "at": "start",
+    "puzzle": "3-1"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "pump",
+    "jug1"
+   ],
+   "lines": [
+    {
+     "who": "bartolo",
+     "text": "The Cistern Stairs. Rainwater spouts at the top, drains at the bottom."
+    },
+    {
+     "who": "whit",
+     "text": "Water's heavy, isn't it?"
+    },
+    {
+     "who": "bartolo",
+     "text": "Put a jug under a spout and it fills: four. Tip it out at a drain: one again. And water won't climb a ladder, mind."
+    },
+    {
+     "who": "whit",
+     "text": "So the water comes down, and you go up. To the pump landing!"
+    }
+   ]
+  },
+  {
+   "id": "b_3_1_end",
+   "order": 19,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "3-1"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "pump"
+   ],
+   "lines": [
+    {
+     "who": "bartolo",
+     "text": "Never thought of water as a passenger."
+    },
+    {
+     "who": "whit",
+     "text": "Everything's a passenger if it's brave enough."
+    },
+    {
+     "who": "narrator",
+     "text": "Tare inspects an empty jug. Tare declines to be a passenger."
+    }
+   ]
+  },
+  {
+   "id": "b_3_2_start",
+   "order": 20,
+   "trigger": {
+    "at": "start",
+    "puzzle": "3-2"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "washing"
+   ],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "Next stop: the laundry terrace. Lots of sheets. Lots of spouts."
+    },
+    {
+     "who": "bartolo",
+     "text": "Lots of chances to get wet. Lead on."
+    }
+   ]
+  },
+  {
+   "id": "b_3_2_end",
+   "order": 21,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "3-2"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo"
+   ],
+   "reader_must_learn": [
+    "f_passed_twice"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [],
+   "mentions": [
+    "washing"
+   ],
+   "lines": [
+    {
+     "who": "bartolo",
+     "text": "Nanette and me used to pass right by here, on the Great Scale. Twice a day. Her going down, me coming up."
+    },
+    {
+     "who": "whit",
+     "text": "And you waved?"
+    },
+    {
+     "who": "bartolo",
+     "text": "She waved. I nodded. A nod's a wave, for a seal."
+    }
+   ]
+  },
+  {
+   "id": "b_3_3_start",
+   "order": 22,
+   "trigger": {
+    "at": "start",
+    "puzzle": "3-3"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "office"
+   ],
+   "lines": [
+    {
+     "who": "bartolo",
+     "text": "Cistern office. The key for the top gate is kept in there."
+    },
+    {
+     "who": "whit",
+     "text": "Leave it to me!"
+    },
+    {
+     "who": "bartolo",
+     "text": "You always say that. And then you need somebody to come down."
+    }
+   ]
+  },
+  {
+   "id": "b_3_3_end",
+   "order": 23,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "3-3"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo"
+   ],
+   "reader_must_learn": [
+    "f_scale_had_makeweight"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [],
+   "mentions": [
+    "office"
+   ],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "Bartolo! There's a little brass perch in here. The label says GREAT SCALE — MAKEWEIGHT — RIGHT PAN."
+    },
+    {
+     "who": "bartolo",
+     "text": "…Leave that."
+    },
+    {
+     "who": "whit",
+     "text": "The Great Scale had a makeweight? In YOUR pan? Who?"
+    },
+    {
+     "who": "bartolo",
+     "text": "Long time ago. Doesn't matter."
+    },
+    {
+     "who": "whit",
+     "text": "Everything's important to somebody."
+    },
+    {
+     "who": "bartolo",
+     "text": "…Get the key, little one."
+    }
+   ]
+  },
+  {
+   "id": "b_3_4_start",
+   "order": 24,
+   "trigger": {
+    "at": "start",
+    "puzzle": "3-4"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "tare"
+   ],
+   "reader_must_learn": [
+    "f_one_difference"
+   ],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "gate"
+   ],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "Bartolo… what if I'm just extra? Every scale, I need somebody else. I'm one. One doesn't move anything."
+    },
+    {
+     "who": "bartolo",
+     "text": "One's the difference between a sunk boat and a floating one, little one. Ask any seal."
+    },
+    {
+     "who": "whit",
+     "text": "…Really?"
+    },
+    {
+     "who": "bartolo",
+     "text": "No. But it sounded good. The Upper Gate's at the top. You and me both, through it."
+    }
+   ]
+  },
+  {
+   "id": "b_3_4_end",
+   "order": 25,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "3-4"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "gate"
+   ],
+   "lines": [
+    {
+     "who": "bartolo",
+     "text": "Upper Poise. Smells of lemons and opinions."
+    },
+    {
+     "who": "whit",
+     "text": "Where's Nanette?"
+    },
+    {
+     "who": "bartolo",
+     "text": "Follow the opinions."
+    }
+   ]
+  },
+  {
+   "id": "b_4_1_start",
+   "order": 26,
+   "trigger": {
+    "at": "start",
+    "puzzle": "4-1"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "brioche"
+   ],
+   "reader_must_learn": [
+    "f_uppers_lowers",
+    "f_bun"
+   ],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "bread",
+    "hatch"
+   ],
+   "lines": [
+    {
+     "who": "brioche",
+     "text": "A LOWER! Up HERE! And a wren! Hello, petal. You're very thin."
+    },
+    {
+     "who": "whit",
+     "text": "I'm exactly one."
+    },
+    {
+     "who": "brioche",
+     "text": "One! You need feeding up. Have a bun."
+    },
+    {
+     "who": "whit",
+     "text": "No thank you. A makeweight watches her weight."
+    },
+    {
+     "who": "brioche",
+     "text": "Suit yourself. Be a dear and get the bread basket to the bakery hatch. Only I won't share a pan with HIM."
+    },
+    {
+     "who": "bartolo",
+     "text": "Wouldn't ask you to."
+    },
+    {
+     "who": "brioche",
+     "text": "Uppers don't ride with Lowers, petal. Not since the Feud. It's just not done."
+    }
+   ]
+  },
+  {
+   "id": "b_4_1_end",
+   "order": 27,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "4-1"
+   },
+   "characters_present": [
+    "whit",
+    "brioche",
+    "bartolo"
+   ],
+   "reader_must_learn": [
+    "f_nanette_lonely"
+   ],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "hatch"
+   ],
+   "lines": [
+    {
+     "who": "brioche",
+     "text": "Nanette? Top terrace, past the lemons. She hasn't been down since the Feud either."
+    },
+    {
+     "who": "brioche",
+     "text": "Used to pop in for a bun every morning on her way down to the Scale. Now she just stands up there and looks at it."
+    }
+   ]
+  },
+  {
+   "id": "b_4_2_start",
+   "order": 28,
+   "trigger": {
+    "at": "start",
+    "puzzle": "4-2"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "brioche",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "terrace",
+    "flour"
+   ],
+   "lines": [
+    {
+     "who": "brioche",
+     "text": "The lemon terrace is up past the flour store. I'll come. I like a walk. I don't like a scale."
+    },
+    {
+     "who": "whit",
+     "text": "Bartolo to the lemon terrace, nobody sharing a pan. Easy!"
+    },
+    {
+     "who": "bartolo",
+     "text": "Nothing's been easy since you hatched."
+    }
+   ]
+  },
+  {
+   "id": "b_4_2_end",
+   "order": 29,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "4-2"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "brioche"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [
+    {
+     "fact_ref": "f_nanette_lonely",
+     "plant": "b_4_1_end"
+    }
+   ],
+   "mentions": [
+    "terrace"
+   ],
+   "lines": [
+    {
+     "who": "bartolo",
+     "text": "She grows lemons now? She hated lemons."
+    },
+    {
+     "who": "brioche",
+     "text": "She says they're the only thing up here sour enough to keep her company."
+    },
+    {
+     "who": "bartolo",
+     "text": "…Hm."
+    }
+   ]
+  },
+  {
+   "id": "b_4_3_start",
+   "order": 30,
+   "trigger": {
+    "at": "start",
+    "puzzle": "4-3"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "brioche",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "door"
+   ],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "Nanette's door! Top of the terraces. Let's go and knock."
+    },
+    {
+     "who": "bartolo",
+     "text": "You knock. I'll stand here and be right."
+    }
+   ]
+  },
+  {
+   "id": "b_4_3_end",
+   "order": 31,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "4-3"
+   },
+   "characters_present": [
+    "whit",
+    "nanette",
+    "bartolo"
+   ],
+   "reader_must_learn": [
+    "f_nanette_eight"
+   ],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [
+    {
+     "fact_ref": "f_keepers_blame",
+     "plant": "b_1_2_end"
+    }
+   ],
+   "mentions": [
+    "door"
+   ],
+   "lines": [
+    {
+     "who": "nanette",
+     "text": "Who is knocking. If it's the baker, I've eaten."
+    },
+    {
+     "who": "whit",
+     "text": "It's Whit! Official Makeweight! I've brought Bartolo!"
+    },
+    {
+     "who": "nanette",
+     "text": "…Have you."
+    },
+    {
+     "who": "nanette",
+     "text": "Tell the seal I weigh eight. I weighed eight the day I took the job and I weigh eight today. Not a crumb more."
+    },
+    {
+     "who": "bartolo",
+     "text": "Tell the goat I can hear her."
+    },
+    {
+     "who": "nanette",
+     "text": "Tell the seal he could always hear me. He just never listened."
+    }
+   ]
+  },
+  {
+   "id": "b_4_4_start",
+   "order": 32,
+   "trigger": {
+    "at": "start",
+    "puzzle": "4-4"
+   },
+   "characters_present": [
+    "whit",
+    "nanette",
+    "bartolo",
+    "brioche",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "stairs"
+   ],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "Come down to the Great Scale. Both of you. Step in, weigh yourselves, and we'll see who's right."
+    },
+    {
+     "who": "nanette",
+     "text": "Fine. I'll go down. But I am not sharing a pan with HIM."
+    },
+    {
+     "who": "bartolo",
+     "text": "Wouldn't let you."
+    },
+    {
+     "who": "whit",
+     "text": "Nobody shares with anybody! Nanette to the Middle Stairs!"
+    }
+   ]
+  },
+  {
+   "id": "b_4_4_end",
+   "order": 33,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "4-4"
+   },
+   "characters_present": [
+    "whit",
+    "nanette"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [
+    {
+     "fact_ref": "f_brass_band",
+     "plant": "b_1_3_end"
+    }
+   ],
+   "mentions": [
+    "stairs"
+   ],
+   "lines": [
+    {
+     "who": "nanette",
+     "text": "Little bird. Where did you get that band?"
+    },
+    {
+     "who": "whit",
+     "text": "My gran gave it to me. For luck."
+    },
+    {
+     "who": "nanette",
+     "text": "…Did she, now."
+    }
+   ]
+  },
+  {
+   "id": "b_5_1_start",
+   "order": 34,
+   "trigger": {
+    "at": "start",
+    "puzzle": "5-1"
+   },
+   "characters_present": [
+    "whit",
+    "bartolo",
+    "tare",
+    "hearsay",
+    "brioche",
+    "rumour"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [
+    {
+     "fact_ref": "f_uppers_lowers",
+     "plant": "b_4_1_start"
+    }
+   ],
+   "mentions": [
+    "square"
+   ],
+   "lines": [
+    {
+     "who": "hearsay",
+     "text": "They're BOTH coming?"
+    },
+    {
+     "who": "rumour",
+     "text": "Together?"
+    },
+    {
+     "who": "hearsay",
+     "text": "Not together."
+    },
+    {
+     "who": "rumour",
+     "text": "Separately. At the same time."
+    },
+    {
+     "who": "whit",
+     "text": "Bartolo first. Down to the Middle Square — and still nobody shares a pan!"
+    }
+   ]
+  },
+  {
+   "id": "b_5_1_end",
+   "order": 35,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "5-1"
+   },
+   "characters_present": [
+    "gran",
+    "bartolo",
+    "whit"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [
+    "f_gran_is_pinch"
+   ],
+   "pays_off": [
+    {
+     "fact_ref": "f_gran_love_bartolo",
+     "plant": "b_1_4_end"
+    }
+   ],
+   "mentions": [
+    "square"
+   ],
+   "lines": [
+    {
+     "who": "gran",
+     "text": "Well. Look what the tide brought up."
+    },
+    {
+     "who": "bartolo",
+     "text": "…Hello."
+    },
+    {
+     "who": "gran",
+     "text": "Hello yourself."
+    }
+   ]
+  },
+  {
+   "id": "b_5_2_start",
+   "order": 36,
+   "trigger": {
+    "at": "start",
+    "puzzle": "5-2"
+   },
+   "characters_present": [
+    "whit",
+    "nanette",
+    "bartolo",
+    "tare",
+    "rumour"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [],
+   "mentions": [
+    "square"
+   ],
+   "lines": [
+    {
+     "who": "whit",
+     "text": "Now Nanette. Down to the Middle Square — with Bartolo there too, and nobody sharing a pan."
+    },
+    {
+     "who": "nanette",
+     "text": "If he so much as looks at my pan."
+    },
+    {
+     "who": "bartolo",
+     "text": "I'm looking at the sea."
+    }
+   ]
+  },
+  {
+   "id": "b_5_2_end",
+   "order": 37,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "5-2"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "nanette",
+    "bartolo",
+    "hearsay",
+    "rumour",
+    "brioche",
+    "tare"
+   ],
+   "reader_must_learn": [
+    "f_gran_is_pinch",
+    "f_nobody_changed"
+   ],
+   "must_stay_hidden": [],
+   "pays_off": [
+    {
+     "fact_ref": "f_ledger",
+     "plant": "b_1_1_end"
+    },
+    {
+     "fact_ref": "f_feud_when_gran_retired",
+     "plant": "b_1_2_end"
+    },
+    {
+     "fact_ref": "f_pinch_named",
+     "plant": "b_2_1_end"
+    },
+    {
+     "fact_ref": "f_bartolo_seven",
+     "plant": "b_2_3_end"
+    },
+    {
+     "fact_ref": "f_scale_had_makeweight",
+     "plant": "b_3_3_end"
+    },
+    {
+     "fact_ref": "f_nanette_eight",
+     "plant": "b_4_3_end"
+    },
+    {
+     "fact_ref": "f_great_scale_stuck",
+     "plant": "b_prologue"
+    }
+   ],
+   "mentions": [
+    "great"
+   ],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "The rope comes off the Great Scale. Nanette steps into one pan. Bartolo steps into the other.",
+     "cmd": "great_weighing"
+    },
+    {
+     "who": "nanette",
+     "text": "THERE. You see? I sink. Because HE got light."
+    },
+    {
+     "who": "bartolo",
+     "text": "You sink because you got HEAVY."
+    },
+    {
+     "who": "whit",
+     "text": "Wait. Eight. Seven. And a pinch."
+    },
+    {
+     "who": "whit",
+     "text": "…Gran. You rode in Bartolo's pan."
+    },
+    {
+     "who": "gran",
+     "text": "Forty years. Every morning, every evening. Nobody counted me."
+    },
+    {
+     "who": "nanette",
+     "text": "Pinch. You were Pinch."
+    },
+    {
+     "who": "bartolo",
+     "text": "We thought you were just… company."
+    },
+    {
+     "who": "gran",
+     "text": "I was. I was also one."
+    },
+    {
+     "who": "gran",
+     "text": "Then my wing chipped, the Scale came up one short, and you two blamed each other instead of the missing bird."
+    },
+    {
+     "who": "nanette",
+     "text": "…So nobody changed."
+    },
+    {
+     "who": "bartolo",
+     "text": "Nobody changed."
+    },
+    {
+     "who": "gran",
+     "text": "Somebody small went missing. That's all it ever takes."
+    }
+   ],
+   "board": "5-3"
+  },
+  {
+   "id": "b_5_3_start",
+   "order": 38,
+   "trigger": {
+    "at": "start",
+    "puzzle": "5-3"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "nanette",
+    "bartolo",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [
+    {
+     "fact_ref": "f_whit_one",
+     "plant": "b_prologue"
+    },
+    {
+     "fact_ref": "f_gran_is_pinch",
+     "plant": "b_5_2_end"
+    }
+   ],
+   "mentions": [
+    "great"
+   ],
+   "lines": [
+    {
+     "who": "gran",
+     "text": "I can't ride any more, Whit."
+    },
+    {
+     "who": "whit",
+     "text": "Then I will. Exactly one. That's what I'm for."
+    },
+    {
+     "who": "gran",
+     "text": "Go on, then. Bartolo's pan. Up top."
+    }
+   ]
+  },
+  {
+   "id": "b_finale",
+   "order": 39,
+   "trigger": {
+    "at": "solved",
+    "puzzle": "5-3"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "nanette",
+    "bartolo",
+    "hearsay",
+    "rumour",
+    "brioche",
+    "tare"
+   ],
+   "reader_must_learn": [
+    "f_whit_is_the_one"
+   ],
+   "must_stay_hidden": [],
+   "pays_off": [
+    {
+     "fact_ref": "f_one_difference",
+     "plant": "b_3_4_start"
+    },
+    {
+     "fact_ref": "f_nobody_changed",
+     "plant": "b_5_2_end"
+    },
+    {
+     "fact_ref": "f_uppers_lowers",
+     "plant": "b_4_1_start"
+    },
+    {
+     "fact_ref": "f_keepers_blame",
+     "plant": "b_1_2_end"
+    }
+   ],
+   "mentions": [
+    "great"
+   ],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Eight and eight. The Great Scale comes level, and both pans meet the Middle Square."
+    },
+    {
+     "who": "nanette",
+     "text": "…Hello, Bartolo."
+    },
+    {
+     "who": "bartolo",
+     "text": "Hello, Nan."
+    },
+    {
+     "who": "nanette",
+     "text": "You look exactly the same."
+    },
+    {
+     "who": "bartolo",
+     "text": "I AM exactly the same."
+    },
+    {
+     "who": "nanette",
+     "text": "…So am I."
+    },
+    {
+     "who": "bartolo",
+     "text": "I'm sorry I said you were stuck-up."
+    },
+    {
+     "who": "nanette",
+     "text": "I was a bit. I'm sorry I said you were fat."
+    },
+    {
+     "who": "bartolo",
+     "text": "I am a bit."
+    },
+    {
+     "who": "nanette",
+     "text": "You're seven, you great lump. You've always been seven."
+    },
+    {
+     "who": "whit",
+     "text": "And I'm ONE! Which makes eight! Which makes LEVEL!",
+     "anim": "puff"
+    },
+    {
+     "who": "bartolo",
+     "text": "Told you. One's the difference between a sunk boat and a floating one."
+    },
+    {
+     "who": "whit",
+     "text": "You said that wasn't true!"
+    },
+    {
+     "who": "bartolo",
+     "text": "Turns out it was."
+    },
+    {
+     "who": "hearsay",
+     "text": "Did everybody see that?"
+    },
+    {
+     "who": "rumour",
+     "text": "We saw it."
+    },
+    {
+     "who": "hearsay",
+     "text": "We'll tell EVERYONE."
+    }
+   ]
+  },
+  {
+   "id": "b_epilogue",
+   "order": 40,
+   "trigger": {
+    "at": "epilogue"
+   },
+   "characters_present": [
+    "whit",
+    "gran",
+    "nanette",
+    "bartolo",
+    "brioche",
+    "tare"
+   ],
+   "reader_must_learn": [],
+   "must_stay_hidden": [],
+   "pays_off": [
+    {
+     "fact_ref": "f_bun",
+     "plant": "b_4_1_start"
+    },
+    {
+     "fact_ref": "f_passed_twice",
+     "plant": "b_3_2_end"
+    },
+    {
+     "fact_ref": "f_nanette_lonely",
+     "plant": "b_4_1_end"
+    },
+    {
+     "fact_ref": "f_brass_band",
+     "plant": "b_1_3_end"
+    },
+    {
+     "fact_ref": "f_whit_is_the_one",
+     "plant": "b_finale"
+    }
+   ],
+   "mentions": [],
+   "lines": [
+    {
+     "who": "brioche",
+     "text": "Buns! Buns for the Scale! Buns for the makeweight!"
+    },
+    {
+     "who": "whit",
+     "text": "…Go on, then. Just a crumb."
+    },
+    {
+     "who": "gran",
+     "text": "Careful, dear. You'll be one and a crumb."
+    },
+    {
+     "who": "whit",
+     "text": "Then I'll make the weight for somebody who's a crumb short!"
+    },
+    {
+     "who": "narrator",
+     "text": "The Great Scale of Poise comes level every morning and every evening now. The Keepers pass each other twice a day. She waves. He nods."
+    },
+    {
+     "who": "narrator",
+     "text": "A nod's a wave, for a seal."
+    },
+    {
+     "who": "narrator",
+     "text": "And in Bartolo's pan, wearing a brass band, rides exactly one grain: the makeweight."
+    }
+   ]
+  }
+ ]
+}
