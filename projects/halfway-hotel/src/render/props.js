@@ -57,7 +57,7 @@ export function makeGoal(id) {
 // Where evidence sits in a room: two spots per room, clear of the furniture.
 const SPOTS = {
   lodge: [[-0.35, 0.95], [0.6, 0.95]], lobby: [[-1.05, 0.95], [0.05, 0.95]], kitchen: [[-0.35, 0.95], [0.75, 1.0]],
-  library: [[-0.85, 0.95], [0.1, 1.0]], music: [[0.05, 0.95], [1.0, 0.85]], blue: [[0.25, 0.95], [-1.05, 0.95]],
+  library: [[-0.85, 0.95], [0.1, 1.0]], music: [[0.2, 0.95], [-1.0, 0.9]], blue: [[0.25, 0.95], [-1.05, 0.95]],
   observatory: [[0.6, 0.95], [-1.0, 0.9]], suite: [[0.25, 1.0], [-1.1, 0.95]], attic: [[-0.2, 1.0], [0.85, 0.95]],
 };
 export function evidenceSpot(roomId, k) {

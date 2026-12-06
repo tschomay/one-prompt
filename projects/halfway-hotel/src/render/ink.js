@@ -79,8 +79,15 @@ const frag = /* glsl */ `
       float a = uLampOn[i] * facing / (1.0 + d2 * 0.55);
       lampSum += a;
     }
-    lampSum = min(lampSum, 1.6);
-    light += lampSum * 0.95;
+    // rooms with their lamp off (power cuts) read clearly dark: dim anything inside that room's box
+    float darkRoom = 0.0;
+    for (int i = 0; i < 9; i++) {
+      vec3 q = vW - uLampPos[i];
+      float inside = step(abs(q.x), 1.45) * step(-1.8, q.y) * step(q.y, 0.7) * step(q.z, 0.75);
+      darkRoom = max(darkRoom, (1.0 - uLampOn[i]) * inside);
+    }
+    lampSum = min(lampSum, 1.6) * (1.0 - 0.85 * darkRoom);
+    light = light * (1.0 - 0.45 * darkRoom) + lampSum * 0.95;
     float warmth = clamp(lampSum * 1.1, 0.0, 1.0);
     vec3 tint = mix(vec3(0.62, 0.68, 0.92), uLampColor * 1.05, warmth);
     vec3 base = mix(vColor, uTintColor, uTint) * tint * (0.55 + 0.75 * min(light, 1.25));

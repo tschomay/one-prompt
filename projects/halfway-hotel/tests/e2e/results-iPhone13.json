@@ -2,12 +2,12 @@
  {
   "name": "payload < 15 MB",
   "ok": true,
-  "info": "651 KB uncompressed"
+  "info": "652 KB uncompressed"
  },
  {
   "name": "first playable frame < 5 s (4G, 4× CPU)",
   "ok": true,
-  "info": "2679 ms"
+  "info": "2087 ms"
  },
  {
   "name": "handedness mirrors the HUD",

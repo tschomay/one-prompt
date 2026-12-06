@@ -24,7 +24,7 @@ truth, every non-herring entry necessary, difficulty targets met) and by the uni
 - **Handedness** mirrors the HUD (buttons and the ledger tab swap sides), never the hotel: the
   building's left and right are part of the clues.
 - **Captions are the dialogue.** There is no voice; sound is music, room tones and SFX, each
-  with a visual twin (see `docs/audio.md` in the README table).
+  with a visual twin (see the table in the README).
 
 ## The rules
 
@@ -174,3 +174,21 @@ all cases verified
 6. **Pay off:** liar + darkness + six suspects, and the liar is the person who has been asking
    the questions all night. The solution places her in Ermine's own room; the ending is performed
    (Ermine walks home and signs the book).
+
+## Fresh-eyes playtest (2026-12-06)
+
+A subagent that had never seen the code solved all six cases on paper from the ledger text and
+screenshots. All six arrangements matched the answer key. Its findings and what we did:
+
+| Finding | Fix |
+|---|---|
+| Case 1 has two all-✓ arrangements unless you take Hopwood's spoken "nobody went upstairs" into account. The rule that the crime room is occupied is never stated. | The game already stopped top-floor placement in case 1; now the ledger opens with **Rule** lines: "Somebody was in the {crime room}: whoever it was, did it." (✓ once it's filled) and, in case 1, "Nobody went up to the top floor." How to play says it too. |
+| Dark rooms look nearly as bright as lit ones; only a small ☾ marks them | The ink shader now dims anything inside an unlit room's box (lamp spill and moonlight are cut), so dark rooms hatch over clearly |
+| Case 6 says "the windowed rooms went dark", but the dark set isn't the windowed rooms | Changed to "the same four rooms went dark again" |
+| The liar rule line took two reads | Changed to: "Put the right guest in the Lobby and their statement turns ✗ while everyone else's stays ✓." |
+| Two Music Room glints sit close together | Moved the second evidence spot to the other side of the room |
+| Name tags straddle walls | Tags now sit centred at floor level inside the room |
+| Brunhilde's all-caps reads as shouting | Toned down on three lines; she keeps her "SOUP!" |
+| Case 5 plays a little easier than case 4 for a test-each-suspect solver | Kept, because the story order fixes it. Case 5's minimum clue count (8) is higher than case 4's (6), but its liar can be found quickly by elimination. Listed as a known issue. |
+| Brock's "handover" slip looks unpaid | It pays off in the ending (Brock is from the bank that records the transfer), so no change |
+| Settings / How-to-play close buttons may be off-screen | Checked on iPhone 13 and Pixel 7: both panels scroll and the e2e suite taps Done, OK and Close by touch |

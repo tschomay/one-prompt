@@ -299,7 +299,7 @@ function rulesScreen(back) {
     <h3>Deduce</h3><p>Tap a room, then pick who was in it. One guest per room; some rooms are empty. Each Ledger entry ticks ✓ or ✗ as you go; ● means “not decided yet”.</p>
     <h3>The house</h3><p>Three floors, three rooms each. <b>Next door</b> = same floor, side by side. <b>Same column</b> = stacked one above another. <b>Directly above</b> = same column, one floor up. ☾ marks a dark room.</p>
     <h3>Liars</h3><p>In some cases the culprit lies: their own statement must be false, everyone else's true.</p>
-    <h3>Solve</h3><p>When everyone is placed and every entry is ✓, only one arrangement is possible. Name the culprit: whoever stands in the scene of the crime.</p>
+    <h3>Solve</h3><p>When everyone is placed and every entry is ✓, only one arrangement is possible. Somebody is always in the scene of the crime, and that somebody did it: name them.</p>
     <p>Stuck? The <b>?</b> button has three levels of help, and the last one simply shows you the next step. Nothing you do can lose the case.</p>
     <p style="text-align:center"><button class="pill big" data-back>Got it</button></p></div>`);
   screen.querySelector('[data-back]').addEventListener('click', () => { audio.sfx('tap'); back(); });
@@ -436,7 +436,7 @@ function deduce(resume = false) {
   lineUp();
   clearMarkers();
   roomLabels();
-  for (const g of S.c.suspects) addMarker('tag', null, { follow: chars[g], dx: -0.32, dy: 0.75, text: SUSPECTS[g].short, id: 'tag-' + g });
+  for (const g of S.c.suspects) addMarker('tag', null, { follow: chars[g], dx: -0.45, dy: 0.2, text: SUSPECTS[g].short, id: 'tag-' + g });
   markerEls.forEach((m) => { if (m.follow) m.e.style.display = S.placed[m.id.slice(4)] ? '' : 'none'; });
   phase('Tap a room, then choose who was in it');
   renderLedger();
@@ -513,6 +513,15 @@ function renderLedger(newId) {
   const deducing = S.phase === 'deduce';
   let ok = 0, bad = 0, changed = [];
   list.innerHTML = '';
+  // standing rules of the case, always visible at the top
+  const rules = [[`Somebody was in the ${ROOM[c.crimeRoom].name}: whoever it was, did it.`, Object.values(S.placed).includes(c.crimeRoom)]];
+  if (c.rooms) rules.push(['Nobody went up to the top floor.', true]);
+  for (const [text, held] of rules) {
+    const st = deducing && held ? 'ok' : 'pending';
+    const li = el('li', `${st} rule`);
+    li.innerHTML = `<span class="st" aria-label="${st}">${st === 'ok' ? '✓' : '●'}</span><span><b>Rule.</b> ${text}</span>`;
+    list.appendChild(li);
+  }
   for (const cl of visible) {
     const st = deducing ? clueStatus(c, cl, S.placed) : 'pending';
     if (st === 'ok') ok++; if (st === 'bad') bad++;
