@@ -1,0 +1,1 @@
+export const PROP_KINDS = ['feather','chocolate','sign','note','page','key','sock','cup','coin','dust','drip','ash','boots','papers','coatstand','ledgerbook','zzz','pipe','blanket','crumbs','stamp','lantern'];
