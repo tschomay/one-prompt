@@ -1,0 +1,142 @@
+[
+ {
+  "name": "payload < 15 MB",
+  "ok": true,
+  "info": "651 KB uncompressed"
+ },
+ {
+  "name": "first playable frame < 5 s (4G, 4× CPU)",
+  "ok": true,
+  "info": "2679 ms"
+ },
+ {
+  "name": "handedness mirrors the HUD",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "caption size applies",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "reduced motion applies",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "sound off saves",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "graphics quality switches",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "credits screen",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "investigation help lists rooms",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "Continue offered after reload",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "resume keeps found evidence",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "pause menu",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "how to play",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "no console errors (menus)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "HDR scan case 1",
+  "ok": true,
+  "info": "max 1.000, bad 0"
+ },
+ {
+  "name": "HDR scan case 2",
+  "ok": true,
+  "info": "max 1.000, bad 0"
+ },
+ {
+  "name": "HDR scan case 3",
+  "ok": true,
+  "info": "max 1.000, bad 0"
+ },
+ {
+  "name": "HDR scan case 4",
+  "ok": true,
+  "info": "max 1.000, bad 0"
+ },
+ {
+  "name": "HDR scan case 5",
+  "ok": true,
+  "info": "max 1.000, bad 0"
+ },
+ {
+  "name": "HDR scan case 6",
+  "ok": true,
+  "info": "max 1.000, bad 0"
+ },
+ {
+  "name": "draw calls per frame < 250",
+  "ok": true,
+  "info": "worst 135 calls, 44810 tris"
+ },
+ {
+  "name": "reached deduction",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "tap precision: every room tap opens that room",
+  "ok": true,
+  "info": "54/54"
+ },
+ {
+  "name": "ground floor clear of the open ledger",
+  "ok": true,
+  "info": "room bottom 406, ledger top 417"
+ },
+ {
+  "name": "tier-3 hint places a suspect correctly",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "a wrong placement shows ✗",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "clear empties the board",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "no console errors (cases)",
+  "ok": true,
+  "info": ""
+ }
+]

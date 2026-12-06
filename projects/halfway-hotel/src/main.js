@@ -123,13 +123,13 @@ function addMarker(kind, pos3, opts = {}) {
   if (opts.cls) e.classList.add(opts.cls);
   if (opts.onTap) e.addEventListener('click', (ev) => { ev.stopPropagation(); opts.onTap(); });
   markers.appendChild(e);
-  const m = { e, pos3, follow: opts.follow, dy: opts.dy || 0, id: opts.id };
+  const m = { e, pos3, follow: opts.follow, dy: opts.dy || 0, dx: opts.dx || 0, id: opts.id };
   markerEls.push(m);
   return m;
 }
 function updateMarkers() {
   for (const m of markerEls) {
-    const p3 = m.follow ? m.follow.position.clone().add(new THREE.Vector3(0, m.dy, 0)) : m.pos3;
+    const p3 = m.follow ? m.follow.position.clone().add(new THREE.Vector3(m.dx, m.dy, 0)) : m.pos3;
     const p = stage.project(p3);
     m.e.style.left = p.x + 'px'; m.e.style.top = p.y + 'px';
     m.sx = p.x; m.sy = p.y;
@@ -436,7 +436,7 @@ function deduce(resume = false) {
   lineUp();
   clearMarkers();
   roomLabels();
-  for (const g of S.c.suspects) addMarker('tag', null, { follow: chars[g], dy: 0.02, text: SUSPECTS[g].short, id: 'tag-' + g });
+  for (const g of S.c.suspects) addMarker('tag', null, { follow: chars[g], dx: -0.32, dy: 0.75, text: SUSPECTS[g].short, id: 'tag-' + g });
   markerEls.forEach((m) => { if (m.follow) m.e.style.display = S.placed[m.id.slice(4)] ? '' : 'none'; });
   phase('Tap a room, then choose who was in it');
   renderLedger();
@@ -705,6 +705,21 @@ function boot() {
   $('#boot').classList.add('gone');
   window.__hh.ready = true;
   window.__hh.stage = stage;
+  window.__hh.roomName = (id) => ROOM[id].name;
+  window.__hh.roomBox = (id) => {
+    const r = ROOM[id], c = roomCenter(r), pts = [];
+    for (const dx of [-1.4, 1.4]) for (const dy of [0.1, H - 0.1]) pts.push(stage.project(new THREE.Vector3(c.x + dx, c.y + dy, 1.35)));
+    return { x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), y1: Math.max(...pts.map((p) => p.y)) };
+  };
+  // HDR sanity: render the current view into a float target and scan for NaN/Inf/over-range.
+  window.__hh.hdrScan = () => {
+    const w = 256, h = 256, rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType });
+    const r = stage.renderer; r.setRenderTarget(rt); r.render(stage.scene, stage.camera); r.setRenderTarget(null);
+    const px = new Float32Array(w * h * 4); r.readRenderTargetPixels(rt, 0, 0, w, h, px); rt.dispose();
+    let bad = 0, max = 0;
+    for (let i = 0; i < px.length; i++) { const v = px[i]; if (!Number.isFinite(v)) bad++; else if (v > max) max = v; }
+    return { bad, max };
+  };
   window.__hh.pickRoom = (x, y) => { const h = stage.pick(x, y, hotel.picks); return h && h.object.userData.room; };
   window.__hh.ptr = [];
   for (const t of ['pointerdown', 'pointerup']) $('#c').addEventListener(t, (e) => window.__hh.ptr.push(t + ':' + Math.round(e.clientX)));

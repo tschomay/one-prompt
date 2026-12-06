@@ -56,9 +56,9 @@ body.left #hud { flex-direction: row-reverse; }
 .glint span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, #fff6d8 0 30%, var(--amber) 60%, rgba(255,181,77,0) 72%);
   color: var(--ink); font-size: 18px; font-weight: 800; animation: twinkle 1.3s ease-in-out infinite; }
 @keyframes twinkle { 50% { transform: scale(1.25) rotate(20deg); } }
-.tag { position: absolute; transform: translate(-50%, 2px); background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px;
+.tag { position: absolute; transform: translate(-100%, -50%); background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px;
   padding: 2px 7px; font: 700 12px var(--sans); white-space: nowrap; box-shadow: 0 2px 0 var(--ink); }
-.tag.culprit { background: var(--red); color: var(--paper); }
+.tag.culprit { background: var(--red); color: var(--paper); transform: translate(-50%, -100%); }
 .roomlabel { position: absolute; transform: translate(-50%, 0); color: var(--paper); font: italic 600 12px var(--serif); text-shadow: 0 1px 3px #000, 0 0 6px #000; white-space: nowrap; opacity: .9; }
 .roomlabel.dark::after { content: ' ☾'; }
 

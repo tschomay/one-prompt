@@ -70,7 +70,7 @@ export class Stage {
       const d = fitWidth(W + 0.5, H + 0.5);
       const cx = (r.col - 1) * W, cy = r.floor * H + H / 2;
       // leave the bottom third for dialogue: aim a little low
-      return { pos: new THREE.Vector3(cx, cy + 0.2, d + 1.0), look: new THREE.Vector3(cx, cy - H * 0.42, 0) };
+      return { pos: new THREE.Vector3(cx, cy + 0.3, d + 1.0), look: new THREE.Vector3(cx, cy - H * 0.22, 0) };
     }
     throw new Error('unknown shot ' + name);
   }
