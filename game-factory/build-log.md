@@ -194,3 +194,28 @@ payload · first frame · worst scene draw calls/tris · bot result · console.
 **Outcome (Mothproof):** 5 chapters / 12 nights · balance certified by unit tests (planner wins all nights; random spending ≤40% from night 3) · payload 0.66 MB · first frame ~2.2 s (4G + 4× CPU) · 116 / 204 draw calls (Medium / High) · bot completed nights 1–12 + finale by touch · e2e 22/22 on iPhone 13 and Pixel 7 · 0 console errors. Fresh-eyes playtest found unlabeled HUD counters, canned post-night lines and a refund-joke contradiction; all fixed.
 
 **Playtest (user):** _pending: arcade shows the Playtest badge until cleared._
+---
+
+## 5. *Best in Show* — build
+
+| Field | Value |
+|---|---|
+| Session | `session_018LjyqDHWxgBUfobmZcVBko` (origin: android) |
+| Branch | `ccr-c2369b3e-obit4u` → merged to `main` · not yet |
+| Model / effort / permissions | `claude-haiku-5-5` (last served `claude-haiku-5-5`) · medium (user asked for lower effort) · auto |
+| Prompt | the genre-menu prompt (brief v4), with the user's note to run on lower effort and Haiku |
+| Prompt sent | 2026-12-07 05:22 UTC |
+| Wall time | in progress · user messages during the build: 1 |
+| Cost / tokens | in progress |
+| Subagents | none so far; a fresh-eyes playtest subagent is planned for phase 5 (the prompt asks for it) |
+
+**Phase timeline**
+
+| Phase | Commit | UTC | Took |
+|---|---|---|---|
+| 1. Concept: pitch (3 concepts, C/E/G), uniqueness table, ADR 0001, scaffold | (see git log) | 05:22–06:00 | ~40 min |
+| 2. Systems design: pure rules, solver, story package + linter, measured chapters, verifier, unit tests, docs | (see git log) | 05:31–06:15 | ~45 min |
+
+**What cost the most time so far:** building the solver for the sim. Breadth-first search blows up
+on placement-heavy boards, so the fix was a deadline (so order matters) plus stored reference
+solutions that a replay verifies. That is cheaper than a bigger search.

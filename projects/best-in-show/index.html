@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#a9bb94" />
+  <meta name="description" content="Best in Show — a one-thumb patchwork produce show for phones. Plant companions, sow through four seasons, and win a ribbon for the village." />
+  <title>Best in Show</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23a9bb94'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23e9a53b'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app" class="size-m">
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden">
+      <header class="top">
+        <div class="titles">
+          <div id="season" class="season"></div>
+          <div id="chapter-title" class="chapter-title"></div>
+        </div>
+        <div class="day-wrap">
+          <div id="day" class="day"></div>
+          <button id="menu" class="icon-btn" aria-label="Menu">Menu</button>
+        </div>
+      </header>
+
+      <ul id="show-list" class="show-list" aria-label="Show list"></ul>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <footer class="bottom">
+        <div id="tray" class="tray" role="radiogroup" aria-label="Seed packets"></div>
+        <div class="actions">
+          <button id="undo" class="btn ghost">Undo</button>
+          <button id="hint" class="btn ghost">Hint</button>
+          <div class="pips" aria-hidden="true"><span></span><span></span></div>
+          <button id="end" class="btn primary">End day</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Card for a planted plot -->
+    <div id="card" class="card hidden" role="dialog" aria-modal="false"></div>
+
+    <!-- Dialogue captions (always shown for speech) -->
+    <div id="caption" class="caption hidden" role="dialog" aria-live="polite">
+      <div class="who"></div>
+      <p class="line"></p>
+      <button class="next" aria-label="Continue">Tap to continue</button>
+    </div>
+
+    <!-- Title, settings, credits, ending, ceremony and closed-show screens -->
+    <div id="overlay" class="overlay hidden"></div>
+
+    <div id="flash" class="flash" aria-hidden="true"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
