@@ -1,0 +1,17 @@
+{
+  "name": "best-in-show",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Best in Show — a one-thumb patchwork-village produce show for phones. Plant companions, sow through four seasons, and win a ribbon for the village.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173",
+    "verify": "node scripts/verify-chapters.mjs",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "check": "npm run verify && npm run test:unit"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "vite": "7.3.8" }
+}
