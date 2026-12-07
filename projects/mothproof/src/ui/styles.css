@@ -105,3 +105,8 @@ body.left .acts { flex-direction: row-reverse; }
 body.reduced *, body.reduced *::before { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
 body.reduced .credits { animation: none !important; transform: none; }
 @media (max-height: 640px) { .logo { margin-top: 30px; } .sheet .txt { min-height: 3.5em; } }
+
+#cThread::after, #cHoles::after { font-size: 10px; font-weight: 800; opacity: .8; margin-left: auto; text-transform: uppercase; letter-spacing: .04em; }
+#cThread::after { content: 'thread'; } #cHoles::after { content: 'lives'; }
+.setting .seg { flex-wrap: wrap; justify-content: flex-end; } .seg button { padding: 9px 10px; }
+.sheet .skip { min-width: 64px; min-height: 48px; }

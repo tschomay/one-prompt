@@ -305,7 +305,8 @@ class App {
     const lv = this.level, st = stars(this.s); store.progress.cleared[lv.id] = Math.max(store.progress.cleared[lv.id] || 0, st); store.progress.last = Math.min(12, lv.id + 1); persist();
     if (lv.finale) { this.finale(); return; }
     audio.play('won'); audio.setMode('win', lv.chapter - 1, 0);
-    this.say(NIGHTS[lv.id].clear, () => this.resultCard(true, st));
+    const lines = st >= 3 ? NIGHTS[lv.id].clear : [{ who: 'tuppence', text: st === 2 ? 'A few nibbles in the folds. Mend them tomorrow.' : 'Holes. Lots of holes. But it is still a quilt, and we are still here.' }, NIGHTS[lv.id].clear[NIGHTS[lv.id].clear.length - 1]];
+    this.say(lines, () => this.resultCard(true, st));
   }
   onLost() {
     this.scene.setNight(false); audio.play('lost'); audio.setMode('plan', this.level.chapter - 1, 0);

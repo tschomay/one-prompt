@@ -30,7 +30,7 @@ export const NIGHTS = {
     intro: [
       T('Buttons. A button does nothing. Wonderfully, perfectly nothing.'),
       T('But grubs can’t walk through it, so they go around. Build walls and the road gets longer.'),
-      G('No refunds.'),
+      G('No refunds. Not on the Quilt.'),
     ],
     waves: [D('Why is the road so long? Who did this?'), D('It is a very winding road. I admire it.'), D('Mind the buttons! We’re hungry, not acrobats.')],
     clear: [T('The longer road did all the work.'), G('Selling back isn’t a refund. It’s tidying.')],
@@ -85,7 +85,7 @@ export const NIGHTS = {
     intro: [
       T('The Attic. Dust, beams, and a very strange smell.'),
       G('Beetles. Armoured.'),
-      T('Carpet beetles shrug off pin pricks. Shears! Long reach, slow snip, ignores the armour.'),
+      T('Carpet beetles (any minute now) will shrug off pin pricks. Shears! Long reach, slow snip, ignores the armour.'),
     ],
     waves: [D('Oh, the beetles are here. Bring them *nothing*.'), D('We hired them. Very reliable. Very slow.'), D('Armour! It’s the done thing.')],
     clear: [T('One snip per beetle. Satisfying.'), G('Nice shears.')],

@@ -17,3 +17,7 @@ All long tests run against a frozen build (`npx vite build` + `vite preview`, po
 ## Fresh-eyes playtest
 A subagent with no project context played the live build; findings and fixes are listed below.
 
+
+### Playtest findings (iPhone 13 emulation, nights 1–3, 7, 9) and what changed
+Fixed: unlabeled HUD counters (now captioned "thread" / "lives"); Gus's "No refunds" contradicted full-refund selling (now "Not on the Quilt."); post-night lines ignored the result (1–2 star clears now get a scuffed-night line); Night 7 named beetles before they appear (reworded); settings Graphics row overflowed (wraps); Skip target enlarged.
+Noted, not changed: Nights 1–2 are deliberately gentle teaching nights; tray icons have no names (long-press/tap shows them); Tuppence's banner can cover the top board rows briefly (auto-dismisses); sell refunds 100% by design (no softlock from mis-spending).

@@ -12,7 +12,7 @@
  {
   "name": "first playable frame < 5 s (4G, 4x CPU)",
   "ok": true,
-  "extra": "2104 ms"
+  "extra": "2182 ms"
  },
  {
   "name": "settings apply",
@@ -21,7 +21,7 @@
  },
  {
   "name": "settings persist after reload",
-  "ok": false,
+  "ok": true,
   "extra": ""
  },
  {

@@ -12,7 +12,7 @@
  {
   "name": "first playable frame < 5 s (4G, 4x CPU)",
   "ok": true,
-  "extra": "2299 ms"
+  "extra": "2104 ms"
  },
  {
   "name": "settings apply",
