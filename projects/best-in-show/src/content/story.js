@@ -183,12 +183,12 @@ export const BEATS = [
 // blocks it; tier 3 is computed live from the board (the solver's next move), not written here.
 export const HINTS = [
   {
-    tier1: 'Look at the exhibit you have not shown yet. Which seed does its name point to?',
+    tier1: 'The show wants a marigold in full bloom. Which packet should you plant first, and how long does it take to bloom?',
     tier2: 'Runner beans shade the plots beside them. A shaded plant does not grow that day.',
   },
   {
-    tier1: 'One exhibit wants a marigold in bloom beside a marrow. Where should the marigold not be?',
-    tier2: 'Plant beside a marigold only after the marigold is in bloom: a marigold doubles its neighbours’ growth once it is ripe.',
+    tier1: 'The Shade Week exhibit wants a marrow beside a marigold in bloom. Plant the marigold first, and let it bloom before you plant beside it.',
+    tier2: 'A marigold doubles its neighbours’ growth once it is in bloom. A Runner Bean shades the plots beside it, so keep the marrow out of its shade.',
   },
   {
     tier1: 'You cannot buy a third marrow with the packets you have. What pays out a spare packet?',

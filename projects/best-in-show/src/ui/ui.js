@@ -135,7 +135,7 @@ export class UI {
   updateHUD(game) {
     const s = game.state;
     const ch = game.chapter;
-    el('day').textContent = `Day ${s.day} · the show closes on day ${ch.deadline}`;
+    el('day').textContent = `Day ${s.day} · last day to win: ${ch.deadline - 1}`;
     // Show list
     const items = el('show-list').querySelectorAll('li');
     items.forEach((li, n) => li.classList.toggle('done', !!s.shown[n]));
@@ -234,10 +234,12 @@ export class UI {
 
   ribbon(chapter, done) {
     this.hideCard();
+    const rows = chapter.exhibits.map((e) => `<li>✓ ${esc(e.title)}</li>`).join('');
     this.card2(`
       <div class="ribbon">Rosette</div>
-      <h3 style="font-family:var(--serif);margin:0 0 6px">${chapter.exhibits.length > 1 ? 'Ribbon' : 'Ribbon'}</h3>
-      <p class="help-text" style="text-align:center">Every show category ticked for ${esc(chapter.title)}.</p>
+      <h3 style="font-family:var(--serif);margin:0 0 6px">${esc(chapter.title)} won</h3>
+      <p class="help-text" style="text-align:center">Every show category is ticked.</p>
+      <ul class="ribbon-list">${rows}</ul>
       <p class="tagline">Tap to continue</p>`, done, 0);
   }
 
@@ -317,7 +319,7 @@ export class UI {
     this.show(`<h2 class="title-art" style="font-size:28px">How to play</h2>
       <ul class="help-text">
         <li><b>Plant:</b> tap a seed in the tray, then tap an empty plot. Each day has two actions.</li>
-        <li><b>End day:</b> the big green button. Things grow, clover pays spare packets, and any show category the quilt now meets ticks.</li>
+        <li><b>End day:</b> the big green button. Things grow, a ripe White Clover pays one free Spare packet each day, and any show category the quilt now meets ticks.</li>
         <li><b>Plots:</b> tap a planted plot to read what it is and what it needs.</li>
         <li><b>Undo</b> steps back one move. <b>Hint</b> gives a nudge, then a rule, then the next move.</li>
         <li><b>The show closes</b> on its day. Miss it and you can undo or try again.</li>
