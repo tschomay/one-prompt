@@ -1,0 +1,12 @@
+N 1 First Night          good:won holes 10/10 | weak(25):won 10 | random 88% | sensible 100%
+N 2 The Long Way Round   good:won holes 10/10 | weak(25):won 7 | random 16% | sensible 45%
+N 3 Thread Economy       good:won holes 10/10 | weak(25):won 10 | random 5% | sensible 55%
+N 4 Wings                good:won holes 10/10 | weak(25):won 10 | random 18% | sensible 63%
+N 5 Two Doors            good:won holes 10/10 | weak(25):won 8 | random 21% | sensible 55%
+N 6 Draught              good:won holes 10/10 | weak(25):won 6 | random 1% | sensible 13%
+N 7 Hard Shells          good:won holes 10/10 | weak(25):won 8 | random 10% | sensible 0%
+N 8 Beams and Boxes      good:won holes 10/10 | weak(25):won 9 | random 8% | sensible 0%
+N 9 Cocoons              good:won holes 10/10 | weak(25):won 3 | random 5% | sensible 5%
+N10 Dust                 good:won holes 10/10 | weak(25):won 9 | random 15% | sensible 18%
+N11 Everyone Comes       good:won holes 10/10 | weak(25):won 10 | random 3% | sensible 8%
+N12 The Duchess          good:won holes 12/12 | weak(25):lost 0 | random 5% | sensible 1%

@@ -1,0 +1,19 @@
+{
+  "name": "mothproof",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Mothproof — a one-handed 3D phased tower defense for phones. A mouse mender guards a quilt-village from moths, one night at a time.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173",
+    "lint:story": "node scripts/lint-story.mjs",
+    "balance": "node scripts/balance.mjs",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e/run-all.cjs",
+    "check": "npm run lint:story && npm run test:unit"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "vite": "7.3.8" }
+}

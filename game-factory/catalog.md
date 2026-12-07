@@ -183,4 +183,26 @@ From `projects/halfway-hotel/docs/pitch.md`:
 
 ---
 
+## 4. Mothproof
+
+- **Folder:** [`projects/mothproof/`](../projects/mothproof/) · **Play:** <https://mothproof.vercel.app> · built 2026-12-07 from brief v4 (Sonnet 5.5, medium effort) · shipped with the **Playtest** badge.
+- **Logline:** A mouse mender guards a patchwork quilt from very polite moths over twelve nights. The last one isn't won by fighting: you give the Duchess the sweaters you threw out in night one.
+- **Genre:** E, phased tower defense.
+- **Core mechanic / verb:** build defenders that are also walls. Ground enemies path-find around anything built, so placement is routing; adjacent defenders gain +15% "seams". Plan, press *Night falls*, watch. Twists: buttons as pure routing (N2), spools/economy (N3), flyers ignore roads and Lavender (N4), armour and Shears (N7), cocoons that split + dusty moths that switch off clusters + Thimble (N9–10), everything plus the Duchess (N11–12).
+- **Input shape:** tap a tool in a bottom tray, tap a patch to build; tap a defender to upgrade/sell; the night runs itself (1×–8×).
+- **Puzzle structure:** maze-building wave defense with synergy; 12 nights × 3–4 waves; each night's `hpMult` tuned by a hill-climbing planner over the real deterministic sim.
+- **Protagonist & cast:** Tuppence (mouse mender, earnest, over-prepared); Gus (spider thread dealer, three words max); Dunstan (an overly polite moth); the Duchess Cinereal (ancient, cold luna moth); Aunt Marl (a rulebook and a label).
+- **Story premise & theme:** perfect isn't safe; a quilt is for using. Rule One's hidden second half: "…unless somebody is cold." Ending: generosity, performed by tapping the discarded sweaters.
+- **Setting:** a sewing room: spare room, wool cellar, attic, cedar chest, the Good Quilt's room.
+- **Art style & palette:** felt and patchwork on a tabletop; fibre texture + rim shader, stitched tiles, googly-eyed enemies; teal/tomato/mustard/cream, per-chapter palettes.
+- **Camera:** fixed 60° top-down fit to the board between HUD and tray, easing in for the finale.
+- **Music & sound:** kalimba + felt piano + treadle-click shuffle; per-character voice blips.
+- **Signature elements now taken:** sewing/quilting; moths and grubs; defenders-as-walls routing; seams; felt/stitch look; "give away the thing you protect" ending.
+
+### Concepts pitched for game #4 but not built
+- **Tidepool Café** (C, cozy sim) — rejected: scarcity hard to certify, weak 3D payoff, drifts to Makeweight's harbour.
+- **Lantern Hill** (G, walkable diorama) — rejected: light theme collides with game #1, checklist risk.
+
+---
+
 <!-- Add the next game here, using the same headings. -->

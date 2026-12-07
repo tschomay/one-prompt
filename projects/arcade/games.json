@@ -58,5 +58,26 @@
     "genre": "mystery",
     "status": "playtest",
     "unit": "cases"
+  },
+  {
+    "id": "mothproof",
+    "number": 4,
+    "title": "Mothproof",
+    "logline": "A mouse mender guards a patchwork quilt from very polite moths. Build walls that shoot, watch the night play itself, and decide what the quilt is really for.",
+    "url": "https://mothproof.vercel.app",
+    "thumb": "thumbs/mothproof.jpg",
+    "accent": "#e0573d",
+    "chapters": 5,
+    "puzzles": 12,
+    "minutes": "35–50",
+    "built": "2026-12-07",
+    "tags": [
+      "tower defense",
+      "felt & patchwork",
+      "a gentle ending"
+    ],
+    "genre": "tower defense",
+    "status": "playtest",
+    "unit": "nights"
   }
 ]

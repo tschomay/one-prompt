@@ -1,0 +1,18 @@
+{
+ "device": "Pixel 7",
+ "results": [
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 12,
+   "finale": true,
+   "night": 12
+  }
+ ],
+ "ended": true,
+ "errors": [],
+ "loadMs": 734,
+ "seconds": 56,
+ "maxDraws": 399,
+ "maxTris": 54432
+}

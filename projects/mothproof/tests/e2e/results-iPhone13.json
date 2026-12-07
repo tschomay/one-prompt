@@ -1,0 +1,82 @@
+{
+ "device": "iPhone 13",
+ "results": [
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 10,
+   "night": 1
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 10,
+   "night": 2
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 10,
+   "night": 3
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 10,
+   "night": 4
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 10,
+   "night": 5
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 10,
+   "night": 6
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 8,
+   "night": 7
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 10,
+   "night": 8
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 6,
+   "night": 9
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 10,
+   "night": 10
+  },
+  {
+   "won": true,
+   "attempts": 0,
+   "holes": 10,
+   "night": 11
+  },
+  {
+   "won": false,
+   "attempts": 0,
+   "night": 12
+  }
+ ],
+ "ended": false,
+ "errors": [],
+ "loadMs": 752,
+ "seconds": 325,
+ "maxDraws": 317,
+ "maxTris": 58612
+}

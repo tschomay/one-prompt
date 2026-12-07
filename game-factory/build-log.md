@@ -176,3 +176,17 @@ payload · first frame · worst scene draw calls/tris · bot result · console.
 
 **Playtest (user):** <filled in after the user plays>.
 ```
+
+## 4. *Mothproof* — build (Sonnet 5.5, medium effort)
+
+| Field | Value |
+|---|---|
+| Session | `session_018LjyqAUCLAp7UDDfQKyQNv` (cloud, Android) |
+| Branch | `ccr-8ab93d09-j58q08` → merged to `main` with `status: playtest` |
+| Model / effort | `claude-sonnet-5-5` · `medium` (the user's choice: "to see how it comes out") · auto |
+| Prompt | Brief v4 genre-menu prompt, pasted in full |
+| Prompt sent | 2026-12-07 05:20 UTC |
+| Repos | `tschomay/axiom-weaver` read via the git proxy |
+| Vercel | project `mothproof`, domain `mothproof.vercel.app` |
+
+**What cost the most time, and what would have saved it:** the first build peaked at ~400 draw calls and the bot caught a UI strip that covered the lowest board rows; building the e2e bot *before* polishing, and writing models with `mergeStatic`/instancing from the start, would have saved most of the rework.
