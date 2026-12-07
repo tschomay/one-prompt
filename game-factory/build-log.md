@@ -190,3 +190,7 @@ payload · first frame · worst scene draw calls/tris · bot result · console.
 | Vercel | project `mothproof`, domain `mothproof.vercel.app` |
 
 **What cost the most time, and what would have saved it:** the first build peaked at ~400 draw calls and the bot caught a UI strip that covered the lowest board rows; building the e2e bot *before* polishing, and writing models with `mergeStatic`/instancing from the start, would have saved most of the rework.
+
+**Outcome (Mothproof):** 5 chapters / 12 nights · balance certified by unit tests (planner wins all nights; random spending ≤40% from night 3) · payload 0.66 MB · first frame ~2.2 s (4G + 4× CPU) · 116 / 204 draw calls (Medium / High) · bot completed nights 1–12 + finale by touch · e2e 22/22 on iPhone 13 and Pixel 7 · 0 console errors. Fresh-eyes playtest found unlabeled HUD counters, canned post-night lines and a refund-joke contradiction; all fixed.
+
+**Playtest (user):** _pending: arcade shows the Playtest badge until cleared._
