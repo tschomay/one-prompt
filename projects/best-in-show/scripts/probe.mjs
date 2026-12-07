@@ -1,0 +1,12 @@
+import { CHAPTERS } from '../src/content/chapters.js';
+import { startState } from '../src/logic/rules.js';
+import { solve, solveAny, naivePlay } from '../src/logic/solver.js';
+const n = Number(process.argv[2] ?? 2);
+const ch = CHAPTERS[n];
+const t = Date.now();
+const a = solveAny(ch, startState(ch));
+console.log('DFS', a.moves ? a.moves.length : null, 'nodes', a.nodes, 'ms', Date.now() - t, a.moves?.map(m => m.type === 'end' ? 'END' : `${m.kind}@${m.cell}`).join(' > '));
+const b = solve(ch, startState(ch), { budget: 1_000_000 });
+console.log('BFS', b.moves ? b.moves.length : null, 'states', b.states, 'exh', b.exhausted);
+const nv = naivePlay(ch, startState(ch));
+console.log('naive won', nv.won, 'moves', nv.moves.length);

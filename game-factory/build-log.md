@@ -197,7 +197,7 @@ payload · first frame · worst scene draw calls/tris · bot result · console.
 | Phase | Commit | UTC | Took |
 |---|---|---|---|
 | 1. Concept: pitch (3 concepts, C/E/G), uniqueness table, ADR 0001, scaffold | (see git log) | 05:22–06:00 | ~40 min |
-| 2. Systems design: pure rules, solver, measured chapters, verifier | (see git log) | 06:00– | in progress |
+| 2. Systems design: pure rules, solver, story package + linter, measured chapters, verifier, unit tests, docs | (see git log) | 05:31–06:15 | ~45 min |
 
 **What cost the most time so far:** building the solver for the sim. Breadth-first search blows up
 on placement-heavy boards, so the fix was a deadline (so order matters) plus stored reference
