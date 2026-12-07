@@ -4,27 +4,9 @@
 //  3. every chapter has at least two plantings in its reference (no one-move answers).
 // Exit 1 on any violation. Usage: node scripts/verify-chapters.mjs
 import { CHAPTERS } from '../src/content/chapters.js';
-import { startState, applyMove, canPlant, isWon, isLost } from '../src/logic/rules.js';
+import { startState } from '../src/logic/rules.js';
 import { naivePlay } from '../src/logic/solver.js';
-
-const CODE = { b: 'bean', g: 'marigold', r: 'marrow', c: 'clover' };
-
-export function parseReference(code) {
-  return code.split(' ').map((t) => (t === 'E' ? { type: 'end' } : { type: 'plant', kind: CODE[t[0]], cell: Number(t.slice(1)) }));
-}
-
-export function replay(ch, moves) {
-  let s = startState(ch);
-  for (const [i, m] of moves.entries()) {
-    if (m.type === 'plant') {
-      const c = canPlant(ch, s, m.cell, m.kind);
-      if (!c.ok) return { ok: false, why: `move ${i + 1} illegal (${c.why})`, state: s };
-    }
-    s = applyMove(ch, s, m);
-    if (isLost(s)) return { ok: false, why: `show closed on day ${s.day - 1} at move ${i + 1}`, state: s };
-  }
-  return { ok: isWon(s), why: isWon(s) ? 'won' : 'ended without winning', state: s };
-}
+import { parseReference, replay } from '../src/logic/reference.js';
 
 function main() {
   let failed = false;
@@ -46,7 +28,7 @@ function main() {
       deadline: ch.deadline,
       referenceMoves: moves.length,
       plantings,
-      daysUsed: rep.state.day - (rep.ok ? 0 : 0),
+      daysUsed: rep.state.day,
       naiveWon: naive.won,
       naiveDayLost: naive.state.lost ? naive.state.day : '—',
       verdict: problems.length ? problems.join('; ') : 'ok',
