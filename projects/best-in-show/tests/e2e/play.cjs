@@ -54,7 +54,9 @@ async function playDevice(browser, which, report) {
       if (cap) await H.finishCaptions(page, 3);
       await page.waitForTimeout(350);
     }
-    report.push({ device: tag, chapter: c + 1, won: (await H.state(page)).shown.every(Boolean) });
+    // Read the chapter index the game is on now; a won chapter has already advanced (season card).
+    const idxNow = await page.evaluate(() => window.__bis.game.chapterIndex);
+    report.push({ device: tag, chapter: c + 1, advancedTo: idxNow, won: idxNow > c || (await H.state(page)).shown.every(Boolean) });
     if (c < CHAPTERS.length - 1) {
       await page.waitForFunction((n) => window.__bis.game.chapterIndex === n, c + 1, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(500);

@@ -1,0 +1,22 @@
+[
+ {
+  "device": "iphone",
+  "plots": 9,
+  "offsetsPerPlot": 5,
+  "plantedOK": 45,
+  "failures": [],
+  "cardOpensOnPlanted": true,
+  "noReplantOnPlanted": true,
+  "errors": []
+ },
+ {
+  "device": "pixel",
+  "plots": 9,
+  "offsetsPerPlot": 5,
+  "plantedOK": 45,
+  "failures": [],
+  "cardOpensOnPlanted": true,
+  "noReplantOnPlanted": true,
+  "errors": []
+ }
+]

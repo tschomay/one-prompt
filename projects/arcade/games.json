@@ -58,5 +58,25 @@
     "genre": "mystery",
     "status": "playtest",
     "unit": "cases"
+  },
+  {
+    "id": "best-in-show",
+    "number": 4,
+    "title": "Best in Show",
+    "logline": "A patchwork village is getting ready for its produce show. Plant companions on a stitched quilt, mind the shade, and get a newcomer a ribbon in four seasons.",
+    "url": "https://best-in-show-weld.vercel.app",
+    "thumb": "thumbs/best-in-show.jpg",
+    "accent": "#3f5a3a",
+    "chapters": 4,
+    "minutes": "30–40",
+    "built": "2026-12-07",
+    "tags": [
+      "companion planting",
+      "felt quilt",
+      "a newcomer's show"
+    ],
+    "genre": "cozy sim",
+    "status": "playtest",
+    "unit": "seasons"
   }
 ]
