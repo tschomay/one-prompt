@@ -1,0 +1,112 @@
+[
+ {
+  "name": "payload < 15 MB",
+  "ok": true,
+  "extra": "0.66 MB"
+ },
+ {
+  "name": "no float/HDR render targets",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "first playable frame < 5 s (4G, 4x CPU)",
+  "ok": true,
+  "extra": "2104 ms"
+ },
+ {
+  "name": "settings apply",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "settings persist after reload",
+  "ok": false,
+  "extra": ""
+ },
+ {
+  "name": "map: 12 patches, night 12 unlocked",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 1: tap precision (20 taps on 10 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 2: tap precision (16 taps on 8 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 3: tap precision (18 taps on 9 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 4: tap precision (20 taps on 10 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 5: tap precision (20 taps on 10 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 6: tap precision (18 taps on 9 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 7: tap precision (18 taps on 9 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 8: tap precision (18 taps on 9 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 9: tap precision (18 taps on 9 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 10: tap precision (20 taps on 10 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 11: tap precision (20 taps on 10 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "night 12: tap precision (18 taps on 9 defenders)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "hint tiers 1-3",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "\"Sew the plan\" builds defenders",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "undo reverts the plan",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "no console errors",
+  "ok": true,
+  "extra": ""
+ }
+]
