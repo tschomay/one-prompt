@@ -202,6 +202,46 @@ From `projects/halfway-hotel/docs/pitch.md`:
 ### Concepts pitched for game #4 but not built
 - **Tidepool Café** (C, cozy sim) — rejected: scarcity hard to certify, weak 3D payoff, drifts to Makeweight's harbour.
 - **Lantern Hill** (G, walkable diorama) — rejected: light theme collides with game #1, checklist risk.
+## 5. Best in Show
+
+- **Folder:** [`projects/best-in-show/`](../projects/best-in-show/) · **Play:**
+  <https://best-in-show-weld.vercel.app> (`best-in-show.vercel.app` was taken) · built 2026-12-07
+  from brief v4 · shipped with the **Playtest** badge.
+- **Logline:** A patchwork village is getting ready for its produce show. Plant companions on a felt
+  quilt, mind the shade, and get a newcomer a ribbon in four seasons.
+- **Genre:** C, cozy sim (companion planting under scarcity, with a show deadline).
+- **Core mechanic / verb:** plant seeds on a small quilt. Companions help each other grow (a ripe
+  marigold doubles its neighbours), runner beans shade the plots beside them, marrows are slow,
+  clover pays spare packets once ripe. Two actions a day; the show closes on its day.
+- **Input shape:** tap a seed in the tray, tap a plot; tap *End day*. No drag, no camera control.
+- **Puzzle structure:** multi-day growth planning under scarce packets with a deadline; four
+  chapters, each with a stored reference solution (4–16 moves). A naive reading-order agent loses
+  every chapter after the first.
+- **Protagonist & cast:** Tansy (vole, the newcomer with a stony corner); Agathe (hen, Show Secretary,
+  forty-one years running); Cuthbert (badger, honest seed merchant); Wendle (hedgehog, retired judge,
+  keeps the shed); the Committee (a chorus of bees).
+- **Story premise & theme:** a newcomer's first show. Neighbours help each other grow, and the ending
+  is a move: Tansy's marigold goes beside the old hen's marrow, and the ribbon is shared.
+- **Setting:** a village green stitched as a patchwork quilt; four seasons from Sowing to Show Day.
+- **Art style & palette:** felt appliqué quilt with a procedural fibre-noise bump; cream binding and
+  stitches; sage, rose, mustard and blue-grey plots on a moss table. No post-processing, no float
+  targets. Low is flat Lambert with the same silhouettes.
+- **Camera:** fixed quilt-top view, tilted 58°, framed to the phone's width and raised above the tray.
+- **Music & sound:** a kalimba-like bell motif per season over a warm drone, a bee-hum Committee,
+  wind chimes on day end. Every sound has a visual twin.
+- **Signature elements now taken:** companion planting and shade as the mechanic; seed packets and
+  clover income; a patchwork quilt; felt appliqué; a vole protagonist; a hen, a badger and a
+  hedgehog; a bee chorus; a produce show with exhibits.
+
+### Concepts pitched for game #4 but not built
+
+From `projects/best-in-show/docs/pitch.md`:
+
+- **Sea Wall** (E, phased tower defense): breakwaters on a tile harbour, storm waves between phases.
+  Rejected: the simulation is the whole game; grey concrete reads weaker than the quilt; the
+  emotional arc is thin.
+- **The Lamplighter's Walk** (G, exploration diorama): a paper town after a power cut, tap to walk
+  the lamplighter from lamp to lamp. Rejected: walk-and-light is a checklist with no real decisions.
 
 ---
 
