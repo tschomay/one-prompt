@@ -25,6 +25,7 @@ Where the numbers come from:
 | — | Factory setup (this folder + arcade) | 2026-12-01 | claude-opus-5-5 · medium | ~0 h 25 m to first report | $4.79 at first report | 2 | Playbook + arcade live |
 | 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | 7 h 50 m to dev link (≈ 4 h 30 m active; ≈ 3 h 20 m usage-limit pause) | $20.70 at dev link (worker epoch 2: lower bound) | 1 (the prompt) | Shipped 2026-12-06 (merged to `main` on the user's request); playtest verdict pending |
 | 3 | Build *The Last Night at the Halfway Hotel* | 2026-12-06 | claude-opus-5-5 · medium | ≈ 5 h 55 m (≈ 2 h 15 m active + ≈ 3 h 40 m container-restart pause) | not reported by the session API | 1 (prompt v2 + process change) | Live with Playtest badge: https://halfway-hotel.vercel.app |
+| 6 | Build *Leather Hard* | 2026-12-08 | not recorded · max | in progress | not yet | 1 (the prompt) | in progress |
 
 ---
 
@@ -219,3 +220,29 @@ payload · first frame · worst scene draw calls/tris · bot result · console.
 **What cost the most time so far:** building the solver for the sim. Breadth-first search blows up
 on placement-heavy boards, so the fix was a deadline (so order matters) plus stored reference
 solutions that a replay verifies. That is cheaper than a bigger search.
+
+## 6. *Leather Hard* — build
+
+| Field | Value |
+|---|---|
+| Session | `session_018LjyqAxJkZe3K4YAaTDNxB` (origin: android) |
+| Branch | `ccr-7097d739-xf16j8` → merged to `main` · not yet |
+| Model / effort / permissions | not recorded in this entry, because the session's model name stays out of files pushed to the repo · `max` · auto |
+| Prompt | "Can I get an action game with a claymation style? Other rules for development still hold." |
+| Prompt sent | 2026-12-08 01:16 UTC (session created 01:16:46) |
+| Wall time | in progress · user messages during the build: 1 |
+| Cost / tokens | in progress (read again at the report) |
+| Subagents | none. The fresh-eyes playtest runs in the session itself, because this session starts subagents only when the user asks. Brief step 5 asks for a subagent, so this is a deviation |
+
+**Phase timeline** (commit times from `git log --date=iso-strict`; "took" is since the previous commit)
+
+| Phase | Commit | UTC | Took |
+|---|---|---|---|
+| 1. Concept and design: pitch, uniqueness table, ADRs, pure simulation, bots, measured targets | `002c12a` | 01:41 | 25 min (from the session start) |
+| 2. Story package, reference solutions, unit tests | `484bd40` | 01:47 | 6 min |
+| 3a. Gesture input and three-tier hints, with unit tests | (see git log) | | |
+| 3b. Claymation render layer and procedural audio | (see git log) | | |
+| 3c. Game loop, screens, HUD and settings | (see git log) | | |
+
+**What cost the most time so far:** the render and UI work stayed uncommitted for about an hour, so
+the phase commits came late. Commit each subsystem once its tests pass, not at the end of the phase.
