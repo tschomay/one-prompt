@@ -27,15 +27,16 @@ export function createUI(h) {
   <div id="hud" class="hide">
     <div id="xp"><i></i></div>
     <div class="row"><div style="display:flex;align-items:center;gap:10px"><div id="pips"></div><span id="lv"></span></div>
-      <button id="pause" data-ui aria-label="Pause">${icon('pause')}</button></div>
+      <button id="pausebtn" data-ui aria-label="Pause">${icon('pause')}</button></div>
     <div id="depthline"><span class="nm"></span><div id="prog"><i></i></div><div id="embers"><b></b><b></b><b></b></div></div>
   </div>
   <div id="hint"></div>
   <div id="caption"><div class="bub"></div></div>
-  <div id="dbg" class="hide"></div>`;
+  <div id="dbg" class="hide"></div>
+  <div id="edges">${'<i></i>'.repeat(8)}</div>`;
   const R = {
     hud: $('#hud'), pips: $('#pips'), lv: $('#lv'), xp: $('#xp i'), prog: $('#prog'), progI: $('#prog i'), nm: $('#depthline .nm'), embers: $('#embers'),
-    cap: $('#caption'), capB: $('#caption .bub'), hint: $('#hint'), stick: $('#stick'), stickI: $('#stick i'), vig: $('#vig'), flash: $('#flash'), dbg: $('#dbg'),
+    edgeEls: [...document.querySelectorAll('#edges i')], cap: $('#caption'), capB: $('#caption .bub'), hint: $('#hint'), stick: $('#stick'), stickI: $('#stick i'), vig: $('#vig'), flash: $('#flash'), dbg: $('#dbg'),
   };
   let screens = {}, current = null, capTimer = 0, hintTimer = 0, S = null;
   const last = { pips: -1, max: -1, xp: -1, lv: -1, prog: -1, embers: '' };
@@ -47,6 +48,7 @@ export function createUI(h) {
 
   // ── title ──
   addScreen('title', '', `
+    <button id="t-snd" data-ui aria-label="Sound on or off"></button>
     <div class="logo"><h1>FATHOM</h1><div class="tag">survive the swarm</div><div class="meta" id="tmeta"></div></div>
     <div class="grow"></div>
     <div class="line" id="tline"></div>
@@ -117,12 +119,13 @@ export function createUI(h) {
   const press = () => h.cue && h.cue('ui');
   root.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) press(); });
 
+  tap('#t-snd', () => h.toggleSound());
   tap('#t-play', () => h.play()); tap('#t-map', () => h.openMap()); tap('#t-set', () => h.openSettings('title'));
   tap('#s-back', () => h.closeSettings()); tap('#s-reset', (e) => {
     const b = e.currentTarget; if (b.dataset.arm) { b.dataset.arm = ''; b.textContent = 'Reset'; h.resetSave(); } else { b.dataset.arm = '1'; b.textContent = 'Sure?'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'Reset'; }, 3000); }
   });
   tap('#m-back', () => h.closeMap()); tap('#m-go', () => h.dive(mapSel));
-  tap('#pause', () => h.pause()); tap('#p-resume', () => h.resume()); tap('#p-restart', () => h.restart()); tap('#p-set', () => h.openSettings('pause')); tap('#p-leave', () => h.leave());
+  tap("#pausebtn", () => h.pause()); tap('#p-resume', () => h.resume()); tap('#p-restart', () => h.restart()); tap('#p-set', () => h.openSettings('pause')); tap('#p-leave', () => h.leave());
   tap('#d-retry', () => h.retry()); tap('#d-calm', () => h.calmOn()); tap('#d-boost', () => h.takeBoost()); tap('#d-map', () => h.openMap());
   tap('#c-next', () => h.next()); tap('#c-map', () => h.openMap());
   tap('#o-surprise', () => h.surprise());
@@ -136,7 +139,7 @@ export function createUI(h) {
   let mapSel = 1;
   const api = {
     root, refs: R,
-    show(id) { for (const k in screens) screens[k].classList.toggle('hide', k !== id); current = id; if (id === 'offer') offerShownAt = performance.now(); },
+    show(id) { for (const k in screens) screens[k].classList.toggle('hide', k !== id); current = id; if (id === 'offer') offerShownAt = performance.now(); if (id && id !== 'offer') { clearTimeout(hintTimer); clearTimeout(capTimer); R.hint.classList.remove('on'); R.cap.classList.remove('on'); } },
     overlay(id, on) { screens[id].classList.toggle('hide', !on); },
     get current() { return current; },
     hud(on) { R.hud.classList.toggle('hide', !on); },
@@ -149,6 +152,7 @@ export function createUI(h) {
         for (const bt of seg.children) bt.classList.toggle('on', bt.dataset.v === val);
       }
     },
+    soundIcon(on) { $('#t-snd').innerHTML = icon(on ? 'sound' : 'mute'); $('#t-snd').classList.toggle('muted', !on); },
     setSaveInfo(text) { $('#s-prog').textContent = text; },
     title({ playLabel, meta, line }) { $('#t-playl').textContent = playLabel; $('#tmeta').textContent = meta; $('#tline').textContent = line || ''; },
 
@@ -239,6 +243,7 @@ export function createUI(h) {
       $('#e-next').classList.toggle('hide', mode !== 'line'); $('#e-end').classList.toggle('hide', mode !== 'final');
       const roll = $('#credits .roll'); if (mode === 'credits') { roll.style.animation = 'none'; void roll.offsetWidth; roll.style.animation = ''; }
     },
+    edges(list) { const n = R.edgeEls.length; for (let i = 0; i < n; i++) { const el = R.edgeEls[i], e = list[i]; if (!e) { if (el.style.display !== 'none') el.style.display = 'none'; continue; } el.style.display = 'block'; el.style.transform = `translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px) rotate(${e.a.toFixed(2)}rad)`; el.style.opacity = e.o.toFixed(2); el.style.color = e.c; } },
     debug(text) { R.dbg.classList.remove('hide'); R.dbg.textContent = text; },
   };
   let offerShownAt = 0;

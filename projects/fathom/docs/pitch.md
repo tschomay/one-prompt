@@ -27,7 +27,7 @@ twist, has not been seen a hundred times.
 ## The twist that makes it Fathom
 
 Every survivor-like asks "how do I move?". Fathom also asks **"when do I stop?"**. Lift your thumb (or hold
-it without moving) and Plink charges a *Hush pulse* that shoves and calms the swarm. It is a panic button
+it without moving) and Plink charges a *Soothe pulse* that shoves and calms the swarm. It is a panic button
 that costs you your mobility. The story pays it off: the last depth is not a boss to shoot, it is a dark
 that only goes when you hold still and light the Hearth. The ending is a thing the player *does* with
 the verb the game taught: nothing, on purpose, for two seconds.

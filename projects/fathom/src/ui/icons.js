@@ -16,6 +16,8 @@ export const ICONS = {
   gear: svg('<circle cx="20" cy="20" r="5.5"/><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M32 8l-3.5 3.5M11.5 28.5L8 32"/>'),
   lock: svg('<rect x="9" y="18" width="22" height="16" rx="4"/><path d="M13 18v-5a7 7 0 0114 0v5"/>'),
   star: svg('<path d="M20 5l4.2 9.6 10.3 1-7.8 6.9 2.3 10.2-9-5.4-9 5.4 2.3-10.2-7.8-6.9 10.3-1z" fill="currentColor"/>'),
+  sound: svg('<path d="M6 15h6l8-7v24l-8-7H6z" fill="currentColor" fill-opacity=".25"/><path d="M26 14c3 3.5 3 8.5 0 12M30 10c5.5 5.5 5.5 14.5 0 20"/>'),
+  mute: svg('<path d="M6 15h6l8-7v24l-8-7H6z" fill="currentColor" fill-opacity=".25"/><path d="M27 15l8 10M35 15l-8 10"/>'),
   back: svg('<path d="M25 8L13 20l12 12"/>'),
   depth: svg('<path d="M20 5v26M12 23l8 9 8-9"/>'),
 };

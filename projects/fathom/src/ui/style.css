@@ -27,7 +27,7 @@ body.lefty #hud .row { flex-direction: row-reverse; }
 #pips b.off { background: rgba(255,255,255,.1); box-shadow: none; transform: scale(.7); border: 1px solid rgba(255,255,255,.25); }
 #pips b.pop { animation: pop .35s; }
 @keyframes pop { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
-#pause { width: 56px; height: 56px; border-radius: 50%; background: var(--panel); border: 1.5px solid var(--edge); padding: 14px; color: var(--ink); pointer-events: auto; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
+#pausebtn { width: 56px; height: 56px; border-radius: 50%; background: var(--panel); border: 1.5px solid var(--edge); padding: 14px; color: var(--ink); pointer-events: auto; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
 #depthline { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--dim); text-shadow: 0 1px 6px #000; }
 #depthline .nm { white-space: nowrap; font-weight: 700; color: var(--ink); }
 #prog { flex: 1; height: 8px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; position: relative; }
@@ -53,6 +53,7 @@ body.cap-s { --cap: 14px; } body.cap-m { --cap: 17px; } body.cap-l { --cap: 22px
 #stick { position: absolute; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; border: 2px solid rgba(190,240,255,.28); background: radial-gradient(circle, rgba(190,240,255,.08), transparent 70%); opacity: 0; transition: opacity .15s; }
 #stick.on { opacity: 1; }
 #stick i { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(210,245,255,.35); border: 2px solid rgba(220,250,255,.6); }
+#edges i { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: -11px 0 0 -11px; display: none; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-left: 18px solid currentColor; filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 2px #000); pointer-events: none; }
 #vig { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 55%, transparent 52%, rgba(255,40,70,.55) 100%); transition: opacity .12s; }
 #vig.low { animation: beat 1.05s infinite; }
 @keyframes beat { 0%, 100% { opacity: .0; } 12% { opacity: .5; } 26% { opacity: .08; } 38% { opacity: .38; } 60% { opacity: 0; } }
@@ -75,6 +76,9 @@ body.reduced #vig.low { animation: none; opacity: .28; }
 .row2 { display: flex; gap: 12px; } .row2 > * { flex: 1; }
 .btn svg { width: 26px; height: 26px; flex: none; }
 
+#t-snd { position: absolute; top: calc(12px + var(--sat)); right: calc(14px + var(--sar)); width: 56px; height: 56px; border-radius: 50%; padding: 14px; background: var(--panel); border: 1.5px solid var(--edge); color: var(--ink); }
+body.lefty #t-snd { right: auto; left: calc(14px + var(--sal)); }
+#t-snd.muted { color: var(--dim); }
 /* title */
 #title .logo { margin-top: 9vh; text-align: center; }
 #title h1 { margin: 0; font-size: clamp(52px, 17vw, 84px); font-weight: 900; letter-spacing: .12em; padding-left: .12em; background: linear-gradient(180deg, #fff, #9ee8ff 55%, #4aa8e8); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(120,220,255,.6)) drop-shadow(0 4px 0 rgba(0,20,50,.5)); }
@@ -130,7 +134,7 @@ body.reduced #vig.low { animation: none; opacity: .28; }
 #endtext { font-size: 24px; line-height: 1.35; text-align: center; font-weight: 700; text-shadow: 0 2px 14px #000, 0 0 30px #000; max-width: 380px; margin: 0 auto; opacity: 0; transition: opacity 1.6s; padding: 0 6px; }
 #endtext.on { opacity: 1; }
 #credits { overflow: hidden; text-align: center; max-width: 420px; margin: 0 auto; width: 100%; flex: 1; mask-image: linear-gradient(transparent, #000 10%, #000 85%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 85%, transparent); }
-#credits .roll { animation: roll 26s linear forwards; padding-top: 85%; }
+#credits .roll { animation: roll 24s linear forwards; padding-top: 38%; }
 #credits .roll div { margin: 0 0 30px; } #credits .roll small { display: block; color: var(--dim); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; margin-bottom: 4px; } #credits .roll b { font-size: 24px; }
 @keyframes roll { from { transform: translateY(0); } to { transform: translateY(-100%); } }
 

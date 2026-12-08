@@ -248,7 +248,7 @@ export function step(sim, input) {
   if (p.still !== wasStill) emit(sim, { type: 'still', on: p.still });
   if (p.iframes > 0) p.iframes -= DT;
 
-  // ── Hush pulse: stand still to charge ──
+  // ── Soothe pulse: stand still to charge ──
   if (st.pulseOn) {
     if (p.still) {
       p.charge += DT / st.chargeTime;

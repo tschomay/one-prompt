@@ -13,7 +13,7 @@ brief's reflex rule says action needs an assist mode.
 
 1. **Genre H (one-thumb arcade), survivor-like.** Drag anywhere to swim, bolts fire automatically at the
    nearest enemy, kills drop motes, motes fill an XP bar, a full bar offers three icon upgrades.
-2. **One extra verb: stillness.** Holding still charges a *Hush pulse* that shoves and calms what is near.
+2. **One extra verb: stillness.** Holding still charges a *Soothe pulse* that shoves and calms what is near.
    It is the genre's own idea, it needs no extra button, it works with the thumb lifted, and the finale is
    built on it. (Alternatives rejected: a dash button, which needs a second input; a tap-to-pulse, which
    steals the thumb from steering.)

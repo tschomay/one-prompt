@@ -22,7 +22,7 @@ export const PLAYER = {
   pickupR: 0.55,
   stillDelay: 0.22,     // s without steering before Plink counts as "still"
   deadzone: 0.12,
-  chargeTime: 2.0,      // s of stillness for a Hush pulse
+  chargeTime: 2.0,      // s of stillness for a Soothe pulse
   pulseRadius: 3.3,
   pulseKnock: 3.4,
   pulseCalm: 1.7,

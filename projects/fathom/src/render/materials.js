@@ -240,12 +240,17 @@ export function decalMaterial(kind) {
 export function hushMaterial() {
   return new THREE.ShaderMaterial({
     uniforms: { uTime: { value: 0 }, uWarm: { value: 0 } },
-    vertexShader: /* glsl */`attribute float aY; varying vec3 vN, vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`,
+    vertexShader: /* glsl */`varying vec3 vN, vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`,
     fragmentShader: /* glsl */`${COMMON}
-      uniform float uTime, uWarm; varying vec3 vN, vW;
+      uniform float uTime, uWarm; varying vec3 vN, vW; varying vec2 vUv;
       void main(){ vec3 n = normalize(vN); vec3 V = normalize(cameraPosition - vW); float rim = pow(1.0 - abs(dot(n, V)), 2.0);
-        vec3 cold = vec3(0.05, 0.06, 0.16) + vec3(0.18, 0.2, 0.5)*rim*0.5; vec3 warm = vec3(0.55, 0.26, 0.12) + vec3(1.0, 0.6, 0.3)*rim*0.7;
-        vec3 col = mix(cold, warm, uWarm) * (0.85 + 0.15*sin(uTime*0.6)); gl_FragColor = vec4(finish(col), 1.0); }`,
+        // a long, ribbed, scaled body: segments along the coil, scales across it, a pale ridge along the back
+        float seg = abs(fract(vUv.x*28.0) - 0.5) * 2.0; float scale = vnoise(vec2(vUv.x*90.0, vUv.y*14.0));
+        float ridge = smoothstep(0.16, 0.0, abs(vUv.y - 0.25));
+        float lit = 0.5 + 0.5*clamp(n.y*0.8 + 0.2, 0.0, 1.0);
+        vec3 cold = (vec3(0.07, 0.08, 0.2) * (0.7 + 0.5*smoothstep(0.55, 1.0, seg)) + vec3(0.03, 0.03, 0.08)*scale + vec3(0.12, 0.13, 0.32)*ridge) * lit + vec3(0.2, 0.22, 0.55)*rim*0.45;
+        vec3 warm = (vec3(0.5, 0.22, 0.1) * (0.75 + 0.4*smoothstep(0.55, 1.0, seg)) + vec3(0.2, 0.08, 0.02)*scale + vec3(0.5, 0.25, 0.1)*ridge) * lit + vec3(1.0, 0.6, 0.3)*rim*0.6;
+        vec3 col = mix(cold, warm, uWarm) * (0.85 + 0.15*sin(uTime*0.6 - vUv.x*20.0)); gl_FragColor = vec4(finish(col), 1.0); }`,
   });
 }
 

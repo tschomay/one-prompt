@@ -241,4 +241,6 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 | 1 Concept: four options put to the user; pitch, uniqueness table, ADR 0001, scaffold | (this commit) | ≈ 01:25 | ≈ 10 m after the pick |
 | 2–3 Pure sim, 12 depths, five bots, searched balance, Story Package + story↔board linter, 16 unit tests | 1080fa1 | ≈ 01:40 | ≈ 15 m |
 | 4 Vertical slice: renderer (instanced creatures, light-pool floor, billboard glows, decals, Hush coil), input, audio, HUD, menus, game loop; shaders compile first run; three tiers + greyscale contrast checked at phone size | (this commit) | ≈ 02:05 | ≈ 25 m |
+| 5 Full build: title with attract bot, depth map + locks, pause, settings (music, sound, caption size, reduced motion, hand, graphics, Calm Seas), upgrade cards + Surprise me, three help tiers, clear/dead/ending/credits, off-screen enemy arrows, coach hints, save | (this commit) | ≈ 03:10 | ≈ 65 m |
+| 6 Testing: 16 e2e checks on iPhone 13 and Pixel 7 against a frozen build, including the skilled bot clearing depths 1–3, 4, 8 and 12 through real CDP touch into the ending; shader lint unit tests | (this commit) | ≈ 03:10 | (with 5) |
 <!-- timeline:fathom -->

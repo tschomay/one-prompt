@@ -101,7 +101,7 @@ export const DEATH_TIPS = {
 };
 
 export const HELP = {
-  tier2: { line: 'Rough water. Calm Seas slows the sea down; Plink stays quick.', button: 'Calm Seas: on' },
+  tier2: { line: 'Rough water. Calm Seas slows the sea down; Plink stays quick.', button: 'Turn on Calm Seas' },
   tier3: { line: 'Dennis insists: a head start. One more bolt, two more Glow.', button: 'Take the boost' },
 };
 

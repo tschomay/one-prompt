@@ -277,7 +277,7 @@ export function createRenderer(canvas, opts = {}) {
       }
     }
     sweepBands.forEach((m) => { m.visible = false; });
-    sim.sweeps.forEach((w, i) => { if (i > 2) return; const m = sweepBands[i]; m.position.set(w.x, 0.075, w.y); m.rotation.set(0, Math.atan2(-Math.sin(w.a), Math.cos(w.a)), 0); m.scale.set(70, 1, w.w); m.material.uniforms.uA.value = w.state === 2 ? 1 : 0; m.material.uniforms.uTime.value = time; m.material.uniforms.uColor.value.setRGB(w.state === 2 ? 1.0 : 0.55, w.state === 2 ? 0.55 : 0.3, w.state === 2 ? 0.4 : 0.9); m.visible = true; });
+    sim.sweeps.forEach((w, i) => { if (i > 2) return; const m = sweepBands[i]; m.position.set(w.x, 0.075, w.y); m.rotation.set(0, Math.atan2(-Math.sin(w.a), Math.cos(w.a)), 0); m.scale.set(70, 1, w.w); m.material.uniforms.uA.value = w.state === 2 ? 1 : 0; m.material.uniforms.uTime.value = time; m.material.uniforms.uColor.value.setRGB(w.state === 2 ? 1.0 : 0.38, w.state === 2 ? 0.5 : 0.28, w.state === 2 ? 0.35 : 0.85); m.visible = true; });
 
     // Plink
     const hdTarget = Math.atan2(p.vx, p.vy);
@@ -347,6 +347,9 @@ export function createRenderer(canvas, opts = {}) {
     placeCamera(px, pz, dt);
   }
 
+  const _v = new THREE.Vector3();
+  /** world (x, z) → CSS pixels; behind is true when the point is behind the camera */
+  function project(x, z) { _v.set(x, 0.5, z).project(camera); return { x: (_v.x * 0.5 + 0.5) * W, y: (-_v.y * 0.5 + 0.5) * H, behind: _v.z > 1 }; }
   function setTier(name) {
     if (!TIERS[name]) return; tierName = name; T = { ...TIERS[name] };
     ground.defines.FBM_OCT = T.fbm; ground.needsUpdate = true; ground.uniforms.uCaustic.value = T.fbm > 2 && pal ? pal.caustic : 0;
@@ -360,5 +363,5 @@ export function createRenderer(canvas, opts = {}) {
   const gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown';
 
   resize(canvas.clientWidth || 390, canvas.clientHeight || 664);
-  return { renderer, scene, camera, setTier, setDprCap, loadDepth, sync, render, resize, fxEvent, dispose, stats, gpu, tier: tierName, shake: (m) => { cam.shake = Math.max(cam.shake, m); }, setReduced: (r) => { reduced = r; }, get time() { return time; } };
+  return { renderer, scene, camera, project, setTier, setDprCap, loadDepth, sync, render, resize, fxEvent, dispose, stats, gpu, tier: tierName, shake: (m) => { cam.shake = Math.max(cam.shake, m); }, setReduced: (r) => { reduced = r; }, get time() { return time; } };
 }

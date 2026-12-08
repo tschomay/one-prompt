@@ -6,6 +6,7 @@ import { DEPTHS } from '../logic/depths.js';
 import { createBot, kiterVector, pickBest } from '../logic/bots.js';
 import { byWhen, DEATH_TIPS, HELP } from '../content/story.js';
 import { createRenderer } from '../render/renderer.js';
+import { ENEMY_COLORS } from '../render/palettes.js';
 import { createAudio } from '../audio/audio.js';
 import { createUI } from '../ui/ui.js';
 import { createInput } from './input.js';
@@ -39,9 +40,9 @@ export function startGame(canvas) {
     pause: () => api.pause(), resume: () => api.resume(), restart: () => api.restart(), leave: () => api.leave(),
     retry: () => api.retry(), calmOn: () => api.calmOn(), takeBoost: () => api.takeBoost(), next: () => api.next(),
     pickCard: (i) => api.pickCard(i), surprise: () => api.surprise(),
-    endNext: () => api.endNext(), diveAgain: () => api.openMap(), toTitle: () => api.toTitle(), setting: (k, v) => api.setting(k, v),
+    toggleSound: () => api.toggleSound(), endNext: () => api.endNext(), diveAgain: () => api.openMap(), toTitle: () => api.toTitle(), setting: (k, v) => api.setting(k, v),
   });
-  ui.applySettings(S); audio.setMusic(S.music); audio.setSfx(S.sfx);
+  ui.applySettings(S); audio.setMusic(S.music); audio.setSfx(S.sfx); ui.soundIcon(S.music || S.sfx);
   let settingsFrom = 'title', mapFrom = 'title';
 
   // ───────── helpers ─────────
@@ -56,6 +57,17 @@ export function startGame(canvas) {
     ui.setSaveInfo(hasProgress() ? `Depth ${f} of 12 · ${done} cleared` : 'Nothing saved yet');
   }
   function setScene(sc) { audio.setScene(sc); }
+  const buzz = (ms) => { if (!S.reduced && navigator.vibrate) { try { navigator.vibrate(ms); } catch { /* not supported */ } } };
+
+  // coach: a quiet reminder if the player has not found the verb yet
+  function coach(sim) {
+    if (input.state.active) G.moved = true;
+    if (sim.t < G.coachT || sim.result) return;
+    const d = G.depth;
+    if (d === 1 && !G.moved && sim.t > 4) { ui.hint('Drag anywhere', 'to swim', 3); G.coachT = sim.t + 9; }
+    else if (d === 3 && sim.counters.pulses === 0 && sim.t > 16) { ui.hint('Lift your thumb', 'hold still to soothe', 3); G.coachT = sim.t + 14; }
+    else if (d === 12 && sim.embers.every((e) => !e.lit && e.p === 0) && sim.t > 20) { ui.hint('Hold still', 'beside a cold ember', 3); G.coachT = sim.t + 14; }
+  }
 
   // ───────── attract mode (title screen plays itself) ─────────
   function startAttract() {
@@ -63,6 +75,9 @@ export function startGame(canvas) {
     const kit = { build: { spread: 2, rate: 2, power: 1, swim: 1, orbit: d >= 3 ? 1 : 0, pulse: d >= 3 ? 1 : 0 }, level: 7, xp: 0 };
     G.sim = createSim({ depth: d, seed: 500 + G.attractI, kit, assist: 'chill', help: 0, record: true });
     G.bot = createBot('kiter', G.attractI); G.acc = 0;
+    // join the swarm already in progress, so the title is never an empty sea
+    for (let i = 0, n = Math.floor((18 + (G.attractI * 7) % 22) / DT); i < n && !G.sim.result; i++) { if (G.sim.offer) choose(G.sim, G.bot.pick(G.sim)); step(G.sim, G.bot.input(G.sim)); }
+    drainEvents(G.sim);
     renderer.loadDepth(DEPTHS[d - 1]); audio.setDepth(d);
   }
 
@@ -71,7 +86,7 @@ export function startGame(canvas) {
     n = Math.max(1, Math.min(12, n)); G.depth = n; G.attempt[n] = (G.attempt[n] || 0) + (retry ? 1 : 0);
     const def = DEPTHS[n - 1];
     G.sim = createSim({ depth: n, seed: 1000 + n * 31 + (G.attempt[n] || 0) * 7, kit: kitFor(n), assist: S.assist, help: save.boost[n] ? 3 : 0, record: true });
-    G.mode = 'play'; G.paused = false; G.acc = 0; G.deadHandled = G.clearHandled = false; G.bot = null; G.ending = 0; G.afterT = 0; G.beats = [];
+    G.moved = false; G.coachT = 0; ui.edges([]); G.mode = 'play'; G.paused = false; G.acc = 0; G.deadHandled = G.clearHandled = false; G.bot = null; G.ending = 0; G.afterT = 0; G.beats = [];
     renderer.loadDepth(def); audio.setDepth(n); setScene('play'); input.release();
     ui.show(null); ui.hud(true); ui.hudStart(def, G.sim); ui.caption('');
     ui.hint(`${n} · ${def.name}`, `${def.meters} metres down`, 3.0);
@@ -93,7 +108,7 @@ export function startGame(canvas) {
     const n = G.depth, sim = G.sim;
     save.cleared[n] = true; save.deaths[n] = 0; delete save.boost[n];
     if (n < 12) { save.unlocked = Math.max(save.unlocked, n + 1); save.kits[n + 1] = kitOf(sim); }
-    store.save(); refreshTitle(); input.release();
+    store.save(); refreshTitle(); input.release(); ui.edges([]);
     ui.hud(false); ui.caption('');
     if (n === 12) { startEnding(); return; }
     const next = DEPTHS[n];
@@ -109,7 +124,7 @@ export function startGame(canvas) {
   function onDead() {
     const n = G.depth; save.deaths[n] = (save.deaths[n] || 0) + 1; store.save();
     const d = save.deaths[n], tier = d >= 4 ? 3 : d >= 2 ? 2 : 1;
-    ui.hud(false); input.release();
+    ui.hud(false); input.release(); ui.edges([]);
     ui.dead({ tip: deathTip(G.sim), tier, assist: S.assist, boosted: !!save.boost[n], help: tier >= 3 ? HELP.tier3 : tier === 2 ? HELP.tier2 : null, calm: HELP.tier2, boost: HELP.tier3 });
     G.mode = 'dead'; setScene('menu');
   }
@@ -133,12 +148,14 @@ export function startGame(canvas) {
       if (!live) continue;
       switch (ev.type) {
         case 'still': audio.setStill(ev.on); break;
+        case 'hurt': buzz(45); break;
+        case 'pulse': buzz(18); break;
         case 'ember': { const lit = sim.embers.filter((e) => e.lit).length; say2(12, 'ember' + lit, 5.5); break; }
         case 'boss': ui.hint(ev.what === 'mama' ? 'Mama Bloom' : 'The Choir', 'boss', 2.4); break;
         case 'bossPhase': ui.hint('She’s angry', '', 1.8); break;
         case 'sweepWarn': ui.hint('Dark band', 'step out of it', 1.6); break;
         case 'flowWarn': ui.hint('Current', 'it pushes everything', 1.8); break;
-        case 'levelup': audio.cue('levelup'); break;
+        case 'levelup': audio.cue('levelup'); buzz(25); break;
         default: break;
       }
     }
@@ -162,6 +179,25 @@ export function startGame(canvas) {
   }
   function setTier(t) { tier = t; renderer.setTier(t); }
 
+  // Arrows at the screen edge for dangerous things that are close but off-screen (the view is a narrow portrait strip).
+  const PRIO = { darter: 0, singer: 1, spitter: 1, mama: 1, bloomer: 2, glasshell: 3, drifter: 4, urchin: 5 };
+  function edgeMarkers(sim) {
+    const W = innerWidth, H = innerHeight, m = 24, top = 112, list = [];
+    for (const e of sim.enemies) {
+      if (e.dead || e.type === 'swarmlet' || e.calm > 0) continue;
+      const d = Math.hypot(e.x - sim.p.x, e.y - sim.p.y); if (d > (e.type === 'darter' ? 12 : 9)) continue;
+      const q = renderer.project(e.x, e.y); if (q.behind) continue;
+      if (q.x >= m && q.x <= W - m && q.y >= top && q.y <= H - m) continue;
+      list.push({ q, d, pr: PRIO[e.type] ?? 4, type: e.type });
+    }
+    list.sort((a, b) => a.pr - b.pr || a.d - b.d);
+    const out = list.slice(0, 8).map(({ q, d, type }) => {
+      const x = Math.min(W - m, Math.max(m, q.x)), y = Math.min(H - m, Math.max(top, q.y));
+      return { x, y, a: Math.atan2(q.y - H * 0.5, q.x - W * 0.5), o: Math.max(0.3, Math.min(1, 1.15 - d / 10)), c: ENEMY_COLORS[type] || '#ff4fd0' };
+    });
+    ui.edges(out);
+  }
+
   let lastNow = 0, fpsAcc = 0, fpsN = 0, fps = 0;
   function frame(now) {
     requestAnimationFrame(frame);
@@ -181,7 +217,7 @@ export function startGame(canvas) {
       view.titleDim = true;
     } else if (G.mode === 'play') {
       if (!G.paused) {
-        if (sim.offer) { if (ui.current !== 'offer') { input.release(); ui.showOffer(sim); } }
+        if (sim.offer) { if (ui.current !== 'offer') { input.release(); ui.edges([]); ui.showOffer(sim); } }
         else {
           if (ui.current === 'offer') ui.show(null);
           const v = input.vec();
@@ -190,18 +226,19 @@ export function startGame(canvas) {
           for (let i = G.beats.length - 1; i >= 0; i--) if (sim.t >= G.beats[i].t) { say(G.beats[i].beat); G.beats.splice(i, 1); }
           if (n) { ui.hudUpdate(sim); }
           audio.setCharge(sim.stats.pulseOn ? sim.p.charge : 0);
+          edgeMarkers(sim); coach(sim);
           let near = 0; for (const e of sim.enemies) { const d = Math.hypot(e.x - sim.p.x, e.y - sim.p.y); if (d < 5) near += (5 - d) / 5; }
           audio.setDanger(Math.min(1, near / 6), sim.p.pips <= 1 && sim.stats.maxPips > 1 ? 0.9 : 0);
         }
         handleEvents(sim, true);
-        if (sim.offer && ui.current !== 'offer') { input.release(); ui.showOffer(sim); }
+        if (sim.offer && ui.current !== 'offer') { input.release(); ui.edges([]); ui.showOffer(sim); }
         if (sim.result === 'clear' && !G.clearHandled) { G.afterT += rdt; if (G.afterT > (G.depth === 12 ? 0.4 : 1.7)) { G.clearHandled = true; G.afterT = 0; onClearDepth(); } }
         if (sim.result === 'dead' && !G.deadHandled) { G.afterT += rdt; if (G.afterT > 1.3) { G.deadHandled = true; G.afterT = 0; onDead(); } }
       }
       ui.stick(input.state);
       if (G.paused) view.frozen = true;
     } else if (G.mode === 'ending') {
-      G.ending = Math.min(1, G.ending + rdt * 0.12); view.ending = G.ending; handleEvents(sim, false);
+      G.ending = Math.min(1, G.ending + rdt * 0.22); view.ending = G.ending; handleEvents(sim, false);
     } else if (G.mode === 'dead' || G.mode === 'clear') { handleEvents(sim, false); }
 
     // cosmetic simulation of the world (particles, glow, camera) always runs, even while the sim is frozen
@@ -225,7 +262,7 @@ export function startGame(canvas) {
     openSettings(from) { settingsFrom = from; ui.show('settings'); if (from === 'pause') ui.overlay('pause', false); },
     closeSettings() { if (settingsFrom === 'pause') { ui.show('pause'); } else { ui.show('title'); } },
     resetSave() { store.reset(); Object.assign(S, store.settings()); ui.applySettings(S); G.attempt = {}; G.introShown = {}; refreshTitle(); audio.cue('back'); },
-    pause() { if (G.mode !== 'play' || G.paused || G.sim.result) return; G.paused = true; input.release(); ui.pauseInfo(`${DEPTHS[G.depth - 1].name} · ${DEPTHS[G.depth - 1].meters} m`); ui.show('pause'); setScene('pause'); },
+    pause() { if (G.mode !== 'play' || G.paused || G.sim.result) return; G.paused = true; input.release(); ui.edges([]); ui.pauseInfo(`${DEPTHS[G.depth - 1].name} · ${DEPTHS[G.depth - 1].meters} m`); ui.show('pause'); setScene('pause'); },
     resume() { if (G.mode !== 'play') return; G.paused = false; ui.show(null); setScene('play'); audio.resume(); },
     restart() { G.paused = false; startDepth(G.depth, { retry: true }); },
     leave() { G.paused = false; api.toTitle(); },
@@ -238,6 +275,7 @@ export function startGame(canvas) {
     setting(k, v) {
       S[k] = v; store.save(); ui.applySettings(S); audio.cue('toggle');
       if (k === 'music') audio.setMusic(v); else if (k === 'sfx') audio.setSfx(v);
+      if (k === 'music' || k === 'sfx') ui.soundIcon(S.music || S.sfx);
       else if (k === 'reduced') renderer.setReduced(v);
       else if (k === 'gfx') { if (v !== 'auto') setTier(v); else setTier(mobile ? 'medium' : 'high'); }
       else if (k === 'assist' && G.sim && G.mode === 'play') setAssist(G.sim, v);
@@ -247,6 +285,7 @@ export function startGame(canvas) {
       if (G.endStep < END_LINES.length) { ui.endLine(byWhen(null, END_LINES[G.endStep]).line); G.endAuto = setTimeout(() => api.endNext(), 5200); document.getElementById('e-next').textContent = G.endStep === END_LINES.length - 1 ? 'Credits' : 'Continue'; }
       else { ui.endMode('credits'); ui.endMode('final'); document.getElementById('credits').classList.remove('hide'); }
     },
+    toggleSound() { const on = !(S.music || S.sfx); S.music = S.sfx = on; store.save(); ui.applySettings(S); audio.setMusic(on); audio.setSfx(on); ui.soundIcon(on); audio.resume(); audio.cue('toggle'); },
     toTitle() { clearTimeout(G.endAuto); G.mode = 'title'; G.paused = false; G.ending = 0; ui.hud(false); ui.caption(''); document.getElementById('ending').classList.remove('on'); startAttract(); refreshTitle(); ui.show('title'); setScene('title'); input.release(); },
   };
 
@@ -269,7 +308,10 @@ export function startGame(canvas) {
     dive: (n, kit) => { if (kit) save.kits[n] = kit; save.unlocked = Math.max(save.unlocked, n); startDepth(n); },
     unlockAll: () => { save.unlocked = 12; store.save(); },
     god: (on) => { G.god = !!on; },
-    skipTo: (t) => { const s = G.sim; let g = 0; while (s.t < t && !s.result && g++ < 100000) { if (s.offer) choose(s, pickBest(s)); const b = G.bot || (G.bot = createBot('kiter', 3)); step(s, b.input(s)); } },
+    /** run the real sim forward with the skilled bot driving: to sim time `t`, optionally stopping at an upgrade offer */
+    skipTo: (t, autopick = true) => { const s = G.sim; let g = 0; const b = G.bot || (G.bot = createBot('kiter', 3)); while (s.t < t && !s.result && g++ < 200000) { if (s.offer) { if (!autopick) break; choose(s, pickBest(s)); } step(s, b.input(s)); } drainEvents(s); G.acc = 0; ui.hudUpdate(s); },
+    force: (r) => { if (G.sim && !G.sim.result) { G.sim.result = r; G.sim.events.push({ type: r === 'dead' ? 'dead' : 'clear' }); } },
+    advance: (secs) => { window.__fathom.skipTo(G.sim.t + secs, false); },
     state: () => ({ mode: G.mode, ui: ui.current, depth: G.depth, t: G.sim ? +G.sim.t.toFixed(2) : 0, pips: G.sim ? G.sim.p.pips : 0, maxPips: G.sim ? G.sim.stats.maxPips : 0, enemies: G.sim ? G.sim.enemies.length : 0, level: G.sim ? G.sim.level : 0, offer: G.sim && G.sim.offer ? G.sim.offer.slice() : null, result: G.sim ? G.sim.result : null, paused: G.paused, tier, calls: renderer.stats.calls, tris: renderer.stats.tris, gpu: renderer.gpu, assist: S.assist, x: G.sim ? +G.sim.p.x.toFixed(2) : 0, y: G.sim ? +G.sim.p.y.toFixed(2) : 0 }),
   };
 
