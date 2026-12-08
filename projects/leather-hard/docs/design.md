@@ -73,7 +73,9 @@ splash. In assist mode a wet boss stays wet for its whole window, so one splash 
 Four shelves of three rooms each (plus one boss room per shelf), then the finale kiln mouth.
 A room is an ASCII grid (see `src/logic/rooms.js`). A room has a clear condition:
 - `clear`: all of its enemies marked `must` are dead, and then the exit opens;
-- `run`: the exit is open from the start, and the enemies are hazards;
+- `run`: the exit is open from the start, and the enemies are hazards. Run rooms snake: the route is 20–30 tiles
+  (about 8–11 s), and the ribs, hot shelves, glaze and wheels sit in its corridors;
+- `kiln`: the exit is open from the start, the Warden's jets blast the route, and a K tile wins the room;
 - `boss`: the boss is dead, and then the exit opens.
 
 Checkpoints are clay tags (`c` tiles). The room's start is always a checkpoint.

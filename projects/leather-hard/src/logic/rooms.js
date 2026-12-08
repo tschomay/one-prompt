@@ -3,10 +3,11 @@
 // Legend (see docs/design.md): . floor · # shelf (solid) · S start · X exit · c checkpoint ·
 // b slip bucket · h hot shelf · g glaze pool · w wheel · K kiln mouth ·
 // o slump · d bisque · r rib (facing: 'x' sweeps toward +x, 'z' toward +z) · D Dame Dish ·
-// V Vera Vase · A Inspector Ash · W Kiln Warden (visual; its jets are the threat).
+// V Vera Vase · A Inspector Ash · W Kiln Warden (its jets are the threat; the glyph places it).
 //
 // Every room is 11 wide and 9 tall. `clear`: 'clear' (all `must` enemies down), 'boss' (the boss down),
-// 'run' (the exit is open from the start), 'kiln' (reach K; the sculpt follows).
+// 'run' (the exit is open from the start; the route snakes, and the hazards sit in its corridors),
+// 'kiln' (reach a K tile through the Warden's jets; the sculpt follows).
 
 const ROOM_W = 11;
 
@@ -117,16 +118,16 @@ export const ROOMS = [
       '###########',
       '#.........#',
       '#.S.r.r.r.#',
-      '#.r.......#',
+      '#########.#',
+      '#....r....#',
+      '#.#########',
       '#.....r...#',
-      '#...r.....#',
-      '#.........#',
       '#.........#',
       '#####X#####',
     ],
     ribs: [
       { x: 4, z: 2, facing: 'z' }, { x: 6, z: 2, facing: 'z' }, { x: 8, z: 2, facing: 'z' },
-      { x: 2, z: 3, facing: 'z' }, { x: 6, z: 4, facing: 'x' }, { x: 4, z: 5, facing: 'x' },
+      { x: 5, z: 4, facing: 'x' }, { x: 6, z: 6, facing: 'x' },
     ],
   },
   {
@@ -149,7 +150,7 @@ export const ROOMS = [
   // ---- Shelf 3: The Glaze Room ----
   {
     id: '3-1', shelf: 3, title: 'Glaze on the floor', clear: 'clear',
-    props: ['glaze-pool', 'slip-bucket'],
+    props: ['glaze-pool', 'slip-bucket', 'reclaim-bin'],
     map: [
       '###########',
       '#.........#',
@@ -185,15 +186,15 @@ export const ROOMS = [
     map: [
       '###########',
       '#.........#',
-      '#.S..ggg..#',
-      '#.h.......#',
-      '#.r..h...h#',
-      '#...ggg...#',
-      '#.h..r..r.#',
-      '#.........#',
+      '#.S.r.g...#',
+      '#########.#',
+      '#.h...h...#',
+      '#.#########',
+      '#.....r...#',
+      '#..g....h.#',
       '#####X#####',
     ],
-    ribs: [{ x: 2, z: 4, facing: 'z' }, { x: 5, z: 6, facing: 'x' }, { x: 7, z: 6, facing: 'z' }],
+    ribs: [{ x: 4, z: 2, facing: 'z' }, { x: 6, z: 6, facing: 'z' }],
   },
   {
     id: '3-B', shelf: 3, title: 'Inspector Ash', clear: 'boss', boss: 'ash',
@@ -252,25 +253,25 @@ export const ROOMS = [
       '###########',
       '#.........#',
       '#.S..w.h..#',
-      '#.r..w....#',
-      '#.h..w.r..#',
-      '#.........#',
-      '#.w.h.r.h.#',
-      '#.........#',
+      '#########.#',
+      '#..r.w....#',
+      '#.#########',
+      '#.h.....w.#',
+      '#.....r...#',
       '#####X#####',
     ],
-    ribs: [{ x: 2, z: 3, facing: 'z' }, { x: 7, z: 4, facing: 'x' }, { x: 6, z: 6, facing: 'x' }],
+    ribs: [{ x: 3, z: 4, facing: 'x' }, { x: 6, z: 7, facing: 'z' }],
   },
   {
     id: '4-K', shelf: 4, title: 'The kiln mouth', clear: 'kiln', boss: 'warden',
     props: ['kiln-door', 'hot-shelf'],
     map: [
       '###########',
-      '#.........#',
-      '#.........#',
+      '#...W.....#',
       '#.S.......#',
-      '#.........#',
-      '#.........#',
+      '#########.#',
+      '#......h..#',
+      '#.#########',
       '#.........#',
       '#.........#',
       '####K#K####',
