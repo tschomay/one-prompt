@@ -50,6 +50,9 @@ function refreshStats(sim) {
   sim.p.pips = Math.min(sim.p.pips, s.maxPips);
 }
 
+/** Calm Seas can be switched mid-dive from the pause menu; the numbers are re-derived, nothing else changes. */
+export function setAssist(sim, id) { sim.assistId = id; refreshStats(sim); }
+
 function emit(sim, ev) { if (sim.record) sim.events.push(ev); }
 export function drainEvents(sim) { const e = sim.events; sim.events = []; return e; }
 export function kitOf(sim) { return { build: { ...sim.build }, level: sim.level, xp: sim.xp }; }
@@ -206,8 +209,17 @@ function spawnTick(sim, dte) {
 
 // ───────────────────────── step ─────────────────────────
 
+function snap(sim) {
+  const p = sim.p; p.px = p.x; p.py = p.y; p.pvx = p.vx; p.pvy = p.vy;
+  for (const e of sim.enemies) { e.px = e.x; e.py = e.y; }
+  for (const b of sim.bolts) { b.px = b.x; b.py = b.y; }
+  for (const s of sim.shots) { s.px = s.x; s.py = s.y; }
+  for (const m of sim.motes) { m.px = m.x; m.py = m.y; }
+}
+
 export function step(sim, input) {
   if (sim.result || sim.offer) return sim;
+  if (sim.record) snap(sim);   // previous positions, for the renderer's interpolation only
   const p = sim.p, st = sim.stats, def = sim.def;
   const dte = DT * st.assist.enemyTime;
   sim.t += DT; sim.tick++;

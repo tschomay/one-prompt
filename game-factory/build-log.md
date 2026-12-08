@@ -239,4 +239,6 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 | Phase | Commit | Time | Took |
 |---|---|---|---|
 | 1 Concept: four options put to the user; pitch, uniqueness table, ADR 0001, scaffold | (this commit) | ≈ 01:25 | ≈ 10 m after the pick |
+| 2–3 Pure sim, 12 depths, five bots, searched balance, Story Package + story↔board linter, 16 unit tests | 1080fa1 | ≈ 01:40 | ≈ 15 m |
+| 4 Vertical slice: renderer (instanced creatures, light-pool floor, billboard glows, decals, Hush coil), input, audio, HUD, menus, game loop; shaders compile first run; three tiers + greyscale contrast checked at phone size | (this commit) | ≈ 02:05 | ≈ 25 m |
 <!-- timeline:fathom -->
