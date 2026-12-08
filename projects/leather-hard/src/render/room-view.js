@@ -17,6 +17,13 @@ export const COLOR = Object.freeze({
 export const WALL_H = 0.9;
 const STEPS = 12;
 const TAU = Math.PI * 2;
+
+// Reduced motion: the idle sways, bobs and pulses stop, and the windups stop shaking. The telegraphs stay: a windup
+// still squats or leans, it just does not flicker.
+let calm = false;
+export function setCalm(on) {
+  calm = !!on;
+}
 const FOV = 30;
 const TAN_HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const UP = new THREE.Vector3(0, 1, 0);
@@ -665,7 +672,7 @@ const DRIVEN = new Set(['lunge', 'charge']);
 // A posed actor. `kq` is the windup's progress on twos (0 to 1), and `t` is the room's clock.
 function poseActor(rec, e, p, t, kq, dt) {
   const body = rec.body;
-  const phase = stepped(t);
+  const phase = calm ? 0 : stepped(t);
   let want = null;
   if (DRIVEN.has(e.state) && (e.vx || e.vz)) want = Math.atan2(e.vx, e.vz);
   else if (e.kind === 'slump' || e.kind === 'bisque' || e.kind === 'ash') want = Math.atan2(p.x - e.x, p.z - e.z);
@@ -683,7 +690,7 @@ function poseActor(rec, e, p, t, kq, dt) {
       break;
     case 'bisque':
       if (e.state === 'windup') {
-        body.position.set(alt(t) ? 0.03 : -0.03, 0.05 * kq, 0);
+        body.position.set(calm ? 0 : alt(t) ? 0.03 : -0.03, 0.05 * kq, 0);
         body.scale.set(1, 1 - 0.05 * kq, 1);
       } else if (e.state === 'charge') {
         body.rotation.x = 0.25;
@@ -691,12 +698,12 @@ function poseActor(rec, e, p, t, kq, dt) {
       } else if (e.state === 'rest') {
         body.scale.set(1.08, 0.9, 1.08);
       } else {
-        body.position.y = 0.02 * (1 + Math.sin(phase * TAU));
+        body.position.y = calm ? 0 : 0.02 * (1 + Math.sin(phase * TAU));
       }
       break;
     case 'dish':
       if (e.state === 'charge') body.rotation.x = 0.2;
-      else if (e.state === 'dizzy') body.rotation.set(0.15 * (alt(t) ? 1 : -1), phase * 9, 0);
+      else if (e.state === 'dizzy') body.rotation.set(calm ? 0.15 : 0.15 * (alt(t) ? 1 : -1), phase * 9, 0);
       else body.rotation.y = phase * 2;
       parts.aim.visible = e.state === 'windup';
       if (parts.aim.visible) {
@@ -706,7 +713,7 @@ function poseActor(rec, e, p, t, kq, dt) {
       break;
     case 'vase':
       if (e.state === 'lean') body.quaternion.setFromAxisAngle(LEAN_AXIS.set(e.aimZ, 0, -e.aimX).normalize(), 0.38 * kq);
-      else if (e.state === 'wobble') body.rotation.set(0, 0, alt(t) ? 0.08 : -0.08);
+      else if (e.state === 'wobble') body.rotation.set(0, 0, calm || alt(t) ? 0.08 : -0.08);
       parts.aim.visible = e.state === 'lean';
       if (parts.aim.visible) {
         parts.aim.rotation.set(0, Math.atan2(e.aimX, e.aimZ), 0);
@@ -754,7 +761,7 @@ export function syncRoom(view, snap, dt, extra = {}) {
   view.lastPos = { x: p.x, z: p.z };
   w.group.position.set(p.x, 0, p.z);
   w.body.rotation.set(0, w.face, 0);
-  const idle = 1 + 0.025 * Math.sin(stepped(t) * TAU * 0.8);
+  const idle = calm ? 1 : 1 + 0.025 * Math.sin(stepped(t) * TAU * 0.8);
   let sx = idle;
   let sy = idle;
   if (p.dodgeT > 0) {
@@ -861,9 +868,9 @@ export function syncRoom(view, snap, dt, extra = {}) {
   for (const pv of view.wheels) pv.rotation.y = wheelYaw;
   if (view.exitMat) {
     view.exitMat.color.set(snap.exitOpen ? COLOR.glaze : COLOR.bin);
-    view.exitMat.emissiveIntensity = snap.exitOpen ? 0.3 + 0.2 * Math.sin(stepped(t) * TAU * 0.5) : 0;
+    view.exitMat.emissiveIntensity = snap.exitOpen ? 0.3 + (calm ? 0.1 : 0.2 * Math.sin(stepped(t) * TAU * 0.5)) : 0;
   }
-  for (const km of view.kilnMats) km.emissiveIntensity = 0.2 + 0.1 * Math.sin(stepped(t) * TAU * 0.5);
+  for (const km of view.kilnMats) km.emissiveIntensity = 0.2 + (calm ? 0.05 : 0.1 * Math.sin(stepped(t) * TAU * 0.5));
 
   // Effects: each one swells and fades over its life, then goes.
   view.effects = view.effects.filter((fx) => {
@@ -874,7 +881,7 @@ export function syncRoom(view, snap, dt, extra = {}) {
       return false;
     }
     const ease = 1 - (1 - age) * (1 - age);
-    fx.m.scale.setScalar(fx.s0 + (fx.s1 - fx.s0) * ease);
+    fx.m.scale.setScalar(calm ? fx.s1 : fx.s0 + (fx.s1 - fx.s0) * ease);
     fx.m.material.opacity = 0.85 * (1 - age);
     return true;
   });

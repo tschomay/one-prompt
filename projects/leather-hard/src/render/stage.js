@@ -21,11 +21,21 @@ export function createStage(canvas) {
   fill.target.position.set(5.5, 0, 4.5);
   scene.add(hemi, key, key.target, fill, fill.target);
 
+  let size = { w: 1, h: 1 };
+
   function resize(width, height) {
+    size = { w: width, h: height };
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   }
 
-  return { renderer, scene, camera, resize };
+  // The render scale, in device pixels per CSS pixel. The graphics setting and the governor change it.
+  function setScale(next) {
+    if (next === renderer.getPixelRatio()) return;
+    renderer.setPixelRatio(next);
+    renderer.setSize(size.w, size.h, false);
+  }
+
+  return { renderer, scene, camera, resize, setScale };
 }

@@ -10,6 +10,9 @@ import { COLOR } from './room-view.js';
 export const SCULPT = Object.freeze({ seconds: 25, armsAt: 1.2, mouthAt: 2.6, printAt: 4.2, reach: 0.55, maxOffset: 0.55 });
 
 const CENTRE = new THREE.Vector3(0, 0.2, 0); // Wedge's centre: the sphere sits on the shelf
+
+// Reduced motion: forms appear at once, and the kiln does not pulse.
+let calm = false;
 const RADIUS = 0.9;
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const DOOR_OPEN_Y = 6.2;
@@ -54,6 +57,10 @@ export function createSculpt() {
   const forms = { arms: null, mouth: null, print: null };
   const growing = [];
   const grow = (obj, dur = 0.7) => {
+    if (calm) {
+      obj.scale.setScalar(1);
+      return;
+    }
     obj.scale.setScalar(0.001);
     growing.push({ obj, t: 0, dur });
   };
@@ -184,6 +191,10 @@ export function createSculpt() {
     drag = null;
   }
 
+  function setCalm(on) {
+    calm = !!on;
+  }
+
   function resize(aspect) {
     // width-limited on a phone: step the camera back until the shelf fits
     const dist = Math.max(6.2, 2.1 / (Math.tan(THREE.MathUtils.degToRad(15)) * aspect));
@@ -255,7 +266,7 @@ export function createSculpt() {
     }
     if (doorT >= 0 && doorT < 1) doorT = Math.min(1, doorT + dt / 1.6);
     door.position.y = doorT < 0 ? DOOR_OPEN_Y : DOOR_OPEN_Y + (DOOR_SHUT_Y - DOOR_OPEN_Y) * (1 - (1 - doorT) ** 2);
-    kilnMat.emissiveIntensity = 0.8 + 0.12 * Math.sin(clock * 4);
+    kilnMat.emissiveIntensity = calm ? 0.8 : 0.8 + 0.12 * Math.sin(clock * 4);
   }
 
   function render(renderer) {
@@ -267,6 +278,7 @@ export function createSculpt() {
     camera,
     resize,
     setLift,
+    setCalm,
     start,
     begin,
     update,

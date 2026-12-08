@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#3a2c25" />
+    <meta name="description" content="Leather Hard: a one-thumb claymation arcade game. Firing day at a pottery studio, and a soft figure decides its own shape before the kiln door shuts." />
+    <link rel="icon" href="data:," />
+    <title>Leather Hard</title>
+  </head>
+  <body data-mode="title">
+    <canvas id="stage" aria-label="The studio: Wedge on the shelf, the shelves ahead, and the kiln"></canvas>
+
+    <!-- In a room: the top bar (room, lumps, slip charges), the boss bar, the hint, and the two round buttons. -->
+    <div id="hud" class="screen" hidden>
+      <div id="hud-top" class="hud-top">
+        <div class="room-label"><span id="room-id"></span><span id="room-title"></span></div>
+        <div class="pips-row">
+          <div id="lumps" class="pips" role="img" aria-label="Lumps"></div>
+          <div id="slips" class="pips slip" role="img" aria-label="Slip charges"></div>
+        </div>
+      </div>
+      <div id="boss" class="boss" hidden>
+        <span id="boss-name"></span>
+        <div id="boss-hp" class="pips hp" role="img" aria-label="Boss health"></div>
+      </div>
+      <div id="hint-panel" class="hint-panel" hidden>
+        <p id="hint-tier" class="kicker"></p>
+        <p id="hint-text"></p>
+      </div>
+      <div id="hud-bottom" class="hud-bottom">
+        <button id="hint" class="round" type="button" aria-label="Hint" aria-pressed="false">?</button>
+        <button id="pause-btn" class="round" type="button" aria-label="Pause">II</button>
+      </div>
+    </div>
+
+    <!-- In the ending: the countdown, and the drag hint. The drag itself is on the figure. -->
+    <div id="ending-hud" class="screen ending-hud" hidden>
+      <p class="kicker">Cone Six is bending</p>
+      <p id="countdown" class="countdown" aria-live="off">25</p>
+      <p class="sub">Drag Wedge to pull out a form.</p>
+    </div>
+
+    <section id="dialog" class="layer dialog" hidden aria-live="polite">
+      <div class="dialog-box">
+        <p id="dialog-speaker" class="speaker"></p>
+        <p id="dialog-text"></p>
+        <p class="tap">Tap to continue</p>
+      </div>
+    </section>
+
+    <section id="card" class="layer scrim" hidden aria-labelledby="card-title">
+      <div class="sheet">
+        <p id="card-kicker" class="kicker"></p>
+        <h2 id="card-title"></h2>
+        <p id="card-sub" class="sub"></p>
+        <button id="card-go" class="btn primary" type="button">Next room</button>
+      </div>
+    </section>
+
+    <div id="crack" class="crack" hidden role="status">
+      <p>Wedge cracked.</p>
+      <p class="sub">Back to the last checkpoint.</p>
+    </div>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <section id="title" class="layer scrim" aria-labelledby="title-h">
+      <div class="sheet">
+        <h1 id="title-h">Leather Hard</h1>
+        <p class="sub">Firing day at the studio. A soft figure decides its own shape before the kiln door shuts.</p>
+        <button id="btn-continue" class="btn primary" type="button" hidden>Continue</button>
+        <button id="btn-start" class="btn primary" type="button">Start</button>
+        <button id="btn-settings" class="btn" type="button">Settings</button>
+        <p class="help">One thumb. Tap to walk, swipe to roll, pull back and let go to sling slip.</p>
+      </div>
+    </section>
+
+    <section id="pause" class="layer scrim" hidden aria-labelledby="pause-h">
+      <div class="sheet">
+        <h2 id="pause-h">Paused</h2>
+        <button id="pause-resume" class="btn primary" type="button">Resume</button>
+        <button id="pause-restart" class="btn" type="button">Restart room</button>
+        <button id="pause-settings" class="btn" type="button">Settings</button>
+        <button id="pause-title" class="btn" type="button">Quit to title</button>
+      </div>
+    </section>
+
+    <section id="settings" class="layer scrim" hidden aria-labelledby="settings-h">
+      <div class="sheet">
+        <h2 id="settings-h">Settings</h2>
+        <label class="switch"><input id="set-assist" type="checkbox" /><span>Damp cloth <em>more lumps, longer windows</em></span></label>
+        <label class="switch"><input id="set-sound" type="checkbox" /><span>Sound</span></label>
+        <label class="switch"><input id="set-lefty" type="checkbox" /><span>Left-hand layout</span></label>
+        <label class="switch"><input id="set-calm" type="checkbox" /><span>Reduce motion <em>idle sway and pulses stop; signals stay</em></span></label>
+        <label class="field"><span>Caption size</span><select id="set-captions"><option value="standard">Standard</option><option value="large">Large</option><option value="largest">Largest</option></select></label>
+        <label class="field"><span>Graphics</span><select id="set-graphics"><option value="auto">Auto</option><option value="sharp">Sharp</option><option value="soft">Soft</option></select></label>
+        <p class="note">Auto lowers the resolution only while a phone runs slow. Soft is cheaper; Sharp uses every pixel.</p>
+        <p class="note">Damp cloth changes the numbers, never the rooms. Turning it on or off in a room sends you back to the last checkpoint.</p>
+        <button id="set-close" class="btn primary" type="button">Done</button>
+      </div>
+    </section>
+
+    <section id="credits" class="layer scrim" hidden aria-labelledby="credits-h">
+      <div class="sheet">
+        <h1 id="credits-h">Leather Hard</h1>
+        <p>The door shut on whatever Wedge became.</p>
+        <p class="note">A one-thumb claymation arcade game. Made with Claude Code.</p>
+        <button id="credits-again" class="btn primary" type="button">Play again</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
