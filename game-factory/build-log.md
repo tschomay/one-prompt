@@ -25,6 +25,7 @@ Where the numbers come from:
 | — | Factory setup (this folder + arcade) | 2026-12-01 | claude-opus-5-5 · medium | ~0 h 25 m to first report | $4.79 at first report | 2 | Playbook + arcade live |
 | 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | 7 h 50 m to dev link (≈ 4 h 30 m active; ≈ 3 h 20 m usage-limit pause) | $20.70 at dev link (worker epoch 2: lower bound) | 1 (the prompt) | Shipped 2026-12-06 (merged to `main` on the user's request); playtest verdict pending |
 | 3 | Build *The Last Night at the Halfway Hotel* | 2026-12-06 | claude-opus-5-5 · medium | ≈ 5 h 55 m (≈ 2 h 15 m active + ≈ 3 h 40 m container-restart pause) | not reported by the session API | 1 (prompt v2 + process change) | Live with Playtest badge: https://halfway-hotel.vercel.app |
+| 6 | Build *Fathom* (action; first real-time game) | 2026-12-08 | model id left out of repo files · xhigh | ≈ 10 h 45 m (≈ 2 h 30 m active + ≈ 8 h 20 m idle stall) | $15.55 (worker epoch 2: lower bound) | 3 (the prompt, the idea pick, "Try again") | Live with Playtest badge: https://fathom-rho-nine.vercel.app |
 
 ---
 
@@ -227,7 +228,7 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 | Field | Value |
 |---|---|
 | Session | `session_018LjyqAd1eTdcJWnfENkjHm` (cloud, started from Android) |
-| Branch | `ccr-b7184b9b-ws1e1n` → merged to `main` with `status: playtest` |
+| Branch | `ccr-b7184b9b-ws1e1n` → merged to `main` 2026-12-08 11:42 UTC (merge commit c3a9863; the README's standing permission), `status: playtest` |
 | Model / effort / permissions | model id left out of repo files by this session's policy (read it from the session record) · `xhigh` · auto |
 | Prompt | "Add a new game that is action rather than puzzle. I don't want to have to read a lot or think a lot. Give me a few options to pick from before you build. The other rules still stand — one hand, audio optional, one prompt (once I select an idea)." Then: the user picked **Fathom** from four options (a pick-list shown before building). |
 | Prompt sent / option picked | 2026-12-08 01:09 UTC (session created) / ≈ 01:15 UTC |
@@ -243,5 +244,21 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 | 4 Vertical slice: renderer (instanced creatures, light-pool floor, billboard glows, decals, Hush coil), input, audio, HUD, menus, game loop; shaders compile first run; three tiers + greyscale contrast checked at phone size | 9e4006e | ≈ 02:00 | ≈ 20 m |
 | 5 Full build: title with attract bot, depth map + locks, pause, settings (music, sound, caption size, reduced motion, hand, graphics, Calm Seas), upgrade cards + Surprise me, three help tiers, clear/dead/ending/credits, off-screen enemy arrows, coach hints, save | 3929696 | ≈ 02:20 | ≈ 40 m |
 | 6 Testing: 16 e2e checks on iPhone 13 and Pixel 7 against a frozen build, including the skilled bot clearing depths 1–3, 4, 8 and 12 through real CDP touch into the ending; shader lint unit tests | 3929696 | ≈ 02:20 | (with 5) |
-| 6b Fresh-eyes playtest by a subagent with no code access (it reached depth 3); 12 findings triaged and nine fixed: hostile shots became hollow rings, reef scenery muted so it is not read as enemies, a first-sparkle tip, 1.2 s grace after a card pick and 1 s after Resume, *Try again* anchored, HUD *Glow* label, translucent captions, locked-depth note, Relaxed assist 0.78 → 0.74; both e2e suites 16/16 on the final build | (this commit) | ≈ 03:25 | ≈ 65 m |
+| 6b Fresh-eyes playtest by a subagent with no code access (it reached depth 3); 12 findings triaged (eight fixed, one partly, one checked and found to be scenery, three left open): hostile shots became hollow rings, reef scenery muted so it is not read as enemies, a first-sparkle tip, 1.2 s grace after a card pick and 1 s after Resume, *Try again* anchored, HUD *Glow* label, translucent captions, locked-depth note, Relaxed assist 0.78 → 0.74; both e2e suites 16/16 on the final build | (this commit) | ≈ 03:25 | ≈ 65 m |
+| 7 Register (games.json card + thumb, catalog, lessons, README), Vercel project `fathom`, merge to `main`, production deploys of `fathom` and `one-prompt-arcade` READY, live Playwright checks on emulated iPhone 13 and Pixel 7 against the production URL, arcade card with Playtest badge | c3a9863 (merge) | 11:42 | ≈ 15 m of work after an ≈ 8 h 20 m stall (03:22 → 11:42: the container sat idle until the user's "Try again"; no work was lost, the branch was already pushed) |
 <!-- timeline:fathom -->
+
+| Field | Value |
+|---|---|
+| Final report sent | 2026-12-08 ≈ 11:55 UTC |
+| Wall time | ≈ 10 h 45 m (01:09 → ≈ 11:55), of which ≈ 8 h 20 m was the idle stall above. **Active ≈ 2 h 30 m**. User messages during the build: 3 (the prompt, the idea pick, "Try again") |
+| Cost / tokens (reported) | $15.55 · in 20,780 · out 506,689 · cache read 64.5 M · cache write 1.09 M · worker epoch 2 (the epoch-1 portion may be missing, so this is a lower bound) |
+| Peak context / compactions | 273 k of 400 k at the report / at least 1 (mid-testing) |
+| Subagents | one fresh-eyes playtester (general-purpose, no code access, ≈ 19 min, 75 tool calls), as the brief allows. Nothing else was delegated |
+| Dev link / user approved ship | none: ships straight to production with the Playtest badge (process v4). The README's standing permission covered the merge to `main` |
+
+**Outcome:** 12 depths (9 survive, 2 boss: Mama Bloom and the Choir, and the Hearth finale), 9 upgrades, 7 enemy kinds plus the 2 bosses; payload 647 KB; first frame 0.7–0.9 s in software GL; draw calls 12 per scene on every tier, triangles 32 k / 44 k / 58 k; sim step ≈ 0.12 ms in a crowd. Balance (32 seeds, assist off): skilled bot 88–100% per depth, 31/32 dives finish; sloppy bot 100/100 then 50–91% (mean 71%), 22/32 finish; still / chase / wander ≤ 8% from depth 3; Relaxed 77–100% and Chill 88–100% (64 seeds). Unit 22/22. E2E 16/16 on iPhone 13 and on Pixel 7, including the touch bot clearing depths 1–3, both bosses and the finale into the credits. Live: 14/14 checks on the two phone profiles and the arcade against the production URLs, console clean, arcade card with the Playtest badge. Fresh-eyes playtest: 12 findings: eight fixed, one partly (idle depth 1 is by design; a first-sparkle tip was added), one was scenery in an enemy hue (muted), three open (pause button in the top corner, landscape nits, no kill counter or hit marker).
+
+**What cost the most time, and what would have saved it:** the look. The first renders were washed-out pastel and Plink was lost in his own glow; fixing it took several rounds (authoring colours in sRGB and lighting in linear, outlining Plink, drawing him last). A greyscale contrast check at every depth from the first render would have found it in one pass. Second: the e2e suite is wall-clock sensitive on a software renderer (one full run timed out in both bot playthroughs and passed when re-run). The stall at the end was the session, not the build.
+
+**Playtest (user):** pending.
