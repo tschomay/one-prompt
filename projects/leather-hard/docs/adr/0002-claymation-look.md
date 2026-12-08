@@ -1,6 +1,6 @@
 # ADR 0002: The claymation look, built in code, with no post-processing
 
-**Status:** accepted (2026-12-08).
+**Status:** accepted (2026-12-08), amended during the build (see Amendments).
 
 ## Context
 
@@ -35,4 +35,21 @@ avoids the problem class.
 
 - The HDR sanity rule of game #1 is met by construction. Nothing is float, and every output is clamped.
   The e2e suite still reads back the canvas and fails on any NaN-like black box (see testing.md).
-- Draw calls stay low because static meshes are merged per material (`BufferGeometryUtils.mergeGeometries`).
+- Draw calls stay low because floors and walls are instanced meshes (`InstancedMesh`).
+
+## Amendments (made during the build)
+
+The decision above was the plan. These are what shipped, and why the plan changed where it did.
+
+- **Item 1, as shipped.** The clay is a procedural whorl field that bumps the normal in screen space
+  (`src/render/clay.js`, default strength 0.1). It needs no textures or UVs, and every output is clamped. The
+  mottling and rim terms did not ship.
+- **Item 3, as shipped.** The seams are thin tori at the joins: the bisque lip, the dish rim and the Warden band.
+- **Item 4, as shipped.** Reduced motion stops the idle sway and the pulses (`setCalm` in the room view). It does
+  not turn pose quantisation off, as the text above said. The telegraph signals keep their shapes, so no warning is
+  lost.
+- **Item 6, replaced.** There are no shadow-map tiers. Every figure has a soft blob shadow on every device, and the
+  clay looks the same at every setting. The Graphics setting (Auto, Soft, Sharp) changes only the pixel ratio. In
+  Auto, a governor steps the ratio down while frames run slow (`src/render/governor.js`, unit-tested). This is a
+  deviation from the factory brief, which asks that every graphics tier be a designed look (`game-factory/brief.md`);
+  the build log records it.

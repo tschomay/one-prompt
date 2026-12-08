@@ -36,7 +36,7 @@ its last checkpoint with full lumps. Nothing else is lost. There is no game over
 **Tap priority** (a lesson from game #1 § Input): resolve the tap to a ground point first. If an enemy is
 within 0.9 tiles of that point, the tap targets the enemy. Otherwise, if the point is walkable, walk there.
 If not, snap to the nearest walkable tile within 0.4 tiles. Only then fall back to nothing. The character
-is never selected by its silhouette. The tap-precision e2e test taps the centre of every walkable tile.
+is never selected by its silhouette. The e2e suite's tap-precision check maps every floor tile of all 16 rooms back to itself under a tap.
 
 **Handedness.** Left-hand mode mirrors the HUD clusters (the hint and pause buttons swap sides). The
 gestures themselves are symmetric.
@@ -98,11 +98,11 @@ The brief asks for a measurable target. Bots in `src/logic/bots.js` play every r
 | **Good, 0.6 s reaction, assist** | the same policy, 0.6 s late, with the Damp cloth on | **wins ≥ 85%** of rooms (the reflex-free rule: assist removes the reflex requirement) |
 | **Assist naive** | the naive bot with the Damp cloth on | **wins ≥ 95%** of rooms |
 
-Measured at 64 seeds per room (`node scripts/balance.mjs 64`): naive loses 66.7% of shelves 2–4 and 95.8% of
-boss rooms; good wins 99.7%; good at 0.6 s wins 91.3% in normal mode and 100% with assist; assist naive wins
-98.7%. Two honest notes. The three run rooms (2-3, 3-3, 4-3) are sprints of 2–3 s, and the naive bot wins
-them, so the shelves 2–4 figure comes from the six clear rooms, which the naive bot loses every time. And in
-normal mode the Vera Vase is the room a 0.6 s reaction bot finds hardest (about 8%); assist wins it.
+Measured at 64 seeds per room (`node scripts/balance.mjs 64`, re-run on the build that ships): naive loses 77.8%
+of shelves 2–4 (non-boss rooms) and 95.8% of boss rooms; good wins 99.7%; good at 0.6 s wins 91.3% in normal
+mode and 100% with assist; assist naive wins 98.7%. Two honest notes. The naive bot wins two of the three run
+rooms (2-3 and 4-3) and loses 3-3, and it loses all six clear rooms on shelves 2–4. And in normal mode the Vera
+Vase is the room a 0.6 s reaction bot finds hardest (about 5%); with assist it wins 100%.
 
 Every room has a stored reference solution, which is the good bot's move list. The solution must replay to
 a win from the room's start. The verifier checks it.
@@ -119,7 +119,7 @@ the rooms, only the numbers above.
 ## Hints (3 tiers, no softlocks)
 
 Tap the **?** button. Tier 1 names the threat in plain words ("the Rib bends before it sweeps"). Tier 2 draws
-the route and the throw line. Tier 3 names the next move the good bot would make, computed live from the
+the route and the throw line, as dots. Tier 3 names the next move the good bot would make, computed live from the
 current state. Every room can be reset at any time with the **Restart room** button (pause menu), so there is
 no softlock.
 
@@ -148,11 +148,26 @@ See [`adr/0004-audio-and-sound-twins.md`](adr/0004-audio-and-sound-twins.md). A 
 tuned tonks from tapped pottery, a low wheel-motor drone, and a per-shelf pentatonic scale. Every sound has a
 visual twin, and the game is fully playable with sound off.
 
+## Settings, progress and captions
+
+- **Settings** (saved on the device): Damp cloth, Sound, Left hand, Reduce motion, Captions, Graphics.
+  - *Reduce motion* stops the idle sway and the pulses. The telegraph signals keep their shapes, so no warning is lost.
+  - *Captions* sets the caption size: standard, large (1.2×) or largest (1.45×).
+  - *Graphics* is **Auto** (the default), **Soft** or **Sharp**. It changes the pixel ratio and nothing else.
+- **Progress** is saved when each room starts: the room, and the story beats already shown. **Continue** on the
+  title resumes it. **New run** starts over and clears it, and finishing the credits clears it too.
+- **Sound off** makes no audio context at all. Every cue still has its visual twin.
+
 ## Quality budgets
 
-- First playable frame < 5 s on 4G (payload ~0.6–0.9 MB)
-- Draw calls ≤ 160 on High in the densest room; the Low tier uses baked contact shadows
-- Three tiers, each designed: Low (no shadow map; baked blobs; flat-lit clay), Medium (shadow map 1024),
-  High (shadow map 2048, per-pixel fingerprint detail)
-- Quality governor: steps down after sustained slow frames, steps back up after headroom, and ignores the
-  first 2 s after a room builds
+- **One look on every device.** There are no shadow-map tiers. Every figure has a soft blob shadow, and the clay
+  looks the same at every graphics setting (ADR 0002, as amended).
+- **Graphics** changes the pixel ratio only: Soft is 1, Sharp is the device's ratio up to 3, Auto is up to 2.
+- **Governor** (Auto only, `src/render/governor.js`, unit-tested). When the averaged frame time stays slower than
+  50 fps for 2 s, the pixel ratio steps down by 0.25, but not below 1. When it stays faster than 58 fps for 4 s, it
+  steps back up. The first 2 s after each room builds are ignored.
+- **First playable frame** under 5 s. Measured unthrottled in the e2e suite: 408–477 ms across the runs. The 4G-throttled
+  run is not done yet.
+- **Payload** ~0.6 MB: 620 KB of JavaScript (165 KB gzipped), 7 KB of CSS, 6 KB of HTML.
+- **Frame rate** target: 60 fps on a mid-range phone. Not measured on hardware. The suite reports software-GL frame
+  rates only (28–37 fps here), so it does not judge them.
