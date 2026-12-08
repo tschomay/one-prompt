@@ -232,7 +232,7 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 | Prompt sent | 2026-12-08 01:16 UTC (session created 01:16:46) |
 | Wall time | in progress · user messages during the build: 1 |
 | Cost / tokens | in progress (read again at the report) |
-| Subagents | none. The fresh-eyes playtest runs in the session itself, because this session starts subagents only when the user asks. Brief step 5 asks for a subagent, so this is a deviation |
+| Subagents | none. This harness starts subagents only when the user asks, and the user did not. The fresh-eyes playtest therefore ran in the session, with a written plan, and is labelled self-run in the testing doc. Brief step 5 asks for a subagent, so this is a deviation |
 
 **Phase timeline** (commit times from `git log --date=iso-strict`; "took" is since the previous commit)
 
@@ -240,9 +240,14 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 |---|---|---|---|
 | 1. Concept and design: pitch, uniqueness table, ADRs, pure simulation, bots, measured targets | `002c12a` | 01:41 | 25 min (from the session start) |
 | 2. Story package, reference solutions, unit tests | `484bd40` | 01:47 | 6 min |
-| 3a. Gesture input and three-tier hints, with unit tests | (see git log) | | |
-| 3b. Claymation render layer and procedural audio | (see git log) | | |
-| 3c. Game loop, screens, HUD and settings | (see git log) | | |
+| 3a. Gesture input and three-tier hints, with unit tests | `b0b5daf` | 02:30 | 43 min |
+| 3b. Claymation render layer and procedural audio (committed 10 s after 3a; the work ran earlier, uncommitted) | `1d2d7ba` | 02:31 | 10 s after 3a |
+| 3c. Game loop, screens, HUD and settings | `836ceed` | 02:39 | 8 min |
+| 4. End-to-end suite: 21 checks on iPhone 13 and Pixel 7; the first runs found a sound-off leak and two harness timing faults | `df19548` | 03:12 | 33 min |
+| 5. Testing doc; design and ADR brought up to the build | `4325fe5` | 03:14 | 2 min |
+| 6. Self-run playtest; HUD captions added after it | `dc725ca` | 03:22 | 8 min |
+| — idle gap: no commits or messages from this session (cause not recorded) | — | 03:22 → 11:45 | ≈ 8 h 23 m |
+| 7. Register: arcade card and thumbnail, catalog, registry, lessons, brief v5, length note in design.md; Vercel project created | (this commit) | — | since the resume at 11:45 |
 
 **What cost the most time so far:** the render and UI work stayed uncommitted for about an hour, so
 the phase commits came late. Commit each subsystem once its tests pass, not at the end of the phase.

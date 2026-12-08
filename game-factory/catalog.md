@@ -245,4 +245,47 @@ From `projects/best-in-show/docs/pitch.md`:
 
 ---
 
+## 6. *Leather Hard*
+
+- **Folder:** [`projects/leather-hard/`](../projects/leather-hard/) · **Play:**
+  <https://leather-hard.vercel.app> · built 2026-12-08 from brief v4 · shipped with the **Playtest** badge.
+- **Logline:** On firing day at a pottery studio, everything on the drying rack is about to be set forever.
+  Wedge, a soft unfinished figure, has until the kiln door shuts to decide its shape.
+- **Genre:** H, one-thumb arcade, with the Damp cloth assist.
+- **Core mechanic / verb:** re-wet what has set. Thrown slip softens dry clay for a few seconds, so Wedge can
+  squish it. Soft slumps squish on a tap, dry bisque only while wet, and wooden ribs never. Twists: the kiln's heat
+  cycle on hot shelves, glaze that keeps Wedge sliding, wheels that push it, and bosses that stay dry until splashed.
+- **Input shape:** tap the ground to walk, tap an enemy to squish it, quick swipe to dodge-roll, pull back and
+  release to sling slip with an aim line. A drag on Wedge only in the ending.
+- **Puzzle structure:** real-time, with no solver-certified puzzles. Sixteen rooms on four shelves: clear rooms
+  (the exit opens when the must-enemies are dead), run rooms (the route snakes past hazards), three boss rooms
+  (Dame Dish, Vera Vase, Inspector Ash) and the kiln finale against the Kiln Warden. Difficulty is set by bot
+  targets: the naive bot loses, the good bot wins.
+- **Protagonist & cast:** Wedge (greenware, with stubs for arms); Cone Six (a pyrometric cone, the kiln's clock);
+  Dame Dish (a bisque charger); Vera Vase; Inspector Ash; the Ribs (wooden sweepers); the Slumps; the Kiln Warden.
+- **Story premise & theme:** stay soft enough to choose your own shape before the firing; the maker left you
+  unfinished on purpose. Ending: the player finger-sculpts Wedge's last shape as the door closes, with no fail state.
+- **Setting:** Burrow's Pottery on firing day: a wedging table, a drying rack, a glaze room, a kiln mouth.
+- **Art style & palette:** claymation. Matte, fingerprinted clay with a procedural whorl bump, seams at the joins,
+  stop-motion poses on twos, no post-processing, no float targets. Tenmoku-brown studio, raw-wood benches, a pale
+  greenware hero, celadon glaze, kiln-orange hot shelves.
+- **Camera:** a follow camera at 46° that lags behind Wedge and eases between rooms.
+- **Music & sound:** a 7/8 wedging groove (2+2+3), tuned tonks from tapped pottery, a low wheel-motor drone, and one
+  pentatonic scale per shelf. Every sound has a visual twin; the game is fully playable with sound off.
+- **Signature elements now taken:** wet-and-dry clay as the mechanic; slip as the verb; pottery vocabulary
+  (greenware, bisque, slip, firing) as the world's language; a firing countdown as a character; telegraphs built on
+  anticipation; a player-performed ending by finger-sculpting; the 7/8 wedging groove.
+
+### Concepts pitched for game #6 but not built
+
+From `projects/leather-hard/docs/pitch.md`:
+
+- **Snap-Back** (H): a squash-and-stretch plasticine acrobat performs in a playroom. Rejected: its pull-to-launch
+  repeats the throw input of the chosen concept, and its playroom sits in the same cosy comedy register as
+  Makeweight and Mothproof.
+- **Wheelspin** (F, physics toy): flick clay off a spinning potter's wheel. Rejected: the flick has to land in a
+  moving window, which is a reflex requirement, and the aim is hard to read on a phone.
+
+---
+
 <!-- Add the next game here, using the same headings. -->

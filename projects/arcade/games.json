@@ -99,5 +99,25 @@
     "genre": "cozy sim",
     "status": "playtest",
     "unit": "seasons"
+  },
+  {
+    "id": "leather-hard",
+    "number": 6,
+    "title": "Leather Hard",
+    "logline": "Dry clay can't change, so re-wet it: pull back to sling slip, swipe to dodge, and squish the soft things before the kiln door shuts.",
+    "url": "https://leather-hard.vercel.app",
+    "thumb": "thumbs/leather-hard.jpg",
+    "accent": "#6fb3a2",
+    "chapters": 4,
+    "minutes": "15–20",
+    "built": "2026-12-08",
+    "tags": [
+      "wet and dry clay",
+      "pottery studio",
+      "stop-motion"
+    ],
+    "genre": "one-thumb arcade",
+    "status": "playtest",
+    "unit": "shelves"
   }
 ]

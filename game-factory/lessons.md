@@ -322,3 +322,89 @@ The same day the user replaced the puzzle-adventure-only prompt with a **genre m
 - **Container restarts lose background agent notifications**, but the subagent's transcript survives
   under `~/.claude/projects/…/subagents/`. Read its final `SubagentHandback` from there rather than
   re-running it.
+
+---
+
+# Lessons from game #6 (*Leather Hard*) — the build itself
+
+Written during the build, before the user's playtest. Their feedback gets its own section when it arrives. Each
+lesson ends with the rule; rules marked **[v5]** are folded into [`brief.md`](brief.md).
+
+## Rendering: `setViewOffset` rewrites the aspect
+
+**What happened.** The follow camera lifts the frame with `camera.setViewOffset`. Three.js sets
+`camera.aspect = fullWidth / fullHeight` inside that call, so passing pixel sizes stretched the projection. The fix
+passes the camera's own aspect as the full size: `camera.setViewOffset(camera.aspect, 1, 0, lift, camera.aspect, 1)`.
+
+**Rule.** Treat `setViewOffset` as a projection write, not a pan. Pass the current aspect as the full size, and
+check a known shape for stretch after any frame lift.
+
+## Audio: no context with sound off
+
+**What happened.** The drone's `setDrone(false)` at boot called the audio setup, which made an `AudioContext` even
+with sound off. The sound-off check counted one. The gate now sits in `ensure()`, the only place a context is made:
+with sound off it returns null, and every caller handles null.
+
+**Rule. [v5]** Sound off means no audio context at all. Gate context creation in one function that checks the
+setting first, and count contexts in the sound-off test by wrapping `AudioContext` in an init script.
+
+## Testing: a timed gesture needs its window in view
+
+**What happened.** A swipe must finish within 300 ms; a longer drag of 40 px or more is a pull (a sling). Real touch
+input on the emulated phones took 200–600 ms per flick, so flicks came out as pulls and the swipe check moved
+nothing. The fix dispatches the flick's pointer events to the page in one step. The game's thresholds did not change.
+
+**Rule. [v5]** Before testing a timed gesture, measure how long the harness's input takes on the emulated device.
+If that is near the window, dispatch the gesture in one step and say so in the testing doc. Never loosen the game's
+threshold to suit the harness.
+
+## Testing: tap precision next to moving enemies
+
+**What happened.** The five-tap walk check tapped a tile beside a slump. Tap priority (an enemy within 0.9 tiles of
+the tap point wins) turned the tap into an attack, and a slump touching Wedge knocked it off its route. The check
+now picks, from the live state, the reachable tile with the most room from enemies.
+
+**Rule. [v5]** Tap and route checks read the live state and avoid tiles inside another target's priority radius.
+A walk check measures every segment of its route, not just its end.
+
+## Docs: write the numbers after the last run
+
+**What happened.** `design.md` gave the naive bot 66.7% and runs of "2–3 s", from an earlier balance run. A re-run
+gave 77.8% and runs of 8–11 s. The ADR also described a mottling term and a rim term that did not ship.
+
+**Rule.** Paste measured numbers from the script's output on the build that ships, after the last change. Give each
+ADR an amendments section when the build departs from it, and say so in the build log.
+
+## Length: total the content early
+
+**What happened.** The good bot clears all sixteen rooms in about 110 game-seconds in total. The brief asks for 30–45
+minutes of content. The rooms were designed one at a time, and nobody totalled them until the build was nearly done,
+so the shortfall was found late.
+
+**Rule. [v5]** Before the vertical slice is signed off, total the content: the bot's clear times plus an estimate of
+a human's time with dialogue and retries. Record the estimate in `design.md`, use it for the arcade card, and flag any
+shortfall against the brief in the build log.
+
+## Process: the subagent playtest needs a request
+
+**What happened.** The brief's fresh-eyes playtest is a subagent. In this harness subagents start only when the user
+asks, and the user did not ask, so the playtest ran in-session, with a written plan, labelled self-run in the build
+log and the testing doc. Its findings are not independent.
+
+**Rule. [v5]** When the brief asks for a subagent and the user has not asked for one, run the playtest in-session
+with a written plan, label it self-run everywhere it is reported, and do not present it as an independent review.
+
+## Process: commit each subsystem when its tests pass
+
+**What happened.** The render and audio work sat uncommitted for about an hour. Its two commits landed ten seconds
+apart, so the timeline for that stretch tells us nothing about how long the work took.
+
+**Rule. [v5]** Commit each subsystem as soon as its tests pass, and push at each phase end.
+
+## Process: model names and the build log
+
+**What happened.** The build-log template asks for the model. The session's rules keep model identifiers out of
+anything pushed to a repository, so this entry records the effort and marks the model as not recorded.
+
+**Rule. [v5]** Where the session's rules keep model identifiers out of pushed files, record the effort and write
+that the model is not recorded. Say so in the final report, so the user knows why the field is blank.

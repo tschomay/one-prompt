@@ -8,7 +8,7 @@ has until the kiln door shuts to decide what shape it wants to be.
 - **Verb:** re-wet what has set. Thrown slip softens dry clay for a few seconds so Wedge can squish it.
 - **Play:** tap the ground to walk, tap an enemy to squish it, swipe to dodge, pull back and release to sling slip.
 - **Art:** all clay, generated in code. Stop-motion poses on twos. No downloads, no post-processing.
-- **Length:** four shelves, three rooms and a boss on each, and a finale in the kiln.
+- **Length:** four shelves. Shelves 1–3 each have three rooms and a boss; shelf 4 has three rooms and the kiln finale. About 15–20 minutes for a first playthrough (an estimate; see `docs/design.md` § Length).
 
 ## Run it
 

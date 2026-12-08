@@ -70,7 +70,7 @@ splash. In assist mode a wet boss stays wet for its whole window, so one splash 
 
 ## Rooms and stages
 
-Four shelves of three rooms each (plus one boss room per shelf), then the finale kiln mouth.
+Four shelves. Shelves 1–3 each have three rooms and a boss room (1-B Dame Dish, 2-B Vera Vase, 3-B Inspector Ash). Shelf 4 has three rooms, then the finale kiln mouth (4-K, the Kiln Warden): sixteen rooms in all.
 A room is an ASCII grid (see `src/logic/rooms.js`). A room has a clear condition:
 - `clear`: all of its enemies marked `must` are dead, and then the exit opens;
 - `run`: the exit is open from the start, and the enemies are hazards. Run rooms snake: the route is 20–30 tiles
@@ -84,6 +84,10 @@ Grid legend: `.` floor · `#` shelf (solid) · `S` start · `X` exit · `c` chec
 `h` hot shelf · `g` glaze pool · `w` wheel · `K` kiln mouth (finale). Spawns: `o` slump · `d` bisque ·
 `r` rib (its facing is in the room's `ribs` list) · `D` Dame Dish · `V` Vera Vase · `A` Inspector Ash ·
 `W` Kiln Warden.
+
+## Length
+
+The brief asks for 30–45 minutes of content, and this build does not reach it. The good bot clears all sixteen rooms in about 110 game-seconds in total (the `goodTime` column of `npm run balance`: its average time to clear, with no dialogue). A first human playthrough is estimated at 15–20 minutes, with dialogue, retries and the finale. Nobody has timed one yet, and the arcade card says 15–20 for that reason. Length is the known gap against the brief; the first playtest should judge it.
 
 ## Difficulty targets (measured by `npm run balance`)
 
