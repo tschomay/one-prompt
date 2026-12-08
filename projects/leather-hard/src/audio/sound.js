@@ -13,8 +13,10 @@ export function createSound() {
   let groove = null;
   let drone = null;
 
+  // The one place a context is made. With sound off, none is made at all: every caller gets null.
   function ensure() {
     if (ctx) return ctx;
+    if (!on) return null;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
@@ -183,7 +185,7 @@ export function createSound() {
     }
   }
 
-  // Browsers only start audio after a tap, so the first tap on Start calls this.
+  // Browsers only start audio after a tap, so the first tap on Start calls this (a no-op with sound off).
   function unlock() {
     const c = ensure();
     if (c && c.state === 'suspended') c.resume();

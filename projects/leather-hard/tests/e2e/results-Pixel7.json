@@ -1,0 +1,137 @@
+{
+  "device": "Pixel 7",
+  "url": "http://localhost:4174/?test",
+  "started": "2026-12-08T03:10:16.118Z",
+  "seconds": 75.33,
+  "passed": 21,
+  "total": 21,
+  "errors": [],
+  "checks": [
+    {
+      "name": "title: loads to the title; Start and Settings show; no Continue without a saved run",
+      "ok": true,
+      "detail": "ready in 408 ms",
+      "ms": 1984
+    },
+    {
+      "name": "start: Start opens room 1-1, and its opening lines are captioned",
+      "ok": true,
+      "detail": "caption shown",
+      "ms": 2108
+    },
+    {
+      "name": "tap precision: every floor tile of all 16 rooms maps back to itself under a tap",
+      "ok": true,
+      "detail": "952 tiles in 16 rooms; worst miss 0.000 tiles",
+      "ms": 576
+    },
+    {
+      "name": "tap to walk: five real taps walk Wedge onto the tile under each finger",
+      "ok": true,
+      "detail": "5 of 5 tiles reached",
+      "ms": 7480
+    },
+    {
+      "name": "tap priority: a tap on a squishable enemy attacks it instead of walking",
+      "ok": true,
+      "detail": "slump squished by one tap",
+      "ms": 2198
+    },
+    {
+      "name": "swipe: a flick (down, move, up) rolls Wedge toward it",
+      "ok": true,
+      "detail": "Wedge moved 2.46 tiles along the flick",
+      "ms": 2179
+    },
+    {
+      "name": "pull and release: pulling back and letting go slings a slip",
+      "ok": true,
+      "detail": "slips 3 -> 2",
+      "ms": 2829
+    },
+    {
+      "name": "hints: three tiers in turn, and asking for a hint never changes the room",
+      "ok": true,
+      "detail": "three tiers; tier 3 reads \"Next: tap the slump to squish it.\"",
+      "ms": 3476
+    },
+    {
+      "name": "pause: opens over the room, resumes, and quits to the title",
+      "ok": true,
+      "detail": "open, resume, quit to title",
+      "ms": 2911
+    },
+    {
+      "name": "settings: every changed setting survives a reload and shows its saved value",
+      "ok": true,
+      "detail": "reduce motion, left hand, largest captions, soft graphics: all kept",
+      "ms": 3037
+    },
+    {
+      "name": "captions: largest captions render at 1.45 times the standard size",
+      "ok": true,
+      "detail": "18.0 px -> 26.1 px",
+      "ms": 1599
+    },
+    {
+      "name": "left-hand layout: the bottom row of the room HUD mirrors",
+      "ok": true,
+      "detail": "row -> row-reverse",
+      "ms": 3080
+    },
+    {
+      "name": "crack: a hit cracks Wedge, which returns to the last checkpoint with full lumps",
+      "ok": true,
+      "detail": "crack shown; back at the checkpoint with 3 lumps",
+      "ms": 2724
+    },
+    {
+      "name": "solutions: every room is won by its stored solution through the live sim",
+      "ok": true,
+      "detail": "16 rooms won (4-K counts as won once its finale opens)",
+      "ms": 712
+    },
+    {
+      "name": "card: a won room shows its card",
+      "ok": true,
+      "detail": "card shown after 1-1",
+      "ms": 2091
+    },
+    {
+      "name": "finale: the countdown runs, a drag shapes the figure, the door shuts, and credits return to a clean title",
+      "ok": true,
+      "detail": "drag pulled 1.57; door; credits; title with no saved run",
+      "ms": 29777
+    },
+    {
+      "name": "reduce motion: a room runs to its stored solution with reduce motion on",
+      "ok": true,
+      "detail": "won 1-2 with reduce motion on",
+      "ms": 583
+    },
+    {
+      "name": "sound off: a room plays through, and no audio context is made, even on a tap",
+      "ok": true,
+      "detail": "won 1-1 with no audio context",
+      "ms": 1368
+    },
+    {
+      "name": "HDR sanity: no float or HDR render targets and no tone mapping in the source",
+      "ok": true,
+      "detail": "18 source files scanned; no float targets or tone mapping",
+      "ms": 7
+    },
+    {
+      "name": "budget: the built payload is under 15 MB, and the first frame came in under 5 s",
+      "ok": true,
+      "detail": "payload 619 KB, 165 KB gzip; first frame 408 ms, unthrottled",
+      "ms": 15
+    },
+    {
+      "name": "frame rate: frames keep coming in a room (software GL here, so reported, not judged)",
+      "ok": true,
+      "detail": "32 fps on software GL (a phone is the real test)",
+      "ms": 4541
+    }
+  ]
+}

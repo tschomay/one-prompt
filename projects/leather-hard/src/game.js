@@ -713,6 +713,7 @@ export function startGame() {
     settings.sound = e.target.checked;
     saveSettings(settings);
     sound.setEnabled(settings.sound);
+    if (settings.sound) sound.unlock(); // switching on is a tap, so the context may start now
     if (!settings.sound) {
       grooveOn = false;
       droneOn = false;
@@ -784,6 +785,7 @@ export function startGame() {
       pause: pauseOpen,
       ending: endPhase,
       countdown: sculpt.left,
+      pulled: sculpt.pulled,
     };
   }
   if (new URLSearchParams(location.search).has('test')) {
@@ -800,6 +802,15 @@ export function startGame() {
       },
       screenOf(x, z) {
         return worldToScreen(stage.camera, x, 0, z, canvas.getBoundingClientRect());
+      },
+      groundAtScreen(x, y) {
+        const g = groundAt(x, y);
+        return g ? { x: g.x, z: g.z } : null;
+      },
+      // The centre of every floor tile of the room in play (a '#' is shelf, the only solid glyph).
+      floors() {
+        if (!def) return [];
+        return def.map.flatMap((row, z) => [...row].map((ch, x) => (ch === '#' ? null : { x: x + 0.5, z: z + 0.5 })).filter(Boolean));
       },
       runSolution(solution) {
         if (!state || state.status !== 'play') return snap();
