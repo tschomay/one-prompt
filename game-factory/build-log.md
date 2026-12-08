@@ -219,3 +219,24 @@ payload · first frame · worst scene draw calls/tris · bot result · console.
 **What cost the most time so far:** building the solver for the sim. Breadth-first search blows up
 on placement-heavy boards, so the fix was a deadline (so order matters) plus stored reference
 solutions that a replay verifies. That is cheaper than a bigger search.
+
+---
+
+## 6. *Fathom* — build (action, genre H)
+
+| Field | Value |
+|---|---|
+| Session | `session_018LjyqAd1eTdcJWnfENkjHm` (cloud, started from Android) |
+| Branch | `ccr-b7184b9b-ws1e1n` → merged to `main` with `status: playtest` |
+| Model / effort / permissions | `claude-sonnet-5-5` (last served the same) · `xhigh` · auto |
+| Prompt | "Add a new game that is action rather than puzzle. I don't want to have to read a lot or think a lot. Give me a few options to pick from before you build. The other rules still stand — one hand, audio optional, one prompt (once I select an idea)." Then: the user picked **Fathom** from four options (a pick-list shown before building). |
+| Prompt sent / option picked | 2026-12-08 01:09 UTC (session created) / ≈ 01:15 UTC |
+| Repos attached | `tschomay/axiom-weaver` read via the git proxy (public; cloned under `/home/user/tschomay/`) |
+| Process note | The first user message asked for *options before building*, so the build proper started after the pick. The brief (v4, written for puzzle/story games) was adapted for action: short captions instead of dialogue, difficulty measured with bots instead of solvers, assist = slow enemy time. See `docs/pitch.md` and ADR 0001. |
+
+**Phase timeline** (commit times, UTC):
+
+| Phase | Commit | Time | Took |
+|---|---|---|---|
+| 1 Concept: four options put to the user; pitch, uniqueness table, ADR 0001, scaffold | (this commit) | ≈ 01:25 | ≈ 10 m after the pick |
+<!-- timeline:fathom -->
