@@ -61,7 +61,7 @@ export const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 // Assist: enemy-world time (so you get more time to react) plus softer numbers. Plink always keeps full speed.
 export const ASSIST = {
   off:     { id: 'off',     label: 'Off',     enemyTime: 1.0,  pips: 0, charge: 1.0,  magnet: 0,   telegraph: 1.0, iframes: 0 },
-  relaxed: { id: 'relaxed', label: 'Relaxed', enemyTime: 0.78, pips: 2, charge: 0.8,  magnet: 0.6, telegraph: 1.25, iframes: 0.3 },
+  relaxed: { id: 'relaxed', label: 'Relaxed', enemyTime: 0.74, pips: 2, charge: 0.8,  magnet: 0.6, telegraph: 1.25, iframes: 0.3 },
   chill:   { id: 'chill',   label: 'Chill',   enemyTime: 0.58, pips: 4, charge: 0.65, magnet: 1.2, telegraph: 1.5, iframes: 0.6 },
 };
 

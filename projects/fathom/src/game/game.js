@@ -1,6 +1,6 @@
 // The game: owns the sim, the renderer, audio and UI, and the little state machine between them.
 //   title (attract bot behind it) → map → play ⇄ pause / offer → clear | dead → … → ending → credits → title
-import { createSim, step, choose, drainEvents, kitOf, emptyKit, cloneKit, setAssist } from '../logic/sim.js';
+import { createSim, step, choose, grace, drainEvents, kitOf, emptyKit, cloneKit, setAssist } from '../logic/sim.js';
 import { DT } from '../logic/config.js';
 import { DEPTHS } from '../logic/depths.js';
 import { createBot, kiterVector, pickBest } from '../logic/bots.js';
@@ -65,6 +65,7 @@ export function startGame(canvas) {
     if (sim.t < G.coachT || sim.result) return;
     const d = G.depth;
     if (d === 1 && !G.moved && sim.t > 4) { ui.hint('Drag anywhere', 'to swim', 3); G.coachT = sim.t + 9; }
+    else if (d === 1 && !save.seen.motes && sim.counters.motes === 0 && sim.motes.length && sim.t > 9) { ui.hint('Swim into the sparkles', 'a full bar means an upgrade', 3.4); G.coachT = sim.t + 12; }
     else if (d === 3 && sim.counters.pulses === 0 && sim.t > 16) { ui.hint('Lift your thumb', 'hold still to soothe', 3); G.coachT = sim.t + 14; }
     else if (d === 12 && sim.embers.every((e) => !e.lit && e.p === 0) && sim.t > 20) { ui.hint('Hold still', 'beside a cold ember', 3); G.coachT = sim.t + 14; }
   }
@@ -156,6 +157,7 @@ export function startGame(canvas) {
         case 'sweepWarn': ui.hint('Dark band', 'step out of it', 1.6); break;
         case 'flowWarn': ui.hint('Current', 'it pushes everything', 1.8); break;
         case 'levelup': audio.cue('levelup'); buzz(25); break;
+        case 'mote': if (!save.seen.motes) { save.seen.motes = true; store.save(); } break;
         default: break;
       }
     }
@@ -263,12 +265,12 @@ export function startGame(canvas) {
     closeSettings() { if (settingsFrom === 'pause') { ui.show('pause'); } else { ui.show('title'); } },
     resetSave() { store.reset(); Object.assign(S, store.settings()); ui.applySettings(S); G.attempt = {}; G.introShown = {}; refreshTitle(); audio.cue('back'); },
     pause() { if (G.mode !== 'play' || G.paused || G.sim.result) return; G.paused = true; input.release(); ui.edges([]); ui.pauseInfo(`${DEPTHS[G.depth - 1].name} · ${DEPTHS[G.depth - 1].meters} m`); ui.show('pause'); setScene('pause'); },
-    resume() { if (G.mode !== 'play') return; G.paused = false; ui.show(null); setScene('play'); audio.resume(); },
+    resume() { if (G.mode !== 'play') return; G.paused = false; grace(G.sim, 1.0); ui.show(null); setScene('play'); audio.resume(); },
     restart() { G.paused = false; startDepth(G.depth, { retry: true }); },
     leave() { G.paused = false; api.toTitle(); },
     retry() { startDepth(G.depth, { retry: true }); },
-    calmOn() { S.assist = 'relaxed'; ui.applySettings(S); store.save(); startDepth(G.depth, { retry: true }); },
-    takeBoost() { save.boost[G.depth] = true; store.save(); startDepth(G.depth, { retry: true }); },
+    calmOn() { S.assist = 'relaxed'; ui.applySettings(S); store.save(); startDepth(G.depth, { retry: true }); ui.hint('Calm Seas is on', 'the sea moves slower, Plink does not', 3); },
+    takeBoost() { save.boost[G.depth] = true; store.save(); startDepth(G.depth, { retry: true }); ui.hint('Head start', 'one more bolt, two more Glow', 3); },
     next() { startDepth(Math.min(12, G.depth + 1)); },
     pickCard(i) { if (!G.sim.offer) return; choose(G.sim, i); ui.hideOffer(); ui.show(null); audio.cue('pick'); G.acc = 0; handleEvents(G.sim, true); ui.hudUpdate(G.sim); },
     surprise() { if (!G.sim.offer) return; api.pickCard(pickBest(G.sim)); },

@@ -84,6 +84,10 @@ function makeOffer(sim) {
   return out.map((c) => c.id);
 }
 
+export const GRACE_AFTER_PICK = 1.2;
+/** A short invulnerable moment (used after Resume). Not part of the dive's rules otherwise. */
+export function grace(sim, secs = 1) { if (sim && sim.p) sim.p.iframes = Math.max(sim.p.iframes, secs); }
+
 export function choose(sim, idx) {
   if (!sim.offer) return false;
   const id = sim.offer[clamp(idx | 0, 0, sim.offer.length - 1)];
@@ -91,6 +95,7 @@ export function choose(sim, idx) {
   refreshStats(sim);
   if (id === 'glow') sim.p.pips = Math.min(sim.stats.maxPips, sim.p.pips + 1);
   sim.offer = null;
+  sim.p.iframes = Math.max(sim.p.iframes, GRACE_AFTER_PICK); // a breath after the cards, so the swarm on top of Plink does not cost a Glow
   sim.counters.picks++;
   emit(sim, { type: 'pick', id, level: sim.build[id] });
   return id;

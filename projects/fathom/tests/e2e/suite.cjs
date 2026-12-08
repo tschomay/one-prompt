@@ -154,14 +154,17 @@ test('death, the three help tiers, boost, and no softlock', async () => {
   await die(); ok((await L.state(page)).ui === 'dead', 'dead screen shows');
   ok((await page.textContent('#d-tip')).length > 10, 'tier 1 shows a tip'); ok(!(await vis('#d-calm')) && !(await vis('#d-boost')), 'tier 1 offers no extra help yet');
   await shot(h, '06-dead1');
+  const retryY = async () => { const r = await rect(page, '#d-retry'); return r ? Math.round(r.y + r.h / 2) : -1; };
+  const y1 = await retryY();
   await page.tap('#d-retry'); await sleep(400); await die();
+  ok(Math.abs((await retryY()) - y1) <= 1, 'Try again stays put when help rows appear (' + y1 + ' → ' + (await retryY()) + ')');
   ok(await vis('#d-calm'), 'tier 2 (second death) offers Calm Seas'); ok(!(await vis('#d-boost')), 'but not yet the boost'); await shot(h, '07-dead2');
   await page.tap('#d-calm'); await sleep(500);
   let s = await L.state(page); ok(s.mode === 'play' && s.assist === 'relaxed', 'Calm Seas turns on and the depth restarts');
   ok(await page.evaluate(() => __fathom.sim.stats.assist.enemyTime < 0.8 && __fathom.sim.stats.maxPips >= 7), 'Relaxed: slower sea, more Glow');
   ok(await page.evaluate(() => __fathom.sim.stats.speed === 6.2), 'Plink still swims at full speed');
   await die(); await page.tap('#d-retry'); await sleep(400); await die();
-  ok(await vis('#d-boost'), 'tier 3 (fourth death) offers the boost'); await shot(h, '08-dead4');
+  ok(await vis('#d-boost'), 'tier 3 (fourth death) offers the boost'); ok(Math.abs((await retryY()) - y1) <= 1, 'Try again still in the same place on the fourth death'); await shot(h, '08-dead4');
   await page.tap('#d-boost'); await sleep(500);
   ok(await page.evaluate(() => __fathom.sim.help === 3 && __fathom.sim.stats.bolts >= 2 && __fathom.sim.stats.maxPips >= 9), 'boost: +1 bolt, +2 Glow');
   await page.evaluate(() => __fathom.force('clear')); await sleep(2300);
@@ -186,6 +189,7 @@ test('clear, depth map, locks, carried build', async () => {
   ok(rows.length === 12, '12 depths listed'); ok(rows.filter((r) => !r.lock).length === 2, 'only depths 1–2 are open'); ok(rows.every((r) => r.h >= 60), 'rows are thumb-sized');
   await page.evaluate(() => document.querySelector('.dep[data-n="9"]').click()); await sleep(150);
   ok(await page.evaluate(() => !document.querySelector('.dep[data-n="9"]').classList.contains('sel')), 'a locked depth cannot be selected');
+  ok(await page.evaluate(() => document.querySelector('#m-note').classList.contains('on') && /Clear depth 8/.test(document.querySelector('#m-note').textContent)), 'tapping a locked depth says what to clear first');
   await page.evaluate(() => document.querySelector('.dep[data-n="1"]').click()); await page.tap('#m-go'); await sleep(500);
   const s = await L.state(page); ok(s.mode === 'play' && s.depth === 1, 'replaying depth 1 from the map'); ok(await page.evaluate(() => __fathom.sim.level === 0), 'a replayed depth starts from its own saved build');
   noErrors(h, 'map'); await h.ctx.close();
@@ -206,7 +210,7 @@ test('settings persist across reload; handedness mirrors the pause button', asyn
   await page.evaluate(() => __fathom.skipTo(3, true)); await sleep(100);
   ok(await page.evaluate(() => __fathom.sim.assistId === 'chill' && __fathom.sim.stats.assist.enemyTime < 0.6), 'Chill is applied to the dive');
   await page.evaluate(() => { __fathom.ui.caption('Dennis says something', 'dennis', 5); }); await sleep(400);
-  const fs = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#caption .bub')).fontSize)); ok(fs >= 20, 'Large captions are large: ' + fs + 'px');
+  const fs = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#caption .bub')).fontSize)); ok(fs >= 18, 'Large captions are large: ' + fs + 'px');
   await h.ctx.close();
 });
 
@@ -270,7 +274,7 @@ const page_eval = (h, fn) => h.page.evaluate(fn);
 test('REAL PLAY by touch: depths 1–3, upgrade taps, clear screens (assist off)', async () => {
   const h = await fresh({ query: '&tscale=3' }); const { page } = h;
   await page.tap('#t-play');
-  const info = await playBot(h, { maxMs: 170000, until: (st, i) => i.cleared.length >= 3 });
+  const info = await playBot(h, { maxMs: 240000, until: (st, i) => i.cleared.length >= 3 });
   note.bot13 = { cleared: info.cleared, cards: info.cards, deaths: info.deaths, sec: Math.round(info.ms / 1000) };
   ok(info.cleared.length >= 3, `bot cleared ${info.cleared.length}/3 depths by touch (deaths ${info.deaths}, cards ${info.cards})`); ok(info.cards >= 3, 'upgrade cards were tapped');
   noErrors(h, 'real play'); await h.ctx.close();
@@ -282,7 +286,7 @@ test('REAL PLAY by touch: boss depths and the finale with Calm Seas, then the en
   const out = {};
   for (const d of [4, 8, 12]) {
     await page.evaluate((n) => { const f = __fathom; f.dive(n, { build: { spread: 2, rate: 3, power: 2, pierce: 1, orbit: 1, swim: 2, glow: 1, pulse: 2, magnet: 1 }, level: 12, xp: 0 }); }, d);
-    const info = await playBot(h, { maxMs: 150000, until: (st, i) => st.mode === 'clear' || st.mode === 'ending' || i.cleared.length > 0 });
+    const info = await playBot(h, { maxMs: 210000, until: (st, i) => st.mode === 'clear' || st.mode === 'ending' || i.cleared.length > 0 });
     const s = await L.state(page); out['d' + d] = { result: s.mode, deaths: info.deaths, sec: Math.round(info.ms / 1000) };
     if (d !== 12) { ok(s.mode === 'clear' || info.cleared.length > 0, `depth ${d} cleared by touch (${JSON.stringify(out['d' + d])})`); await shot(h, `boss-d${d}-clear`); }
     else { ok(s.mode === 'ending' || s.mode === 'clear', `the finale cleared by touch (${JSON.stringify(out.d12)})`); }

@@ -135,9 +135,11 @@ export function createRenderer(canvas, opts = {}) {
     const geo = (MD.SCENERY[def.props] || MD.makeKelp)().clone();
     const count = Math.round(86 * T.scenery);
     const mat = MT.sceneryMaterial(T);
-    mat.uniforms.uA.value.setRGB(...hex(pal.propA)); mat.uniforms.uB.value.setRGB(...hex(pal.propB)); mat.uniforms.uBg.value.setRGB(...bg); mat.uniforms.uAmb.value = pal.amb;
+    // scenery is muted toward the water colour so it never shares a hue family with the things that can hurt Plink
+    const mute = (c) => c.map((v, i) => v * 0.52 + bg[i] * 0.48);
+    mat.uniforms.uA.value.setRGB(...mute(hex(pal.propA))); mat.uniforms.uB.value.setRGB(...mute(hex(pal.propB))); mat.uniforms.uBg.value.setRGB(...bg); mat.uniforms.uAmb.value = pal.amb;
     mat.uniforms.uSway.value = def.props === 'kelp' ? 1.0 : def.props === 'bones' ? 0 : 0.35;
-    mat.uniforms.uGlow.value = def.props === 'glass' || def.props === 'vents' ? 1.3 : 0.85;
+    mat.uniforms.uGlow.value = def.props === 'glass' || def.props === 'vents' ? 1.0 : 0.6;
     const mesh = new THREE.InstancedMesh(geo, mat, count);
     const iData = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4); mesh.geometry.setAttribute('iData', iData);
     const rng = makeRng(hashSeed(def.n, 77 + seedBump));
@@ -300,10 +302,11 @@ export function createRenderer(canvas, opts = {}) {
 
     // bolts, orbs, sparks, motes
     for (const b of sim.bolts) { const x = b.px === undefined ? b.x : lerp(b.px, b.x, alpha), z = b.py === undefined ? b.y : lerp(b.py, b.y, alpha);
-      glow.add(x, 0.8, z, 0.5, 1, 0.95, 0.75, 1, 1); glow.add(x, 0.8, z, 1.25, 1, 0.78, 0.5, 0.7, 0);
+      glow.add(x, 0.8, z, 0.36, 1, 0.95, 0.75, 1, 1); glow.add(x, 0.8, z, 1.0, 1, 0.78, 0.5, 0.6, 0);
       glow.add(x - b.vx * 0.03, 0.8, z - b.vy * 0.03, 0.34, 1, 0.8, 0.6, 0.7, 1); glow.add(x - b.vx * 0.06, 0.8, z - b.vy * 0.06, 0.24, 1, 0.7, 0.5, 0.5, 1); }
     for (const s of sim.shots) { const x = s.px === undefined ? s.x : lerp(s.px, s.x, alpha), z = s.py === undefined ? s.y : lerp(s.py, s.y, alpha);
-      const pulse = 0.85 + 0.15 * Math.sin(time * 12 + s.id); glow.add(x, 0.8, z, 0.7 * pulse, 0.85, 1, 0.4, 1, 1); glow.add(x, 0.8, z, 1.8, 0.7, 1, 0.3, 0.55, 0); }
+      // hostile shots are hollow lime RINGS with a dim core (never white): Plink's own bolts are small solid white-gold dots
+      const pulse = 0.85 + 0.15 * Math.sin(time * 12 + s.id); glow.add(x, 0.8, z, 1.1 * pulse, 0.62, 1, 0.12, 1, 3); glow.add(x, 0.8, z, 0.55, 0.5, 0.95, 0.1, 0.55, 0); glow.add(x, 0.8, z, 2.0, 0.45, 0.95, 0.1, 0.4, 0); }
     if (st.orbs) for (let i = 0; i < st.orbs; i++) { const a = p.orbA - (1 - alpha) * PLAYER.orbitSpeed * DT + (i / st.orbs) * TAU; const x = px + Math.cos(a) * PLAYER.orbitR, z = pz + Math.sin(a) * PLAYER.orbitR;
       glow.add(x, 0.8, z, 0.5, 1, 0.9, 0.55, 1, 1); glow.add(x, 0.8, z, 1.4, 1, 0.7, 0.4, 0.55, 0); }
     for (const m of sim.motes) { const x = m.px === undefined ? m.x : lerp(m.px, m.x, alpha), z = m.py === undefined ? m.y : lerp(m.py, m.y, alpha);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSim, step, choose, stateHash, drainEvents, emptyKit, kitOf, SHIELD_HITS, EMBER_POS } from '../../src/logic/sim.js';
+import { createSim, step, choose, grace, GRACE_AFTER_PICK, stateHash, drainEvents, emptyKit, kitOf, SHIELD_HITS, EMBER_POS } from '../../src/logic/sim.js';
 import { DEPTHS } from '../../src/logic/depths.js';
 import { DT, ENEMY, UPGRADES, ASSIST, PLAYER, xpNeed } from '../../src/logic/config.js';
 import { createBot, runDepth } from '../../src/logic/bots.js';
@@ -137,4 +137,15 @@ test('kits carry the build between depths and a snapshot restores a retry', () =
   const kit = kitOf(sim); const next = createSim({ depth: 2, seed: 2, kit });
   assert.deepEqual(next.build, sim.build); assert.equal(next.level, sim.level);
   next.build.spread = 99; assert.notEqual(kit.build.spread, 99, 'kit is copied, not shared');
+});
+
+test('after choosing a card (or resuming) Plink gets a short grace, and a swarm on top costs nothing in that window', () => {
+  const sim = createSim({ depth: 1, seed: 3 }); sim.xp = 50; run(sim, 1); assert.ok(sim.offer);
+  addEnemy(sim, 'drifter', sim.p.x, sim.p.y); addEnemy(sim, 'drifter', sim.p.x + 0.1, sim.p.y);
+  choose(sim, 0);
+  assert.ok(sim.p.iframes >= GRACE_AFTER_PICK - 1e-9, 'i-frames after the pick');
+  const pips = sim.p.pips; run(sim, Math.floor((GRACE_AFTER_PICK - 0.2) / DT));
+  assert.equal(sim.p.pips, pips, 'no Glow lost inside the grace window');
+  const s2 = createSim({ depth: 1, seed: 4 }); grace(s2, 1); assert.ok(s2.p.iframes >= 1);
+  grace(s2, 0.2); assert.ok(s2.p.iframes >= 1, 'grace never shortens a longer window');
 });

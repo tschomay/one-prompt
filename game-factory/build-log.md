@@ -228,7 +228,7 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 |---|---|
 | Session | `session_018LjyqAd1eTdcJWnfENkjHm` (cloud, started from Android) |
 | Branch | `ccr-b7184b9b-ws1e1n` → merged to `main` with `status: playtest` |
-| Model / effort / permissions | `claude-sonnet-5-5` (last served the same) · `xhigh` · auto |
+| Model / effort / permissions | model id left out of repo files by this session's policy (read it from the session record) · `xhigh` · auto |
 | Prompt | "Add a new game that is action rather than puzzle. I don't want to have to read a lot or think a lot. Give me a few options to pick from before you build. The other rules still stand — one hand, audio optional, one prompt (once I select an idea)." Then: the user picked **Fathom** from four options (a pick-list shown before building). |
 | Prompt sent / option picked | 2026-12-08 01:09 UTC (session created) / ≈ 01:15 UTC |
 | Repos attached | `tschomay/axiom-weaver` read via the git proxy (public; cloned under `/home/user/tschomay/`) |
@@ -240,7 +240,8 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 |---|---|---|---|
 | 1 Concept: four options put to the user; pitch, uniqueness table, ADR 0001, scaffold | (this commit) | ≈ 01:25 | ≈ 10 m after the pick |
 | 2–3 Pure sim, 12 depths, five bots, searched balance, Story Package + story↔board linter, 16 unit tests | 1080fa1 | ≈ 01:40 | ≈ 15 m |
-| 4 Vertical slice: renderer (instanced creatures, light-pool floor, billboard glows, decals, Hush coil), input, audio, HUD, menus, game loop; shaders compile first run; three tiers + greyscale contrast checked at phone size | (this commit) | ≈ 02:05 | ≈ 25 m |
-| 5 Full build: title with attract bot, depth map + locks, pause, settings (music, sound, caption size, reduced motion, hand, graphics, Calm Seas), upgrade cards + Surprise me, three help tiers, clear/dead/ending/credits, off-screen enemy arrows, coach hints, save | (this commit) | ≈ 03:10 | ≈ 65 m |
-| 6 Testing: 16 e2e checks on iPhone 13 and Pixel 7 against a frozen build, including the skilled bot clearing depths 1–3, 4, 8 and 12 through real CDP touch into the ending; shader lint unit tests | (this commit) | ≈ 03:10 | (with 5) |
+| 4 Vertical slice: renderer (instanced creatures, light-pool floor, billboard glows, decals, Hush coil), input, audio, HUD, menus, game loop; shaders compile first run; three tiers + greyscale contrast checked at phone size | 9e4006e | ≈ 02:00 | ≈ 20 m |
+| 5 Full build: title with attract bot, depth map + locks, pause, settings (music, sound, caption size, reduced motion, hand, graphics, Calm Seas), upgrade cards + Surprise me, three help tiers, clear/dead/ending/credits, off-screen enemy arrows, coach hints, save | 3929696 | ≈ 02:20 | ≈ 40 m |
+| 6 Testing: 16 e2e checks on iPhone 13 and Pixel 7 against a frozen build, including the skilled bot clearing depths 1–3, 4, 8 and 12 through real CDP touch into the ending; shader lint unit tests | 3929696 | ≈ 02:20 | (with 5) |
+| 6b Fresh-eyes playtest by a subagent with no code access (it reached depth 3); 12 findings triaged and nine fixed: hostile shots became hollow rings, reef scenery muted so it is not read as enemies, a first-sparkle tip, 1.2 s grace after a card pick and 1 s after Resume, *Try again* anchored, HUD *Glow* label, translucent captions, locked-depth note, Relaxed assist 0.78 → 0.74; both e2e suites 16/16 on the final build | (this commit) | ≈ 03:25 | ≈ 65 m |
 <!-- timeline:fathom -->

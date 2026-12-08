@@ -6,13 +6,13 @@ import { UPGRADES, UPGRADE_BY_ID, xpNeed, ENEMY } from '../logic/config.js';
 import { CREDITS } from '../content/story.js';
 
 const SETTINGS_ROWS = [
+  { k: 'assist', label: 'Calm Seas', sub: 'A slower sea and extra Glow. Plink stays quick.', opts: [['off', 'Off'], ['relaxed', 'Relaxed'], ['chill', 'Chill']], wide: true },
   { k: 'music', label: 'Music', toggle: true },
   { k: 'sfx', label: 'Sound effects', toggle: true },
   { k: 'caption', label: 'Caption size', opts: [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], wide: true },
   { k: 'reduced', label: 'Reduced motion', sub: 'Less shake and flashing', toggle: true },
   { k: 'hand', label: 'Hand', sub: 'Puts the pause button by your thumb', opts: [['left', 'Left'], ['right', 'Right']] },
   { k: 'gfx', label: 'Graphics', sub: 'Auto lowers detail if the phone struggles', opts: [['auto', 'Auto'], ['high', 'High'], ['medium', 'Med'], ['low', 'Low']], wide: true },
-  { k: 'assist', label: 'Calm Seas', sub: 'The sea slows down. Plink stays quick.', opts: [['off', 'Off'], ['relaxed', 'Relaxed'], ['chill', 'Chill']], wide: true },
 ];
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -26,7 +26,7 @@ export function createUI(h) {
   <div id="stick"><i></i></div>
   <div id="hud" class="hide">
     <div id="xp"><i></i></div>
-    <div class="row"><div style="display:flex;align-items:center;gap:10px"><div id="pips"></div><span id="lv"></span></div>
+    <div class="row"><div style="display:flex;align-items:center;gap:10px"><span class="lbl">Glow</span><div id="pips"></div><span id="lv"></span></div>
       <button id="pausebtn" data-ui aria-label="Pause">${icon('pause')}</button></div>
     <div id="depthline"><span class="nm"></span><div id="prog"><i></i></div><div id="embers"><b></b><b></b><b></b></div></div>
   </div>
@@ -38,7 +38,7 @@ export function createUI(h) {
     hud: $('#hud'), pips: $('#pips'), lv: $('#lv'), xp: $('#xp i'), prog: $('#prog'), progI: $('#prog i'), nm: $('#depthline .nm'), embers: $('#embers'),
     edgeEls: [...document.querySelectorAll('#edges i')], cap: $('#caption'), capB: $('#caption .bub'), hint: $('#hint'), stick: $('#stick'), stickI: $('#stick i'), vig: $('#vig'), flash: $('#flash'), dbg: $('#dbg'),
   };
-  let screens = {}, current = null, capTimer = 0, hintTimer = 0, S = null;
+  let screens = {}, current = null, capTimer = 0, hintTimer = 0, noteTimer = 0, S = null;
   const last = { pips: -1, max: -1, xp: -1, lv: -1, prog: -1, embers: '' };
 
   function addScreen(id, cls, html) {
@@ -73,7 +73,7 @@ export function createUI(h) {
   // ── depth map ──
   addScreen('map', 'dim', `
     <h2 style="text-align:center;margin:6px 0 10px;font-size:30px;font-weight:900">The Dive</h2>
-    <div class="list" id="maplist" style="flex:1;min-height:0"></div>
+    <div class="list" id="maplist" style="flex:1;min-height:0"></div><div id="m-note"></div>
     <div class="stack" style="margin-top:12px"><button class="btn primary" id="m-go" data-ui>Dive</button><button class="btn sm" id="m-back" data-ui>${icon('back')}Back</button></div>`);
 
   // ── pause ──
@@ -95,9 +95,9 @@ export function createUI(h) {
     <div class="grow"></div>
     <div class="sheet"><h2>Plink dims</h2><div class="tip" id="d-tip"></div><div class="tip hide" id="d-help" style="background:rgba(127,232,255,.1)"></div>
       <div class="stack" style="max-width:none">
-        <button class="btn primary" id="d-retry" data-ui>Try again</button>
         <button class="btn sm aqua hide" id="d-calm" data-ui></button>
         <button class="btn sm aqua hide" id="d-boost" data-ui></button>
+        <button class="btn primary" id="d-retry" data-ui>Try again</button>
         <button class="btn sm" id="d-map" data-ui>Depths</button>
       </div></div>`);
 
@@ -139,7 +139,7 @@ export function createUI(h) {
   let mapSel = 1;
   const api = {
     root, refs: R,
-    show(id) { for (const k in screens) screens[k].classList.toggle('hide', k !== id); current = id; if (id === 'offer') offerShownAt = performance.now(); if (id && id !== 'offer') { clearTimeout(hintTimer); clearTimeout(capTimer); R.hint.classList.remove('on'); R.cap.classList.remove('on'); } },
+    show(id) { for (const k in screens) screens[k].classList.toggle('hide', k !== id); current = id; if (id === 'offer') { offerShownAt = performance.now(); clearTimeout(hintTimer); R.hint.classList.remove('on'); } if (id && id !== 'offer') { clearTimeout(hintTimer); clearTimeout(capTimer); R.hint.classList.remove('on'); R.cap.classList.remove('on'); } },
     overlay(id, on) { screens[id].classList.toggle('hide', !on); },
     get current() { return current; },
     hud(on) { R.hud.classList.toggle('hide', !on); },
@@ -190,8 +190,8 @@ export function createUI(h) {
     caption(text, who = 'dennis', secs = 0) {
       clearTimeout(capTimer); if (!text) { R.cap.classList.remove('on'); return; }
       R.capB.innerHTML = `<span class="who">${who === 'dennis' ? 'Dennis' : 'Tip'}</span>${esc(text)}`;
-      R.cap.classList.toggle('tip', who !== 'dennis'); R.cap.classList.add('on');
-      capTimer = setTimeout(() => R.cap.classList.remove('on'), (secs || Math.max(3.4, text.length * 0.07)) * 1000);
+      R.cap.classList.toggle('ctip', who !== 'dennis'); R.cap.classList.add('on');
+      capTimer = setTimeout(() => R.cap.classList.remove('on'), Math.max(secs || 0, 4.8, text.length * 0.075) * 1000);
     },
     hint(text, sub = '', secs = 2.6) { clearTimeout(hintTimer); if (!text) { R.hint.classList.remove('on'); return; } R.hint.innerHTML = `${esc(text)}${sub ? `<small>${esc(sub)}</small>` : ''}`; R.hint.classList.add('on'); hintTimer = setTimeout(() => R.hint.classList.remove('on'), secs * 1000); },
 
@@ -203,7 +203,7 @@ export function createUI(h) {
         const kind = d.mode === 'mama' || d.mode === 'chorus' ? 'boss' : d.mode === 'hearth' ? 'fin' : '';
         const sub = d.mode === 'mama' ? 'Boss: Mama Bloom' : d.mode === 'chorus' ? 'Boss: The Choir' : d.mode === 'hearth' ? 'The finale' : `${d.dur} seconds`;
         const b = make(`<button class="dep ${locked ? 'lock' : ''} ${kind} ${d.n === mapSel ? 'sel' : ''}" data-n="${d.n}" data-ui><span class="n">${d.n}</span><span class="t"><b>${esc(d.name)}</b><span>${d.meters} m · ${sub}</span></span><span class="s">${locked ? icon('lock') : cleared ? icon('star') : ''}</span></button>`);
-        b.addEventListener('click', () => { if (locked) { h.cue('back'); return; } mapSel = d.n; list.querySelectorAll('.dep').forEach((x) => x.classList.toggle('sel', x === b)); });
+        b.addEventListener('click', () => { if (locked) { h.cue('back'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); const nt = $('#m-note'); nt.textContent = `Clear depth ${d.n - 1} to open this one`; nt.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => nt.classList.remove('on'), 2400); return; } mapSel = d.n; list.querySelectorAll('.dep').forEach((x) => x.classList.toggle('sel', x === b)); });
         list.appendChild(b);
       }
       requestAnimationFrame(() => { const el = list.querySelector('.sel'); if (el) el.scrollIntoView({ block: 'center' }); });

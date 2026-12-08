@@ -107,7 +107,7 @@ export const HELP = {
 
 export const CREDITS = [
   ['Fathom', 'a one-prompt game'],
-  ['Design, code, art, music', 'Claude (Sonnet 5.5), all generated in code'],
+  ['Design, code, art, music', 'Claude, all generated in code'],
   ['Plink', 'the smallest light'],
   ['Dennis', 'the barnacle, who did not have to be here'],
   ['Engine', 'Three.js, Vite'],

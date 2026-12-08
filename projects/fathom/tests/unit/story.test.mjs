@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -5,7 +6,7 @@ import { BEATS, PLANTS, DEATH_TIPS, byWhen } from '../../src/content/story.js';
 import { DEPTHS } from '../../src/logic/depths.js';
 
 test('story lint passes: plants paid, named things on screen, lines short', () => {
-  const r = spawnSync('node', ['scripts/lint-story.mjs'], { encoding: 'utf8' });
+  const r = spawnSync('node', [fileURLToPath(new URL('../../scripts/lint-story.mjs', import.meta.url))], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 

@@ -58,16 +58,16 @@ damage grows ~58× across the dive (2.5 → 145 nominal DPS), so HP had to grow 
 | Bot | What it is | Target (first try, Assist off) | Measured (32 dives) |
 |---|---|---|---|
 | **kiter** | skilled: perfect information, potential-field dodging, soothes on purpose, picks like *Surprise me* | every depth ≥ 85%; ≥ 90% of dives finish | 88–100%; 31/32 finish |
-| **human** | sloppy: decides every 0.25–0.4 s, ±25° of noise, 13% blunders toward the nearest enemy, half-random picks | depths 1–2 ≥ 90%; others ≥ 40%; finale ≥ 30%; mean over 3–12 in 55–85%; ≥ 4 depths under 85%; ≥ 60% finish | 100/100 then 53–91% (mean 70%); 22/32 finish |
+| **human** | sloppy: decides every 0.25–0.4 s, ±25° of noise, 13% blunders toward the nearest enemy, half-random picks | depths 1–2 ≥ 90%; others ≥ 40%; finale ≥ 30%; mean over 3–12 in 55–85%; ≥ 4 depths under 85%; ≥ 60% finish | 100/100 then 50–91% (mean 71%); 22/32 finish |
 | **still** | never moves | ≤ 25% from depth 3 on | 0% |
 | **chase** | swims at the nearest enemy | ≤ 25% from depth 3 on | 0% |
 | **wander** | random walk, sometimes pauses | ≤ 35% from depth 3 on | 0–8% |
-| **human + Relaxed** | | ≥ 70% every depth | 75–100% |
+| **human + Relaxed** | | ≥ 70% every depth | 77–100% (64 seeds; use ≥ 48 seeds for assist rows, 32 is within noise of the line) |
 | **human + Chill** | | ≥ 85% every depth (finale ≥ 70%) | 88–100% |
 
 Depths 1–2 are the tutorial: standing still survives them (the sim says so), by design.
 
-**Assist.** *Relaxed* runs the enemy world at 78% time (spawn clock, speed, telegraphs, glow-ball flight), gives +2 Glow,
+**Assist.** *Relaxed* runs the enemy world at 74% time (spawn clock, speed, telegraphs, glow-ball flight), gives +2 Glow,
 a 20% faster soothe and a bigger mote magnet; *Chill* runs it at 58%, +4 Glow, soothe ×0.65. **Plink always swims at full
 speed.** Nothing is removed from the game.
 
