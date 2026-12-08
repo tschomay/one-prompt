@@ -375,3 +375,9 @@ before building**, and kept every other rule. That produced two process changes 
   changed (see the build log). Say who built it as "Claude".
 - **Vercel names:** `fathom.vercel.app` was taken, so the live domain is `fathom-rho-nine.vercel.app`. Read the
   project's domains before writing the arcade URL (same lesson as Makeweight and Best in Show).
+- **Every push to the repo builds every Git-connected game project.** While Fathom was being built, another
+  session's branch (a different game) was pushed, and Vercel built it inside the brand-new `fathom` project:
+  an `ERROR` deployment, and because it was that project's first, it was marked *production*. It was harmless
+  (the real production deploy at the merge replaced it and took the alias), but it means a freshly created
+  project's history can open with someone else's failed build. Create the project late (just before the merge),
+  and read `list_deployments` by commit sha, not by position.
