@@ -227,6 +227,28 @@ body {
   box-shadow: inset 0 0 0 2px rgba(255, 122, 61, 0.5);
 }
 
+/* The counters' captions use the design's own words: lumps (hits Wedge can take), slip (sling charges). */
+.pip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pip-group:first-child {
+  align-items: flex-start;
+}
+
+.pip-group:last-child {
+  align-items: flex-end;
+}
+
+.pip-cap {
+  font-size: calc(11px * var(--cap));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(241, 228, 204, 0.72);
+}
+
 .boss {
   position: absolute;
   top: calc(var(--safe-top) + 92px);

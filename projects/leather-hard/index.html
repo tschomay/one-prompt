@@ -16,8 +16,14 @@
       <div id="hud-top" class="hud-top">
         <div class="room-label"><span id="room-id"></span><span id="room-title"></span></div>
         <div class="pips-row">
-          <div id="lumps" class="pips" role="img" aria-label="Lumps"></div>
-          <div id="slips" class="pips slip" role="img" aria-label="Slip charges"></div>
+          <div class="pip-group">
+            <div id="lumps" class="pips" role="img" aria-label="Lumps"></div>
+            <span class="pip-cap">lumps</span>
+          </div>
+          <div class="pip-group">
+            <div id="slips" class="pips slip" role="img" aria-label="Slip charges"></div>
+            <span class="pip-cap">slip</span>
+          </div>
         </div>
       </div>
       <div id="boss" class="boss" hidden>

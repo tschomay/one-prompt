@@ -14,6 +14,7 @@ suite runs on both emulated phones with `npm run test:e2e`, or one device at a t
 | First frame | suite, unthrottled | 408–477 ms across the runs; budget 5 s. The 4G with 4× CPU throttle has not been run |
 | Frame rate | suite, software GL | 28–37 fps; reported, not judged (a phone is the real test) |
 | Screenshots | `tests/e2e/shots/<device>/` | seven per device, written by the suite's runs |
+| Playtest, self-run | `tests/e2e/playtest.cjs` | room 1-1 played with real taps; the other rooms opened through the test hook; 0 page errors. Findings below |
 
 ## The 21 checks
 
@@ -59,3 +60,24 @@ Each check runs in a fresh browser context on the device's own pixel ratio, so s
 - **Real audio.** The sound check counts audio contexts. It does not listen to the output.
 - **A real finger for flicks.** Taps and the pull are real input. The flick is page-dispatched pointer events.
 - **The throttled first frame.** The design's budget is "under 5 s on 4G". The 4G run with 4× CPU throttling has not been done.
+
+## Playtest (self-run)
+
+The builder ran this playtest, not an independent reviewer, so it is not a fresh-eyes playtest in the strict sense.
+`tests/e2e/playtest.cjs` plays room 1-1 with real input: it taps through the opening lines, squishes the three slumps
+by tapping them, flicks a dodge, holds a real touch pull for the aim preview, and walks onto the exit once it opens.
+It then reads the card, opens room 1-2 with a hint at tier 3, and shows the pause menu and settings. Last, it starts
+the boss rooms 1-B and 2-B. Its screenshots are in `tests/e2e/playtest/`.
+
+What it found, and what changed:
+
+- **Fixed.** The HUD counters had no words: three cream dots and three teal dots, and nothing said what they counted.
+  They now carry captions, "lumps" and "slip", in the design's own terms. The suite passes on both devices after the change.
+- **Checked, and right.** The title reads at a glance. The opening line has its caption and "Tap to continue". The exit
+  is dark while the slumps live and glows teal once it opens. The pull shows its aim line. The card says "Cleared" and
+  "Up next". The tier-3 hint reads clearly. The pause menu is plain. The settings note about the checkpoint is true: a
+  Damp cloth change rebuilds the room at its last checkpoint.
+- **Noted, not changed.** In 2-B the Vera Vase starts partly behind a shelf block. Its wind-up arc still reads, but its
+  body is half hidden. Fixing it means moving the room or the camera, which is a level question for a later pass.
+- **Not covered.** Only room 1-1 was played through with taps. The other rooms were reached through the test hook, and
+  the finale and credits are covered by the suite's own runs. Nobody has listened to the sound yet.
