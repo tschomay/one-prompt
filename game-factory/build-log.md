@@ -26,7 +26,7 @@ Where the numbers come from:
 | 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | 7 h 50 m to dev link (≈ 4 h 30 m active; ≈ 3 h 20 m usage-limit pause) | $20.70 at dev link (worker epoch 2: lower bound) | 1 (the prompt) | Shipped 2026-12-06 (merged to `main` on the user's request); playtest verdict pending |
 | 3 | Build *The Last Night at the Halfway Hotel* | 2026-12-06 | claude-opus-5-5 · medium | ≈ 5 h 55 m (≈ 2 h 15 m active + ≈ 3 h 40 m container-restart pause) | not reported by the session API | 1 (prompt v2 + process change) | Live with Playtest badge: https://halfway-hotel.vercel.app |
 | 6 | Build *Fathom* (action; first real-time game) | 2026-12-08 | model id left out of repo files · xhigh | ≈ 10 h 45 m (≈ 2 h 30 m active + ≈ 8 h 20 m idle stall) | $15.55 (worker epoch 2: lower bound) | 3 (the prompt, the idea pick, "Try again") | Live with Playtest badge: https://fathom-rho-nine.vercel.app |
-| 7 | Build *Leather Hard* | 2026-12-08 | not recorded · max | in progress | not yet | 1 (the prompt) | in progress |
+| 7 | Build *Leather Hard* (action, one-thumb, claymation) | 2026-12-08 | not recorded · max | ≈ 10 h 50 m (≈ 2 h 25 m active + ≈ 8 h 23 m idle gap) | $8.15 (session record last updated 11:45 UTC; worker epoch 2, so a lower bound) | 1 (the prompt) | Live (playtest): https://leather-hard.vercel.app · arcade card 7 with the Playtest badge |
 
 ---
 
@@ -271,12 +271,15 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 | Field | Value |
 |---|---|
 | Session | `session_018LjyqAxJkZe3K4YAaTDNxB` (origin: android) |
-| Branch | `ccr-7097d739-xf16j8` → merged to `main` · not yet |
+| Branch | `ccr-7097d739-xf16j8` → merged to `main` 2026-12-08 at `e6b1bb5` (a merge with Fathom's `main`); the log commit after it was fast-forwarded to `main` too · `status: playtest` |
 | Model / effort / permissions | not recorded in this entry, because the session's model name stays out of files pushed to the repo · `max` · auto |
 | Prompt | "Can I get an action game with a claymation style? Other rules for development still hold." |
 | Prompt sent | 2026-12-08 01:16 UTC (session created 01:16:46) |
-| Wall time | in progress · user messages during the build: 1 |
-| Cost / tokens | in progress (read again at the report) |
+| Final report sent | ≈ 12:05 UTC |
+| Wall time | ≈ 10 h 50 m (01:16 → ≈ 12:05), of which ≈ 8 h 23 m was the idle gap (03:22 → 11:45). **Active ≈ 2 h 25 m**. User messages during the build: 1 (the prompt) |
+| Cost / tokens (reported) | $8.15 · in 18,391 · out 1,315,592 · cache read 62.9 M · cache write 1.91 M · worker epoch 2 (the session record was last updated at 11:45 UTC, so this is a lower bound) |
+| Peak context / compactions | 150 k of 400 k at the last record / at least 1 (the context was summarised once before the 11:45 resume) |
+| Dev link / user approved ship | none: ships straight to production with the Playtest badge (process v4). The merge to `main` followed the factory's standing rule (fast-forward or normal merge only) |
 | Subagents | none. This harness starts subagents only when the user asks, and the user did not. The fresh-eyes playtest therefore ran in the session, with a written plan, and is labelled self-run in the testing doc. Brief step 5 asks for a subagent, so this is a deviation |
 
 **Phase timeline** (commit times from `git log --date=iso-strict`; "took" is since the previous commit)
@@ -292,7 +295,13 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 | 5. Testing doc; design and ADR brought up to the build | `4325fe5` | 03:14 | 2 min |
 | 6. Self-run playtest; HUD captions added after it | `dc725ca` | 03:22 | 8 min |
 | — idle gap: no commits or messages from this session (cause not recorded) | — | 03:22 → 11:45 | ≈ 8 h 23 m |
-| 7. Register: arcade card and thumbnail, catalog, registry, lessons, brief v5, length note in design.md; Vercel project created | (this commit) | — | since the resume at 11:45 |
+| 7. Register: arcade card and thumbnail, catalog, registry, lessons, brief v5, length note in design.md; Vercel project created | `573567e` | 11:49 | ≈ 5 m after the resume |
+| 8. Merge `main` (Fathom) into the branch: five shared files conflicted and were rebuilt with both games kept; production builds of `leather-hard` and `one-prompt-arcade` from `e6b1bb5` (both created 11:55:53, both READY); fast-forward to `main`; live checks on the production game (iPhone 13 and Pixel 7: HTTP 200, title in 1.4 s and 0.8 s, 3 dialogue taps, room 1-1 starts, HUD labels present, 0 errors) and on the arcade card (class `playtest`, Playtest badge, note, link, thumbnail 390 × 425) | `e6b1bb5` | 11:55 | 6 m for the merge and push; ≈ 10 m for the live checks |
+| 9. Build-log entry finalised; pushed to the session branch, then fast-forwarded to `main` | (this commit) | ≈ 12:05 | ≈ 10 m |
+<!-- timeline:leather-hard -->
 
-**What cost the most time so far:** the render and UI work stayed uncommitted for about an hour, so
-the phase commits came late. Commit each subsystem once its tests pass, not at the end of the phase.
+**Outcome:** 4 shelves · 16 rooms (12 rooms, three boss rooms, the kiln finale) · unit tests 50/50 · e2e 21/21 on iPhone 13 and Pixel 7 · the good bot clears all 16 rooms in about 110 game-seconds, against the brief's 30–45 minutes; the arcade card says 15–20 minutes, an untimed human estimate (see `projects/leather-hard/docs/design.md` § Length) · tap precision checked on all 952 tiles (worst miss 0.000) · frame rate 28–37 fps on software GL only · production: 0 page errors on both phones; the arcade card shows the Playtest badge and the not-yet-cleared note.
+
+**What cost the most time, and what would have saved it:** the input checks. Real flicks took 200–600 ms, so the swipe checks read as pulls, and the five-tap walk check failed four times in five (a tap beside a slump counted as an attack, and a slump touching Wedge knocked it off its route). Driving the gesture checks with page PointerEvents inside the game's own time windows, and checking route segments against the live state, would have saved most of phase 4 (33 min). The idle stall (03:22 → 11:45, cause not recorded; worker epoch 2 makes a restart likely, unconfirmed) cost the most wall time. Last, the five shared files conflicted with Fathom, which merged to `main` at 11:42 UTC while this branch was being registered; the lesson "re-check the catalog at merge time" in `lessons.md` covers it.
+
+**Playtest (self-run, not by the user):** a self-run playtest on room 1-1 with real taps, a real touch pull and a flick, plus 12 screenshots (`projects/leather-hard/tests/e2e/playtest/`). It found the unlabelled HUD counters, which now have captions. The Vera Vase occlusion is noted and unchanged; see `projects/leather-hard/docs/testing.md`. **Playtest (user):** pending. The badge stays until the user clears the game.
