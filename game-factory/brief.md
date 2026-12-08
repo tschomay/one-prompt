@@ -80,7 +80,7 @@ dialogue names exists on screen and is what the player touches. Lint it (lessons
 **[v5]** Commit each subsystem as soon as its tests pass, not only at phase end. Uncommitted work makes the build-log timeline useless for comparing builds.
 Follow this repo's AGENTS.md: the project lives in projects/<name>/, is registered in
 projects/README.md, and has a README, docs/, and ADRs for big decisions.
-1. Concept: Step 0 above. **[v2]** Add a uniqueness table against every game in `catalog.md`.
+1. Concept: Step 0 above. **[v2]** Add a uniqueness table against every game in `catalog.md`. **[v5]** Re-check that table at merge time: another session can merge a game in the meantime, so compare against the catalog and registry on `main` just before you merge.
 2. Narrative and systems design: author the story with the Story Package discipline from
    tschomay/axiom-weaver (fabula, syuzhet, plants/payoffs, player-knowledge ledger), adapted
    to the genre. All text is pre-written and baked into the build, with no runtime AI calls.
@@ -92,7 +92,7 @@ projects/README.md, and has a README, docs/, and ADRs for big decisions.
 3. Vertical slice: one chapter, level or run fully polished (art, audio, UI, feel) before the
    rest. Screenshot it at phone size, critique it honestly, and raise the bar if it isn't
    stunning. **[v2/v3]** Every quality tier; the protagonist is the highest-contrast object
-   (check a greyscale screenshot).
+   (check a greyscale screenshot). **[v5]** Run a 'what is dangerous' check in the art pass: at the hardest level, one frame should show which things the player would flee from. Friend and foe differ by shape, not only colour, and scenery stays out of the hazard hues.
 4. Full build: all content, the story, menus, save system.
 5. Testing: Playwright with phone emulation. An automated playthrough bot that completes the
    game through the same input path a player uses; no console errors; fps and payload budget

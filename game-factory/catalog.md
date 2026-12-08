@@ -9,7 +9,7 @@ For each axis below, a new game must be **different** from every game in the cat
 
 | Axis | Must differ | Notes |
 |---|---|---|
-| **Genre** (v4) | prefer | Games #1–#2 are *puzzle adventure* (A); #3 is *mystery* (D). Pick an untaken genre from the brief's menu unless the pitch argues why a taken one is better. |
+| **Genre** (v4) | prefer | Games #1–#2 are *puzzle adventure* (A); #3 is *mystery* (D); #4 is *tower defense* (E); #5 is *cozy sim* (C); #6 is *one-thumb arcade* (H). Pick an untaken genre from the brief's menu unless the pitch argues why a taken one is better. |
 | **Core mechanic / verb** | yes | Not a reskin: "move a global light source" and "move a global water level" are the same shape (one slider controls the world). Change *what the player manipulates* and *how that changes the board*. |
 | **Input shape** | yes | The primary gesture pattern (e.g. "horizontal drag scrubs a global parameter + tap a tile to walk"). One-thumb is fixed; within that, find a different interaction. |
 | **Puzzle structure** | yes | Grid walk-to-goal, sliding, routing, sequencing, sorting, construction, stealth-ish line of sight (no timing!), logic deduction… pick a different family or a clearly different twist on it. |
@@ -245,13 +245,64 @@ From `projects/best-in-show/docs/pitch.md`:
 
 ---
 
-## 6. *Leather Hard*
+## 6. Fathom
+
+- **Folder:** [`projects/fathom/`](../projects/fathom/) · **Play:** <https://fathom-rho-nine.vercel.app>
+  (`fathom.vercel.app` was taken) · built 2026-12-08 from brief v4, adapted for action · shipped with
+  the **Playtest** badge. The first **real-time** game, and the first built from a user's genre request
+  ("action, not puzzle; nothing to read or think about") with a pick-list of four ideas before building.
+- **Logline:** Plink, a glowfish the size of a thumb, dives twelve depths to relight the Hearth. Drag
+  anywhere to swim; your light fires on its own; hold still and Plink gathers a calming pulse.
+- **Genre:** H, one-thumb arcade (a survivor-like), with an assist mode that slows the *sea*, not the player.
+- **Core mechanic / verb:** *swim, and stop.* Dodge a swarm; stillness (≥ 0.22 s) charges a *Soothe* pulse
+  that shoves and calms everything near. Collect motes for three-card upgrade picks (nine upgrades, one
+  build per dive). The finale is the verb turned around: hold still beside a cold ember to light it.
+- **Input shape:** hold + drag anywhere is a floating stick; lifting or holding still charges the pulse. No
+  taps on targets while playing; one 56 px pause button on the dominant-hand corner.
+- **Structure:** real-time arena survival, twelve depths of 60–110 s, two bosses (Mama Bloom, the Choir),
+  a finale; a persistent build; difficulty set by bots (five policies) and a coordinate-descent tuner, not a
+  solver.
+- **Protagonist & cast:** Plink (glowfish; no gendered pronoun); Dennis (a barnacle stuck to Plink's side,
+  the narrator, anxious and dry); the Bloom (jellyfish, and their bad-dream queen, Mama Bloom); the Choir;
+  the Hush (the sleeper curled round the Hearth).
+- **Story premise & theme:** the sea's lights went out because something cold was trying to sleep.
+  Courage is sometimes standing still. Ending: you hold still and light the Hearth; the dark was only cold.
+  One caption at a time, ~90 characters at most.
+- **Setting:** the open deep sea from the sunlit surface to the trench; twelve depths in six palettes.
+- **Art style & palette:** bioluminescent glow on blue-black. Your own light pool is both the HP and the
+  lamp (low Glow shrinks it). Additive billboards for halos, bolts and motes; instanced creatures; a flat
+  decal layer; an inverted-hull outline on Plink. No post-processing, no float targets.
+- **Camera:** tilted top-down at 64°, follows Plink, framed to the phone's width, never rotates (the first
+  moving camera in the catalog).
+- **Music & sound:** glassy detuned synth pads that sink with depth, a sonar-ping arpeggio motif, bubble-pop
+  SFX, a sub heartbeat tied to danger; it thins to a drone when you hold still. Every cue has a visual twin;
+  audio is off until the player turns it on.
+- **Signature elements now taken:** a survivor-like swarm shooter; auto-fire; a glowing protagonist whose
+  light is its HP; stillness as a power; deep-sea creatures (glowfish, jellyfish, barnacle); a narrator who
+  is physically attached to the hero; a final act that is *doing nothing on purpose*; slowing the world
+  rather than the hero as assist.
+
+### Concepts pitched for game #6 but not built
+
+From `projects/fathom/docs/pitch.md` (shown to the user as a pick-list before building):
+
+- **Needle Drop** (H, sumo shove): drag back from a wind-up robot, release to dash and shove rivals off a
+  spinning record. Not picked: aim-and-release is a precision gesture and rounds are short. Its best idea
+  (the record *is* the music) is worth stealing.
+- **Ghost Town Tumble** (H, roll and grow): a tumbleweed rolls toward the finger and eats what is smaller.
+  Not picked: closer to a toy than an action game; no escalating verb.
+- **Hurry, Sloth** (H, grapple swing): tap to throw a vine, tap again to let go. Not picked: pure timing;
+  assist would have to do the swinging.
+
+---
+
+## 7. *Leather Hard*
 
 - **Folder:** [`projects/leather-hard/`](../projects/leather-hard/) · **Play:**
   <https://leather-hard.vercel.app> · built 2026-12-08 from brief v4 · shipped with the **Playtest** badge.
 - **Logline:** On firing day at a pottery studio, everything on the drying rack is about to be set forever.
   Wedge, a soft unfinished figure, has until the kiln door shuts to decide its shape.
-- **Genre:** H, one-thumb arcade, with the Damp cloth assist.
+- **Genre:** H, one-thumb arcade, with the Damp cloth assist. Shared with *Fathom* (#6), which was built in parallel and merged first; see the comparison below.
 - **Core mechanic / verb:** re-wet what has set. Thrown slip softens dry clay for a few seconds, so Wedge can
   squish it. Soft slumps squish on a tap, dry bisque only while wet, and wooden ribs never. Twists: the kiln's heat
   cycle on hot shelves, glaze that keeps Wedge sliding, wheels that push it, and bosses that stay dry until splashed.
@@ -276,7 +327,11 @@ From `projects/best-in-show/docs/pitch.md`:
   (greenware, bisque, slip, firing) as the world's language; a firing countdown as a character; telegraphs built on
   anticipation; a player-performed ending by finger-sculpting; the 7/8 wedging groove.
 
-### Concepts pitched for game #6 but not built
+### Against *Fathom* (#6, built in parallel, same genre)
+
+Shared: the genre (H, one-thumb arcade), real-time play, bosses, bot-measured difficulty, and a camera that follows the hero. Different on every other must-differ axis. The verb: re-wet clay with slip and squish, versus swim and stop with an auto-firing light. The input: tap to walk, tap to squish, swipe to dodge, pull to sling, versus a floating drag stick with no taps on targets. The structure: authored rooms with exits, versus an endless arena with an upgrade draft. The cast and story: clay figures in a pottery studio, versus a glowfish with a barnacle narrator stuck to its side in the deep sea. The art: matte clay on warm browns, versus bioluminescence on blue-black. The music: a 7/8 wedging groove, versus sonar pings over pads. Both use the assist to give the player room, by different means: longer per-enemy telegraphs and more lumps here, a slower enemy world there. The cameras differ in angle (46° here, 64° there) and in framing.
+
+### Concepts pitched for game #7 but not built
 
 From `projects/leather-hard/docs/pitch.md`:
 
