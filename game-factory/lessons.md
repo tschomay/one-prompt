@@ -322,3 +322,56 @@ The same day the user replaced the puzzle-adventure-only prompt with a **genre m
 - **Container restarts lose background agent notifications**, but the subagent's transcript survives
   under `~/.claude/projects/…/subagents/`. Read its final `SubagentHandback` from there rather than
   re-running it.
+
+---
+
+# Game #6: *Fathom* (one-thumb arcade, action; first real-time game)
+
+The user asked for an **action** game ("I don't want to have to read a lot or think a lot"), asked for **options
+before building**, and kept every other rule. That produced two process changes worth keeping.
+
+## What worked
+
+- **Put a pick-list in front of the user before building when the genre is theirs to choose.** Four options, one
+  line each, a recommendation first. One answer settled the genre, the verb and the look, and the pitch doc keeps the three
+  unpicked ideas (Needle Drop, Ghost Town Tumble, Hurry Sloth) for later.
+- **Keep the simulation pure and fixed-step, then let bots be the test oracle.** Real-time games cannot be solved,
+  but a skilled bot, a sloppy bot and three "does nothing useful" controls turn difficulty into numbers
+  (`verify-balance.mjs`) and a coordinate-descent tuner set the per-depth knobs. Assist is a *time scale on the
+  enemy world*, so it is one multiplier in the sim and the player keeps full speed.
+- **Drive the real page with real touch.** CDP `Input.dispatchTouchEvent` plus a bot that reads the sim only to pick a
+  direction exercised the floating stick, tap priority, auto-pause and upgrade cards exactly as a thumb does. It
+  cleared depths 1–3, both bosses and the finale on both phone profiles.
+- **Freeze the build before testing it.** The e2e suite copies `dist/` to a temp dir and serves that; a rebuild in
+  the middle of a 4-minute run no longer changes what is being tested.
+- **Author colours in sRGB and light them in linear** (`toLin()` in the shader, `finish()` at the end). The first
+  render was washed-out pastel and the fix was one conversion, not a palette redesign. Check a greyscale
+  screenshot for the hero's contrast at every depth.
+- **A fresh-eyes playtester agent with no code access** found things the bots never would: the enemy's projectile
+  had the same white core as Plink's bolts; the reef scenery was the same orange-pink as the enemies; depth 1
+  could be cleared without touching the screen, so the player met the first real difficulty step with no idea
+  what the sparkles were; the death card's *Try again* moved up the screen after each death, so a re-tap landed on
+  a different button.
+
+## What to do differently
+
+- **Friend and foe differ by shape, not only by colour.** Hostile shots are now hollow rings with a dim core; the
+  hero's bolts are small solid dots. Scenery is muted toward the water colour so no prop shares a hue with
+  anything that can hurt you. **[v5]** Put a "what is dangerous" check in the art pass: one frame at the hardest
+  depth, ask which things you would flee from.
+- **Anchor the primary action.** Variable help rows go *above* *Try again*, which always sits in the same place.
+- **Give the player a breath** after a card pick or a resume: 1.2 s of invulnerability. A pause that returns you
+  into the swarm at 1 Glow reads as a trick.
+- **CSS class collisions are bugs that look like design.** A `.tip` modifier on the caption collided with the death
+  tip box and painted a second translucent plate behind every tip. Prefix modifier classes (`ctip`). The same
+  family: two elements with `id="pause"` collapsed the pause sheet to 56 px. Test for duplicate ids.
+- **Tuner knobs must scale with the player's power.** Player damage grew ~58× across the dive, so enemy HP had to
+  grow ~10×; a flat HP curve made depth 6 trivial and depth 9 impossible.
+- **Balance checks on assist rows are noisy at 24–32 seeds** (±8 points on a boss depth). Use 64 for those rows
+  and say so in the doc; Relaxed went from 0.78 to 0.74 enemy time once the larger sample showed the Choir at 69%.
+- **Run long tuners and the e2e suites in the background** with an `until grep -q DONE file; do sleep 5; done`
+  wait; a plain `sleep` chain is refused by the tool and a foreground run blocks the whole session.
+- **Do not put the model's name in repo files.** The credits line and the build-log entry used it; both were
+  changed (see the build log). Say who built it as "Claude".
+- **Vercel names:** `fathom.vercel.app` was taken, so the live domain is `fathom-rho-nine.vercel.app`. Read the
+  project's domains before writing the arcade URL (same lesson as Makeweight and Best in Show).

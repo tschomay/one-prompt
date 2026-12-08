@@ -99,5 +99,25 @@
     "genre": "cozy sim",
     "status": "playtest",
     "unit": "seasons"
+  },
+  {
+    "id": "fathom",
+    "number": 6,
+    "title": "Fathom",
+    "logline": "The sea's lights went out. You are the last glowfish, with a barnacle stuck to your side. Drag to swim, let your light fire itself, and hold still to calm the swarm.",
+    "url": "https://fathom-rho-nine.vercel.app",
+    "thumb": "thumbs/fathom.jpg",
+    "accent": "#ff9a86",
+    "chapters": 12,
+    "minutes": "30–45",
+    "built": "2026-12-08",
+    "tags": [
+      "survive the swarm",
+      "deep-sea glow",
+      "stillness as power"
+    ],
+    "genre": "one-thumb arcade",
+    "status": "playtest",
+    "unit": "depths"
   }
 ]
