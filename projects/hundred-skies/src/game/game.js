@@ -54,6 +54,7 @@ export class Game {
     this.debug = this.params.get('debug') === '1';
     // test hook: ?bot=skilled lets a bot fly (screenshots only; the e2e suite drives real touches)
     if (this.params.get('bot')) this.bot = makeBot(this.params.get('bot'), 1);
+    this.tscale = Math.max(1, +this.params.get('tscale') || 1);   // test hook: slow the world for touch-driven bots
     window.__hs = this;
     const jump = +this.params.get('sky');
     if (jump >= 1 && jump <= 100) this.startSky(jump);
@@ -83,7 +84,7 @@ export class Game {
 
   // ---------- the loop ----------
   frame(now) {
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const dt = Math.min(0.1, (now - this.last) / 1000) / this.tscale;
     this.last = now;
     this.frames++;
     if (this.state === 'play' && this.sim) {
@@ -210,7 +211,7 @@ export class Game {
     const tabs = ACTS.map((A, i) => `<button class="btn ${i === a ? 'sel' : ''} ${i * 10 + 1 > f ? 'locked' : ''}" data-a="map" data-v="${i}" aria-label="Act ${i + 1}">${i + 1}</button>`).join('');
     let cells = '';
     for (let i = 1; i <= 10; i++) {
-      const id = a * 10 + i, m = stageMeta(id), s = this.save.stars[id] || 0, open = id <= f;
+      const id = a * 10 + i, m = stageMeta(id), s = this.save.stars[id] || 0, open = id <= f || s > 0;
       const mini = [0, 1, 2].map((k) => `<i class="${k < s ? 'on' : ''}"></i>`).join('');
       cells += `<button class="btn sky ${m.type} ${open ? '' : 'locked'} ${id === f ? 'next' : ''}" ${open ? `data-a="sky" data-v="${id}"` : 'disabled'}>
         <span>${id}. ${esc(skyTitle(id))}</span><small>${m.type === 'boss' ? 'boss' : m.type === 'mid' ? 'mid-boss' : ''}</small><span class="mini">${mini}</span></button>`;
@@ -233,6 +234,7 @@ export class Game {
     this.setScreen(`
       <div class="screen settings">
         <h2>Settings</h2>
+        <div class="setlist">
         ${row('Sound', 'Nothing in the game needs it', seg('sound', [['1', 'On'], ['0', 'Off']]))}
         ${row('Music', '', seg('music', [['1', 'On'], ['0', 'Off']]))}
         ${row('Effects', '', seg('sfx', [['1', 'On'], ['0', 'Off']]))}
@@ -242,6 +244,7 @@ export class Game {
         ${row('Captions', '', seg('captions', [['s', 'S'], ['m', 'M'], ['l', 'L']]))}
         ${row('Reduced motion', 'No shake or flashes', seg('reducedMotion', [['0', 'Off'], ['1', 'On']]))}
         ${row('Graphics', `Now: ${this.tier}`, seg('graphics', [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Med'], ['high', 'High']]))}
+        </div>
         <button class="btn primary" data-a="back">Done</button>
       </div>`);
   }
@@ -328,7 +331,9 @@ export class Game {
     }
     h.caught.textContent = s.caught;
     h.tail.style.width = Math.min(100, (tailLength(s) / 700) * 100) + '%';
-    h.quota.innerHTML = s.caught >= s.stage.quota ? '★ caught enough' : `<span class="lbl">★ catch</span>${s.stage.quota}`;
+    const need = s.stage.need || 0;
+    h.quota.innerHTML = s.caught < need ? `<span class="lbl">catch</span>${need}<span class="lbl" style="margin:0 0 0 5px">to clear</span>`
+      : s.caught >= s.stage.quota ? '★ caught enough' : `<span class="lbl">★ catch</span>${s.stage.quota}`;
     const b = s.boss;
     if (b && b.alive) {
       h.bossWrap.style.display = '';
@@ -360,6 +365,7 @@ export class Game {
   say(key) {
     if (key.startsWith('boss.')) { const L = STORY.BOSS_LINES[key.slice(5)]; if (L) this.caption(L.intro, 'boss'); }
     else if (key === 'razorline.cut') this.caption(STORY.BOSS_LINES.razorline.cut, 'boss');
+    else if (key === 'encore') this.caption(STORY.TIPS.encore, 'tip');
   }
 
   endSky(won) {
@@ -481,6 +487,42 @@ export class Game {
     this.state = 'ending-tied';
     const total = STORY.ENDING_TIED.reduce((a, l) => a + this.capDur(l.text), 0);
     setTimeout(() => { this.sim = null; this.showCredits(); }, total * 1000 + 600);
+  }
+
+  // ---------- test hooks (the e2e suite reads these; it steers only with real touches) ----------
+  testState() {
+    const s = this.sim, info = this.renderer.gl.info.render;
+    let gpu = '';
+    try { const gl = this.renderer.gl.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info'); gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch { /* */ }
+    return {
+      state: this.state, sky: this.skyId, frames: this.frames, tier: this.tier, calls: info.calls, tris: info.triangles, gpu,
+      t: s ? s.t : 0, x: s ? s.kite.x : 0, y: s ? s.kite.y : 0, hearts: s ? s.kite.hearts : 0, maxHearts: s ? s.kite.maxHearts : 0,
+      bullets: s ? s.bullets.n : 0, caught: s ? s.caught : 0, loops: s ? s.loops : 0, won: s ? s.won : false, assist: s ? s.assist.id : null,
+      inp: this.input.active ? { fx: this.input.fx, fy: this.input.fy, kx: this.input.kx, ky: this.input.ky, s: this.renderer.unitsPerPx * this.input.speed } : null,
+      caption: this.layers.captions.textContent,
+    };
+  }
+  // where the skilled bot would like the kite to be (null = stay)
+  botWant() {
+    if (!this.sim || this.state !== 'play') return null;
+    if (!this.tbot || this.tbotSim !== this.sim) { this.tbot = makeBot('skilled', 7); this.tbotSim = this.sim; }
+    const w = this.tbot(this.sim);
+    return w ? { x: w.x, y: w.y } : null;
+  }
+  // run the sim ahead with the bot (no rendering), for screenshots deep into a sky
+  skip(seconds, god = true) {
+    if (!this.sim) return;
+    if (god) this.sim.kite.inv = 1e9;
+    const bot = makeBot('skilled', 3);
+    const end = this.sim.t + seconds;
+    while (this.sim.t < end && this.state === 'play') { step(this.sim, bot(this.sim)); this.handleEvents(this.sim.events); }
+    if (god && this.sim) this.sim.kite.inv = 0.5;
+  }
+  force(won) {
+    const s = this.sim;
+    if (!s || this.state !== 'play') return;
+    if (won) { for (const e of s.enemies) e.alive = false; s.enemies.length = 0; s.spawnQ.length = 0; s.waveIdx = s.stage.waves.length; s.boss = null; }
+    else { s.kite.inv = 0; s.kite.hearts = 1; s.done = true; s.lost = true; s.hurtBy['bullet:0'] = 1; this.handleEvents([{ type: 'lost' }]); }
   }
 
   // ---------- captions (one at a time, at the top, never under the thumb) ----------

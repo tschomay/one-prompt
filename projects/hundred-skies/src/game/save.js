@@ -7,7 +7,9 @@ export const DEFAULT_SETTINGS = {
 export function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-    return { stars: raw.stars || {}, best: raw.best || {}, fails: raw.fails || {}, seenNotes: raw.seenNotes || {}, ended: !!raw.ended, settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) } };
+    // a fresh profile takes reduced motion from the OS
+    const os = { reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
+    return { stars: raw.stars || {}, best: raw.best || {}, fails: raw.fails || {}, seenNotes: raw.seenNotes || {}, ended: !!raw.ended, settings: { ...DEFAULT_SETTINGS, ...os, ...(raw.settings || {}) } };
   } catch { return { stars: {}, best: {}, fails: {}, seenNotes: {}, ended: false, settings: { ...DEFAULT_SETTINGS } }; }
 }
 export function save(state) {

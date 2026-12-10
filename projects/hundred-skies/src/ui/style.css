@@ -110,10 +110,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #f59a7d; tou
 .sky.next { outline: 4px solid var(--gold); }
 
 /* settings */
-.settings { padding: calc(14px + var(--safe-t)) 16px calc(16px + var(--safe-b)); background: var(--paper2); overflow-y: auto; gap: 10px; }
+.settings { padding: calc(12px + var(--safe-t)) 14px calc(14px + var(--safe-b)); background: var(--paper2); gap: 8px; z-index: 5; }
+.settings .setlist { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.settings > .btn { flex: none; }
 .settings h2 { margin: 0 0 4px; }
-.setrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; padding: 6px 8px 6px 14px; min-height: 60px; }
-.setrow .lab { font-size: 16px; font-weight: 700; }
+.setrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; padding: 5px 6px 5px 12px; min-height: 56px; flex: none; }
+.setrow .lab { font-size: 16px; font-weight: 700; min-width: 0; }
 .setrow .lab small { display: block; font-weight: 400; font-size: 12px; opacity: .75; }
 .seg { display: flex; gap: 4px; flex: none; }
 .seg button { min-width: 48px; min-height: 48px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font: inherit; font-weight: 700; font-size: 14px; padding: 0 8px; touch-action: manipulation; }

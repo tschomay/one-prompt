@@ -288,7 +288,7 @@ export class Renderer {
     const pal = home ? HOME_PAL : ACT_PAL[actIdx];
     this.pal = pal;
     const tex = new THREE.CanvasTexture(groundCanvas(pal.ground, actIdx + 1));
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.wrapS = tex.wrapT = THREE.MirroredRepeatWrapping;   // painted grounds are not seamless: mirroring hides every tile edge
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     if (this.groundMat.uniforms.uMap.value) this.groundMat.uniforms.uMap.value.dispose();
@@ -341,6 +341,12 @@ export class Renderer {
     // world units per CSS pixel at the play layer (for the relative drag)
     this.unitsPerPx = needH / h;
     this.viewH = needH;
+  }
+
+  // sim coordinates → CSS pixels (tests and screenshots)
+  project(x, y) {
+    const v = new THREE.Vector3(wx(x), wy(y), 0).project(this.camera);
+    return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight };
   }
 
   // ---------- per-frame ----------

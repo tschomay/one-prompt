@@ -197,15 +197,15 @@ export const KINDS = {
   },
   catwheel: {
     r: 16,
-    init(e, sim, spec) { e.hp = 4; e.d.hy = holdY(sim, spec); e.d.dir = 1; },
+    init(e, sim, spec) { e.hp = 3; e.d.hy = holdY(sim, spec); e.d.dir = 1; },
     update(e, sim, dt) {
       e.ang += dt * 9 * e.d.dir;
       if (!dropIn(e, dt, e.d.hy, 10)) return;
       if (Math.floor(e.t / 3.2) % 2 === 1) e.d.dir = -1; else e.d.dir = 1;
-      if (timer(e, dt, cdD(sim, 0.16), 0.5) && on(e, 3.4, 0.5)) {
+      if (timer(e, dt, cdD(sim, 0.2), 0.5) && on(e, 3.4, 0.5)) {
         e.d.a = (e.d.a || 0) + 0.34 * e.d.dir;
-        fire(sim, e.x, e.y, e.d.a, sp(sim, 82), { col: C.gold, kind: BK.spark });
-        fire(sim, e.x, e.y, e.d.a + Math.PI, sp(sim, 82), { col: C.rose, kind: BK.spark });
+        fire(sim, e.x, e.y, e.d.a, sp(sim, 74), { col: C.gold, kind: BK.spark });
+        fire(sim, e.x, e.y, e.d.a + Math.PI, sp(sim, 74), { col: C.rose, kind: BK.spark });
       }
     },
   },

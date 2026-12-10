@@ -1,0 +1,16 @@
+{
+  "device": "iPhone 13",
+  "results": [
+    {
+      "name": "REAL PLAY by touch: skies 1–3 from the title, through the note and result screens",
+      "pass": false,
+      "error": "cdpSession.send: Target page, context or browser has been closed"
+    },
+    {
+      "name": "REAL PLAY by touch: an act boss, then sky 100 → the ending tied by touch → credits",
+      "pass": false,
+      "error": "browser.newContext: Protocol error (Target.createBrowserContext): Failed to create browser context."
+    }
+  ],
+  "note": {}
+}

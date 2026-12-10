@@ -138,5 +138,25 @@
     "genre": "one-thumb arcade",
     "status": "playtest",
     "unit": "shelves"
+  },
+  {
+    "id": "hundred-skies",
+    "number": 8,
+    "title": "A Hundred Skies",
+    "logline": "A cut kite belongs to whoever catches it, and everything in the sky wants to. Tatter never shoots: drag to fly, and whatever your tail loops is tied off. One hundred skies.",
+    "url": "https://hundred-skies.vercel.app",
+    "thumb": "thumbs/hundred-skies.jpg",
+    "accent": "#1d4fd8",
+    "chapters": 10,
+    "minutes": "5–7 h",
+    "built": "2026-12-10",
+    "tags": [
+      "bullet hell, no shooting",
+      "paper kites",
+      "100 skies"
+    ],
+    "genre": "one-thumb arcade",
+    "status": "playtest",
+    "unit": "skies"
   }
 ]

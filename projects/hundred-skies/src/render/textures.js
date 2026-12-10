@@ -30,32 +30,48 @@ function blob(g, x, y, r, col) {
 
 const PAINTERS = {
   roofs(g, rng) {
-    g.fillStyle = '#c98a6a'; g.fillRect(0, 0, TW, TH);
-    // lanes
-    g.fillStyle = '#e8c9a0';
-    for (let x = 0; x < TW; x += 128) g.fillRect(x + 54, 0, 18, TH);
-    const roofCols = ['#c4533a', '#b8462f', '#d9694a', '#a83f2c', '#e07b52', '#8f4a3a'];
-    for (let y = 0; y < TH; y += 64) {
+    // a dawn town from above: streets, terracotta and slate roofs of mixed sizes, courtyard trees, washing lines
+    g.fillStyle = '#e3c39c'; g.fillRect(0, 0, TW, TH);
+    const roofCols = ['#c4603f', '#b5533a', '#d27a55', '#a9573f', '#8a6a5c', '#6f7d92', '#7c8aa0', '#c9a27a', '#9b5f48'];
+    const house = (bx, by, bw, bh) => {
+      const c = rng.pick(roofCols);
+      g.fillStyle = 'rgba(70,40,30,0.28)'; g.fillRect(bx + 3, by + 3, bw, bh);   // a soft shadow to the lower right
+      g.fillStyle = c; g.fillRect(bx, by, bw, bh);
+      const ridgeH = bw > bh;
+      g.fillStyle = 'rgba(255,240,220,0.18)';   // the lit pitch
+      if (ridgeH) g.fillRect(bx, by, bw, bh / 2); else g.fillRect(bx, by, bw / 2, bh);
+      g.strokeStyle = 'rgba(60,25,15,0.22)'; g.lineWidth = 1;
+      if (ridgeH) for (let t = by + 5; t < by + bh; t += 5) { g.beginPath(); g.moveTo(bx, t); g.lineTo(bx + bw, t); g.stroke(); }
+      else for (let t = bx + 5; t < bx + bw; t += 5) { g.beginPath(); g.moveTo(t, by); g.lineTo(t, by + bh); g.stroke(); }
+      if (rng() < 0.45) { g.fillStyle = '#5e4038'; g.fillRect(bx + 4 + rng() * (bw - 14), by + 4 + rng() * (bh - 14), 7, 7); }   // chimney
+    };
+    for (let y = 0; y < TH; y += 128) {
       for (let x = 0; x < TW; x += 128) {
-        for (const side of [0, 1]) {
-          const bx = x + side * 72 + 2, bw = 52, by = y + 4 + rng() * 6, bh = 52 + rng() * 6;
-          g.fillStyle = rng.pick(roofCols);
-          g.fillRect(bx, by, bw, bh);
-          // ridge and tiles
-          g.fillStyle = 'rgba(60,20,10,0.35)'; g.fillRect(bx, by + bh / 2 - 2, bw, 4);
-          g.strokeStyle = 'rgba(70,25,15,0.25)'; g.lineWidth = 1;
-          for (let ty = by + 6; ty < by + bh; ty += 6) { g.beginPath(); g.moveTo(bx, ty); g.lineTo(bx + bw, ty); g.stroke(); }
-          if (rng() < 0.4) { g.fillStyle = '#6e4a3e'; g.fillRect(bx + 8 + rng() * 30, by + 6, 8, 10); }
+        // one block between streets, cut into a few houses around a courtyard
+        const x0 = x + 10, y0 = y + 10, S = 108;
+        const cut = 36 + rng() * 36;
+        const rows = [[y0, cut - 4], [y0 + cut, S - cut]];
+        for (const [ry, rh] of rows) {
+          let cx = x0;
+          while (cx < x0 + S - 8) {
+            const w = Math.min(x0 + S - cx, 22 + rng() * 34);
+            if (rng() < 0.12 && rh > 30) {   // a courtyard with a tree
+              g.fillStyle = '#c9b48a'; g.fillRect(cx, ry, w - 3, rh - 3);
+              blob(g, cx + w / 2, ry + rh / 2, Math.min(w, rh) * 0.36, '#6f9a5c');
+              blob(g, cx + w / 2 - 3, ry + rh / 2 - 3, Math.min(w, rh) * 0.2, '#8db86f');
+            } else house(cx, ry, w - 3, rh - 3);
+            cx += w;
+          }
         }
       }
     }
-    // washing lines strung across lanes
-    for (let i = 0; i < 18; i++) {
-      const y = rng() * TH, x = Math.floor(rng() * 4) * 128 + 40;
-      g.strokeStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 44, y + 4); g.stroke();
-      for (let k = 0; k < 4; k++) { g.fillStyle = rng.pick(['#fff', '#7fc6ff', '#ffd166', '#ff8fab']); g.fillRect(x + 4 + k * 10, y + 1 + k, 7, 8); }
+    // washing lines strung across the streets
+    for (let i = 0; i < 22; i++) {
+      const y = rng() * TH, x = Math.floor(rng() * 4) * 128 - 6;
+      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 26, y + 3); g.stroke();
+      for (let k = 0; k < 3; k++) { g.fillStyle = rng.pick(['#fff', '#cfe3f0', '#f3e2b3']); g.fillRect(x + 3 + k * 8, y + 1, 6, 7); }
     }
-    grain(g, rng, 6000, 0.12);
+    grain(g, rng, 6000, 0.1);
   },
   awnings(g, rng) {
     g.fillStyle = '#d9b48a'; g.fillRect(0, 0, TW, TH);

@@ -94,6 +94,7 @@ export const TIPS = {
   graze: 'Brushing past bullets makes your tail longer, and a longer tail ties bigger loops.',
   boss: 'Phases change at a third and two thirds. Each change clears the sky for a breath.',
   general: 'Small loops are fine. Tie one, slip away, tie another.',
+  encore: 'The sky won\'t let go until you\'ve caught enough. Loop a few bullets.',
 };
 
 // Plants and payoffs (Story Package): each is set up in one place and paid in a later one. The lint checks

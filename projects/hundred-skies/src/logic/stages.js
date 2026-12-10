@@ -88,7 +88,8 @@ function buildStage(id) {
   let pool;
   switch (S.role) {
     case 'introA': pool = [A.a]; break;
-    case 'introB': pool = [A.b]; break;
+    // icicles only fall and contrails only fly through: alone they give the kite nothing to catch, so their intro brings the act's clouds along
+    case 'introB': pool = A.b === 'icicle' || A.b === 'contrail' ? [A.b, A.a] : [A.b]; break;
     case 'pair': pool = [A.a, A.b]; break;
     case 'pairOld': pool = [A.a, A.b, A.x, ...oldKinds(m.act).slice(-2)]; break;
     case 'twist': pool = [A.a, A.b, A.x]; break;
@@ -113,10 +114,13 @@ function buildStage(id) {
     waves.push(wave);
   }
   if (m.slot === 1) waves[0].say = `act.${A.n}`;
+  const quota = Math.round((45 + 12 * m.act) * (0.8 + 0.1 * Math.min(4, m.slot / 2)));
   return {
-    ...m, actName: A.name, pressure: S.p * (1 + 0.045 * m.act) * tune, waves,
-    quota: Math.round((45 + 12 * m.act) * (0.8 + 0.1 * Math.min(4, m.slot / 2))),
+    ...m, actName: A.name, pressure: S.p * (1 + 0.045 * m.act) * tune, waves, quota,
+    // a sky is cleared only once the kite has caught this many bullets: dodging alone never clears a sky
+    need: Math.ceil(quota * NEED_FRAC),
   };
 }
 
 export const STAGE_COUNT = 100;
+export const NEED_FRAC = 0.3;

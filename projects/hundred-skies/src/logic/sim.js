@@ -238,6 +238,7 @@ export function damage(sim, e, n) {
   if (e.hp <= 0) killEnemy(sim, e, true);
 }
 
+export const CATCHER_WORTH = 5;
 export function killEnemy(sim, e, byPlayer) {
   if (!e.alive) return;
   e.alive = false;
@@ -245,6 +246,7 @@ export function killEnemy(sim, e, byPlayer) {
   if (byPlayer) {
     sim.kills++;
     if (e.must) sim.mustKills++;
+    if (!e.boss) sim.caught += CATCHER_WORTH;   // a catcher tied off counts toward "Caught" (the clear bar and the star)
     sim.score += e.boss ? 5000 : 100 * e.maxHp;
   }
   if (K.onDeath) K.onDeath(e, sim, byPlayer);
@@ -452,6 +454,15 @@ function updateWaves(sim) {
       if (w.say) sim.events.push({ type: 'say', key: w.say });
       sim.waveIdx++;
       sim.waveT = 0;
+    }
+  } else if (!sim.done && sim.spawnQ.length === 0 && !mustAlive(sim) && st.need && sim.caught < st.need) {
+    // not enough caught yet: the sky keeps sending catchers (an encore of its own waves) until the kite catches enough
+    sim.encoreT = (sim.encoreT ?? 1.2) - DT;
+    if (sim.encoreT <= 0) {
+      const w = st.waves[(sim.encore = (sim.encore || 0) + 1) % st.waves.length];
+      for (const g of w.group) sim.spawnQ.push({ ...g, at: g.delay || 0 });
+      sim.encoreT = 2.5;
+      if (sim.encore === 1) sim.events.push({ type: 'say', key: 'encore' });
     }
   } else if (!sim.done && sim.spawnQ.length === 0 && !mustAlive(sim)) {
     sim.done = true; sim.won = true; sim.endT = sim.t;

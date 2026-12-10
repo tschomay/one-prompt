@@ -344,3 +344,60 @@ From `projects/leather-hard/docs/pitch.md`:
 ---
 
 <!-- Add the next game here, using the same headings. -->
+
+---
+
+## 8. *A Hundred Skies*
+
+- **Folder:** [`projects/hundred-skies/`](../projects/hundred-skies/) · **Play:** <https://hundred-skies.vercel.app> · built
+  2026-12-10 from brief v5 · shipped with the **Playtest** badge. Built from the request "another bullet hell game,
+  10x as long as the last one", so it is genre H like *Fathom* and *Leather Hard*, by the user's choice, and about ten
+  times *Fathom*'s length: 100 skies, ≈ 3 h clean and 5–7 h with retries.
+- **Logline:** Tatter, a paper kite whose string was cut at the Festival of a Hundred Skies, flies through a hundred skies
+  of things that want to keep it. It never shoots: whatever it loops is tied off.
+- **Genre:** H, one-thumb arcade, a vertical bullet hell with no firing at all. Assist *Kind Wind* acts on the player's
+  side (a nudge off bullets, thinner patterns, +2 ribbons), never on time.
+- **Core mechanic / verb:** *loop your own tail.* The tail is the kite's recent path; when it crosses itself around enough
+  sky, bullets inside become confetti, catchers inside take knots, and kite strings inside are cut. Grazes lengthen the
+  tail. Only a tiny gold knot can be hit. A sky clears only once enough has been caught (dodging alone never clears).
+- **Input shape:** relative 1:1 position drag from wherever the thumb lands (the kite copies the finger; the thumb never
+  covers it). Pause is the only button in play.
+- **Structure:** 100 skies in 10 acts generated from their ids (intro, pair, twist, mix, gauntlet, everything), a mid-boss
+  on every *n*5 and a boss on every *n*0 (20 bosses), three stars per sky, a ribbon per boss. Difficulty is a per-sky
+  pressure multiplier found by a search against a human-model bot, then verified on unseen seeds by five bots.
+- **Protagonist & cast:** Tatter (a silent blue paper kite with a patched corner; no gendered pronoun); Pim (the child who
+  flew it, present only in ten balloon notes and the ending); the catchers: the Washing Line, the Ferris Wheel, Cumulo,
+  the Hailwife, the Thunderhead Twins, the Grand Finale, Razorline (the champion kite that cut the string), the Long Wind,
+  the Aurora, the Monsoon, and ten mid-bosses.
+- **Story premise & theme:** a cut kite can't be kept, but it can choose where to come back to. Ending: one new string rises
+  from the hill; Pim isn't reeling Tatter in, only holding the other end; looping its end is the player's choice.
+- **Setting:** the open sky over a festival town, through ten weathers: dawn rooftops, a market, cumulus, a hail belt,
+  thunderheads, the night festival, the river of the kite war, the jet stream, an aurora, the monsoon.
+- **Art style & palette:** washi paper. Vertex-coloured paper models under a toon shader with a back-lit rim; SDF bullets with
+  an ink outline and a white core (outline flips light on night acts); ribbon tail with bows; confetti; ten painted grounds
+  far below and cloud billboards between. No post-processing, no float targets.
+- **Camera:** fixed overhead, looking straight down through cloud parallax at the world scrolling far below (the catalog's
+  first top-down camera that never moves and never follows).
+- **Music & sound:** a drone, synthesized hand drums and a breathy bamboo-flute line, one mode and tempo per act. Every cue has a
+  visual twin; no AudioContext is made with sound off.
+- **Signature elements now taken:** the loop-your-own-path verb (lasso as the only attack); grazing as a resource that
+  grows the weapon; paper kites, kite strings and kite fighting; weather and festival things as enemies; a sky that won't let
+  go until you catch enough; a story told in balloon notes from someone waiting; an ending where tying on is a choice.
+
+### Against *Fathom* (#6) and *Leather Hard* (#7), same genre
+
+Shared: genre H, real-time play, bosses, bot-measured difficulty. Different on every other must-differ axis. The verb:
+looping your own path, versus swimming with auto-fire (#6) and re-wetting with thrown slip (#7). The input: a relative
+position drag with nothing else, versus a floating velocity stick (#6) and taps, swipes and pulls (#7). The structure: 100
+generated skies with searched difficulty, versus 12 arena depths with an upgrade draft (#6) and 16 authored rooms (#7). The
+camera: fixed overhead with no follow, versus follow cameras at 64° and 46°. The assist: on the player's side, versus slowing
+the enemy world (#6). Art: washi paper and weather, versus bioluminescence and claymation.
+
+### Concepts pitched for game #8 but not built
+
+From `projects/hundred-skies/docs/pitch.md` (all bullet hells, because the user named the genre):
+
+- **Stained Glass**: a moth-sized glazier fills panes by passing through shards of its own colour. Rejected: moths are taken,
+  colour-matching echoes a famous polarity shooter, and the cathedral register is heavy for a five-hour run.
+- **Overtime**: a night cleaner's floor polisher dodges living spreadsheets. Rejected: weak 3D spectacle, and the comedy
+  register is close to *Mothproof* and *Leather Hard*.
