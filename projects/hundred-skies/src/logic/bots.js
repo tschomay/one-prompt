@@ -50,8 +50,10 @@ export function makeBot(name, seed = 1) {
     while (queue.length && queue[0].at <= sim.frame) {
       const q = queue.shift();
       tx = q.tx; ty = q.ty; hold = q.hold;
+      // a held thumb stays where the kite is (wind can't carry it off)
+      if (hold) { tx = sim.kite.x; ty = sim.kite.y; }
     }
-    if (hold) return null;
+    if (hold) return sim.wind ? { x: tx, y: ty } : null;
     return { x: tx, y: ty };
   };
 }
@@ -162,7 +164,7 @@ function decide(sim, P, rng, orbitDir, sx, sy, lagT = 0) {
     for (let si = 0; si < ns; si++) {
       const t = times[si];
       const f = D > 0 ? Math.min(1, (V * t) / D) : 1;
-      const px = k.x + (tx - k.x) * f + (sim.wind || 0) * t, py = k.y + (ty - k.y) * f;
+      const px = k.x + (tx - k.x) * f + (sim.wind || 0) * DT, py = k.y + (ty - k.y) * f;
       for (let j = 0; j < traj.length; j++) {
         const tr = traj[j];
         if (tr[1 + ns * 2 + si]) continue;

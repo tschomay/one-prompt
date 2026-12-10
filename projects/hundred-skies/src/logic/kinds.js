@@ -270,13 +270,13 @@ export const KINDS = {
 
   // ---------- Act 9: the aurora ----------
   wisp: {
-    r: 13,
+    r: 11,
     init(e, sim, spec) { e.hp = 2; e.d.hy = holdY(sim, spec); },
     update(e, sim, dt) {
       if (!dropIn(e, dt, e.d.hy, 60)) return;
       if (timer(e, dt, cd(sim, 2.1), 0.8)) {
         const n = cnt(sim, 3);
-        for (let i = 0; i < n; i++) fire(sim, e.x, e.y, aimAngle(sim, e.x, e.y) + (i - (n - 1) / 2) * 0.9, sp(sim, 62), { col: C.aurora, kind: BK.mote, home: 1.1, life: 7 });
+        for (let i = 0; i < n; i++) fire(sim, e.x, e.y, aimAngle(sim, e.x, e.y) + (i - (n - 1) / 2) * 0.9, sp(sim, 62), { col: C.aurora, kind: BK.mote, home: 0.9, life: 5 });
       }
     },
   },

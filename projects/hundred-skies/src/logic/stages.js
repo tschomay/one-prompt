@@ -61,7 +61,16 @@ function groupFor(rng, kind, act, intro = false) {
   return g;
 }
 
+// From Act 8 on the kite flies with a fifth bow (story: Pim's ribbon from the Kite War).
+export const extraHeartsFor = (act) => (act >= 7 ? 1 : 0);
+
 export function getStage(id) {
+  const st = buildStage(id);
+  st.extraHearts = extraHeartsFor(st.act);
+  return st;
+}
+
+function buildStage(id) {
   const m = stageMeta(id);
   const A = ACTS[m.act];
   const tune = TUNE[id] ?? 1;

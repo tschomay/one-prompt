@@ -325,13 +325,13 @@ export const BOSSES = {
       if (p && every(e, 't_c', dt, cd(sim, 2.5), 1)) spawnEnemy(sim, 'contrail', {});
     },
   }),
-  longwind: boss(84, 18, [[0, 0]], {
+  longwind: boss(40, 18, [[0, 0]], {
     title: 'The Long Wind',
     init(e, sim) { init(e, sim, this); e.d.trail = []; },
     update(e, sim, dt) {
       if (!enter(e, dt, 520)) return;
       const p = phaseStep(e, sim, dt, [0.66, 0.33]);
-      const sx = p === 2 ? 0.7 : 0.45;
+      const sx = p === 2 ? 0.42 : 0.28;
       // every 9 s it coils and rests for 3.2 s: the window to circle it
       const cyc = e.d.pt % 9;
       e.d.coiled = cyc > 5.8;
@@ -340,15 +340,16 @@ export const BOSSES = {
       e.y = 470 + Math.sin(e.d.mt * sx * 2) * 90 + (p === 2 ? Math.sin(e.d.mt * 0.3) * -60 : 0);
       const tr = e.d.trail; if (!e.d.coiled || tr.length === 0) { tr.unshift([e.x, e.y]); if (tr.length > 130) tr.pop(); }
       e.d.segs = [];
-      for (let s = 1; s <= 12; s++) { const q = tr[Math.min(tr.length - 1, s * 10)]; e.d.segs.push(q); touch(sim, q[0], q[1], 10, 'body:longwind'); }
+      for (let s = 1; s <= 12; s++) { const q = tr[Math.min(tr.length - 1, s * 10)]; e.d.segs.push(q); if (s % 3 === 0) touch(sim, q[0], q[1], 6, 'body:longwind'); }
       e.pts = [[0, 0], ...[2, 4, 6, 8, 10].map((i) => [e.d.segs[i - 1][0] - e.x, e.d.segs[i - 1][1] - e.y])];
-      sim.wind = Math.sin(e.d.pt * 0.35) * (40 + p * 15);
-      if (every(e, 't_f', dt, cd(sim, p === 0 ? 0.35 : 0.28))) {
-        e.d.k = ((e.d.k ?? -1) + 1) % 12;
+      sim.wind = Math.sin(e.d.pt * 0.35) * (14 + p * 6);
+      if (every(e, 't_f', dt, cd(sim, p === 0 ? 0.5 : 0.4))) {
+        e.d.k = ((e.d.k ?? 1) + 3) % 12;   // segments 3, 6, 9, 12 carry the gusts
         const q = e.d.segs[e.d.k];
-        fire(sim, q[0], q[1], aimAngle(sim, q[0], q[1]) + (sim.rng() - 0.5) * 1.2, sp(sim, 95), { col: C.cyan, turn: (e.d.k % 2 ? 1 : -1) * 0.7 });
+        // never point-blank: a segment right beside the kite holds its shot
+        if (Math.hypot(q[0] - sim.kite.x, q[1] - sim.kite.y) > 100) fire(sim, q[0], q[1], aimAngle(sim, q[0], q[1]) + (sim.rng() - 0.5) * 1.2, sp(sim, 95), { col: C.cyan, turn: (e.d.k % 2 ? 1 : -1) * 0.25, life: 4.5 });
       }
-      if (p >= 1 && every(e, 't_r', dt, cd(sim, 2.4), 1)) ring(sim, e.x, e.y, cnt(sim, 12), sp(sim, 85), 0, { col: C.cyan, kind: BK.seed, turn: 0.5 });
+      if (p >= 1 && every(e, 't_r', dt, cd(sim, 3.2), 1)) ring(sim, e.x, e.y, cnt(sim, 10), sp(sim, 80), 0, { col: C.cyan, kind: BK.seed, turn: 0.5, life: 5 });
     },
   }),
 

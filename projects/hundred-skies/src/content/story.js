@@ -22,7 +22,7 @@ export const NOTES = {
   5: 'Thunder is only the sky moving furniture. Don\'t be scared. I am a bit scared. — Pim',
   6: 'The festival lights are up again. I saved you a spot. It is the spot with me in it. — Pim',
   7: 'Razorline is back over the river. Razorline is the kite that cut you. It is not sorry. — Pim',
-  8: 'Up high the wind goes sideways forever. Grandma says lean into it. Grandma is not a kite. — Pim',
+  8: 'Up high the wind goes sideways. I tied a spare ribbon to this balloon. Wear it. — Pim',
   9: 'Last sky but one. The aurora is very pretty and very rude. I have a new string. A long one. — Pim',
   10: 'The monsoon is the last thing. After it, the hill. I\'m not holding you here. I\'m just here. — Pim',
 };
@@ -95,3 +95,18 @@ export const TIPS = {
   boss: 'Phases change at a third and two thirds. Each change clears the sky for a breath.',
   general: 'Small loops are fine. Tie one, slip away, tie another.',
 };
+
+// Plants and payoffs (Story Package): each is set up in one place and paid in a later one. The lint checks
+// that the word appears at both ends, and that the plant comes first in play order.
+// Places: note:N (act N's balloon note), boss:KIND:intro|down|cut, ending:I, tied:I, prologue:I.
+export const PLANTS = [
+  { id: 'hill', word: 'hill', plant: 'note:1', pay: 'ending:0' },
+  { id: 'string', word: 'string', plant: 'note:3', pay: 'ending:1' },
+  { id: 'razorline', word: 'Razorline', plant: 'note:7', pay: 'boss:razorline:intro' },
+  { id: 'cut', word: 'cut', plant: 'prologue:1', pay: 'boss:razorline:down' },
+  { id: 'spare-ribbon', word: 'ribbon', plant: 'note:8', pay: 'hud:extraHearts' },
+  { id: 'monsoon', word: 'monsoon', plant: 'note:10', pay: 'boss:monsoon:intro' },
+  { id: 'not-reeling', word: 'not', plant: 'note:10', pay: 'tied:0' },
+  { id: 'hundred-skies', word: 'hundred skies', plant: 'prologue:0', pay: 'tied:2' },
+];
+

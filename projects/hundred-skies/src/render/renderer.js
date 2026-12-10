@@ -131,11 +131,11 @@ const CLOUD_FS = /* glsl */`
   }`;
 
 const GROUND_FS = /* glsl */`
-  uniform sampler2D uMap; uniform vec3 uHaze; uniform vec3 uTop; uniform float uScroll; uniform float uFlash;
+  uniform sampler2D uMap; uniform vec3 uHaze; uniform vec3 uTop; uniform float uScroll; uniform float uFlash; uniform float uHazeAmt;
   varying vec2 vUv;
   void main() {
-    vec3 c = texture2D(uMap, vec2(vUv.x * 3.0, vUv.y * 6.0 + uScroll * 3.0)).rgb;
-    c = mix(c, uHaze, 0.6);
+    vec3 c = texture2D(uMap, vec2(vUv.x * 4.0, vUv.y * 8.0 + uScroll * 4.0)).rgb;
+    c = mix(c, uHaze, uHazeAmt);
     c = mix(c, uTop, smoothstep(0.55, 1.0, vUv.y) * 0.35);
     c += uFlash * vec3(0.5, 0.5, 0.7);
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
@@ -208,7 +208,7 @@ export class Renderer {
     // ground
     this.groundMat = new THREE.ShaderMaterial({
       vertexShader: GROUND_VS, fragmentShader: GROUND_FS,
-      uniforms: { uMap: { value: null }, uHaze: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uScroll: { value: 0 }, uFlash: { value: 0 } },
+      uniforms: { uMap: { value: null }, uHaze: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uScroll: { value: 0 }, uFlash: { value: 0 }, uHazeAmt: { value: 0.6 } },
       depthWrite: false,
     });
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(3400, 6800), this.groundMat);
@@ -295,6 +295,10 @@ export class Renderer {
     this.groundMat.uniforms.uMap.value = tex;
     this.groundMat.uniforms.uHaze.value.set(pal.haze);
     this.groundMat.uniforms.uTop.value.set(pal.skyTop);
+    this.groundMat.uniforms.uHazeAmt.value = pal.hazeAmt ?? 0.6;
+    // on dark skies bullets get a light outline instead of a dark one
+    const ol = pal.dark ? '#fff4dc' : OUTLINE;
+    this.bulletMat.uniforms.uOutline.value.set(ol);
     this.cloudMat.uniforms.uCloud.value.set(pal.cloud);
     this.cloudMat.uniforms.uShadeCol.value.set(pal.cloudShade);
     this.cloudMat.uniforms.uHaze.value.set(pal.haze);
@@ -404,6 +408,8 @@ export class Renderer {
       }
       BA.set([wx(bm.x1), wy(bm.y1), wx(bm.x2), wy(bm.y2)], m * 4);
       BB.set([bm.w, active ? 1 : bm.t / bm.tele * 0.49, bm.col, 0], m * 4);
+      // lightning lights the whole sky for a moment
+      if (bm.kind === 'bolt' && active && !bm.flashed) { bm.flashed = true; this.flash = Math.max(this.flash, this.pal.dark ? 0.35 : 0.18); this.onBolt && this.onBolt(); }
       m++;
     }
     // Pim's string: a plain line from its end down to the hill
@@ -497,7 +503,7 @@ export class Renderer {
       else if (kind === 'weathervane') mesh.rotation.z = Math.sin(e.ang) * 0.3;
       else mesh.rotation.z = Math.sin(this.time * 1.3 + e.id) * 0.06;
       const squash = 1 + Math.max(0, e.flash) * 0.6;
-      const vs = e.boss ? 1.12 : 1.35;
+      const vs = e.boss ? 1.4 : 1.35;
       mesh.scale.set(squash * vs, (2 - squash) * vs, vs);
       if (e.untouchable) mat.uniforms.uAlpha.value = 0.75; else mat.uniforms.uAlpha.value = 1;
       mat.transparent = !!e.untouchable;

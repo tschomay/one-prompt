@@ -8,6 +8,7 @@ import { Audio } from '../audio/audio.js';
 import { DragInput } from './input.js';
 import * as SV from './save.js';
 import * as STORY from '../content/story.js';
+import { makeBot } from '../logic/bots.js';
 
 const $ = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,6 +31,7 @@ export class Game {
     this.tier = this.pickTier();
     this.renderer = new Renderer(canvas, this.tier);
     this.renderer.reducedMotion = this.st.reducedMotion;
+    this.renderer.onBolt = () => this.audio.sfx('beam');
     this.renderer.setAct(Math.max(0, stageMeta(SV.frontier(this.save)).act));
     this.audio = new Audio();
     this.audio.enabled = this.st.sound; this.audio.musicOn = this.st.music; this.audio.sfxOn = this.st.sfx;
@@ -50,6 +52,8 @@ export class Game {
     window.addEventListener('blur', () => this.pause());
     this.applySettings();
     this.debug = this.params.get('debug') === '1';
+    // test hook: ?bot=skilled lets a bot fly (screenshots only; the e2e suite drives real touches)
+    if (this.params.get('bot')) this.bot = makeBot(this.params.get('bot'), 1);
     window.__hs = this;
     const jump = +this.params.get('sky');
     if (jump >= 1 && jump <= 100) this.startSky(jump);
@@ -86,7 +90,7 @@ export class Game {
       this.acc += dt;
       let n = 0;
       while (this.acc >= DT && n < 5) {
-        step(this.sim, this.input.target);
+        step(this.sim, this.bot ? this.bot(this.sim) : this.input.target);
         this.handleEvents(this.sim.events);
         this.acc -= DT; n++;
         if (this.state !== 'play') break;
@@ -324,7 +328,7 @@ export class Game {
     }
     h.caught.textContent = s.caught;
     h.tail.style.width = Math.min(100, (tailLength(s) / 700) * 100) + '%';
-    h.quota.innerHTML = s.caught >= s.stage.quota ? '★ quota' : `<span class="lbl">★ at</span>${s.stage.quota}`;
+    h.quota.innerHTML = s.caught >= s.stage.quota ? '★ caught enough' : `<span class="lbl">★ catch</span>${s.stage.quota}`;
     const b = s.boss;
     if (b && b.alive) {
       h.bossWrap.style.display = '';
