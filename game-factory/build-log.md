@@ -27,6 +27,7 @@ Where the numbers come from:
 | 3 | Build *The Last Night at the Halfway Hotel* | 2026-12-06 | claude-opus-5-5 · medium | ≈ 5 h 55 m (≈ 2 h 15 m active + ≈ 3 h 40 m container-restart pause) | not reported by the session API | 1 (prompt v2 + process change) | Live with Playtest badge: https://halfway-hotel.vercel.app |
 | 6 | Build *Fathom* (action; first real-time game) | 2026-12-08 | model id left out of repo files · xhigh | ≈ 10 h 45 m (≈ 2 h 30 m active + ≈ 8 h 20 m idle stall) | $15.55 (worker epoch 2: lower bound) | 3 (the prompt, the idea pick, "Try again") | Cleared for release 2026-12-10 (user tested and approved): https://fathom-rho-nine.vercel.app |
 | 7 | Build *Leather Hard* (action, one-thumb, claymation) | 2026-12-08 | not recorded · max | ≈ 10 h 50 m (≈ 2 h 25 m active + ≈ 8 h 23 m idle gap) | $8.15 (session record last updated 11:45 UTC; worker epoch 2, so a lower bound) | 1 (the prompt) | Live (playtest): https://leather-hard.vercel.app · arcade card 7 with the Playtest badge |
+| 8 | Build *A Hundred Skies* (bullet hell, ten times *Fathom*'s length) | 2026-12-10 | not recorded · medium | ≈ 5 h 35 m (15:32 → ≈ 21:05), all active | not reported by the session API | 1 (the prompt) | Live (playtest): https://hundred-skies.vercel.app · arcade card 8 with the Playtest badge; Fathom cleared for release in the same session |
 
 ---
 
@@ -305,3 +306,52 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 **What cost the most time, and what would have saved it:** the input checks. Real flicks took 200–600 ms, so the swipe checks read as pulls, and the five-tap walk check failed four times in five (a tap beside a slump counted as an attack, and a slump touching Wedge knocked it off its route). Driving the gesture checks with page PointerEvents inside the game's own time windows, and checking route segments against the live state, would have saved most of phase 4 (33 min). The idle stall (03:22 → 11:45, cause not recorded; worker epoch 2 makes a restart likely, unconfirmed) cost the most wall time. Last, the five shared files conflicted with Fathom, which merged to `main` at 11:42 UTC while this branch was being registered; the lesson "re-check the catalog at merge time" in `lessons.md` covers it.
 
 **Playtest (self-run, not by the user):** a self-run playtest on room 1-1 with real taps, a real touch pull and a flick, plus 12 screenshots (`projects/leather-hard/tests/e2e/playtest/`). It found the unlabelled HUD counters, which now have captions. The Vera Vase occlusion is noted and unchanged; see `projects/leather-hard/docs/testing.md`. **Playtest (user):** pending. The badge stays until the user clears the game.
+
+## 8. *A Hundred Skies* — build
+
+| Field | Value |
+|---|---|
+| Session | `session_018LjyqD8htxSEpB2xLN4a4P` (origin: android) |
+| Branch | `claude/lucid-darwin-m14wgt` → fast-forwarded to `main` 2026-12-10 · `status: playtest` |
+| Model / effort / permissions | not recorded in this entry, because the session's model name stays out of files pushed to the repo · `medium` · auto |
+| Prompt | "Give me another bullet hell game, 10x as long as the last one. Also you can promote the old one in the arcade - I tested and approved it" |
+| Prompt sent | 2026-12-10 15:32 UTC (session created 15:32:28) |
+| Final report sent | ≈ 21:05 UTC |
+| Wall time | ≈ 5 h 35 m, with no idle gap. About 2 h of it was e2e runs in the background, and about 25 min was the balance verifier. User messages during the build: 1 (the prompt) |
+| Cost / tokens (reported) | not reported: this session's record carries no `usage` block · worker epoch 1 |
+| Peak context / compactions | 400 k window / at least 1 (the context was summarised once, during the e2e phase) |
+| Dev link / user approved ship | none: ships straight to production with the Playtest badge (process v4); the merge to `main` follows the factory's standing rule |
+| Subagents | none. This harness starts subagents only when the user asks, so the fresh-eyes playtest ran in the session and is labelled self-run |
+
+**Reading "10x as long".** *Fathom* is 30–45 min, so this is 100 skies in 10 acts, with 10 bosses and 10 mid-bosses. It was
+measured, not guessed: one sloppy-bot attempt at each sky is 158 min of play, which gives about 3 h for a clean run and 5–7 h with retries.
+
+**Phase timeline** (commit times from `git log --date=iso-strict`; "took" is since the previous commit)
+
+| Phase | Commit | UTC | Took |
+|---|---|---|---|
+| 0. Fathom cleared for release (Playtest badge removed) | `d97cb74` | 15:34 | 2 min |
+| 1. Concept, ADR, pure sim (loops, grazes, beams, strings), 20 enemy kinds, 20 bosses, 100 generated skies, bots, tuner, render, audio, screens | `f0ac788` | 16:13 | 39 min |
+| 2. Art pass, Long Wind rework, act 8+ spare ribbon, story lint, balance verifier, unit tests | `104d122` | 16:25 | 12 min |
+| 3. Catch-to-clear rule, full re-tune of 100 skies, e2e suite, docs, town rooftops, seamless ground, arcade registration | `ded97da` | 16:45 | 20 min |
+| 4. Verification and the self-run playtest: hand-tuning of skies 29, 30 and 72; map tabs, ending captions, cheaper clouds; e2e hardening | `c7e5c07` | 18:25 | 1 h 40 m |
+| 5. Touch playthroughs made reliable; e2e 16/16 on both phones; testing doc | `a223505` | 20:48 | 2 h 23 m |
+| 6. Build log; fast-forward to `main`; live checks on both phones | (this commit) | ≈ 21:00 | ≈ 15 m |
+<!-- timeline:hundred-skies -->
+
+**Outcome:**
+- 100 skies, 20 bosses, 8 plants planted and paid;
+- unit tests 15/15, story lint passed;
+- e2e 16/16 on iPhone 13 and on Pixel 7, including skies 1–2, the Washing Line and the ending flown by real touch;
+- balance on unseen seeds:
+  - skilled bot 100 % on every sky;
+  - sloppy bot lowest 31 % (skies 80, 91, 93, 99), with act means within 12 points of target;
+  - still and wander bots 0 %;
+  - Kind Wind lowest 75 %;
+- payload 675 KB; first frame 0.7–0.9 s; 9–25 draw calls on a normal sky, budget 90.
+
+**What cost the most time, and what would have saved it:**
+- **The touch playthroughs (≈ 2 h).** Under software GL (10–14 fps) the bot's round trip was 2–3 sim steps, which in the pure sim alone costs the skilled bot ribbons. On top of that, the driver lifted the thumb whenever its target left the glass, so the kite froze and was hit. Modelling the driver's latency in the pure sim first (five lines of code) would have found both in minutes.
+- **The balance verifier.** It found what the tuner could not: skies that could be won by dodging alone, a boss too fast to orbit, and lucky tuning seeds. That led to the catch-to-clear rule and a full re-tune. Running the naive bots before tuning would have saved one tuning pass. Both lessons are in `lessons.md`.
+
+**Playtest (self-run, not by the user):** see `projects/hundred-skies/docs/testing.md`. It found the act-tab overflow, the settings overflow, the ground seam, the noisy rooftops, the Monsoon's line over the ending, and a one-frame clear on a tier change, and all of them were fixed. **Playtest (user):** pending. The badge stays until the user clears the game.
