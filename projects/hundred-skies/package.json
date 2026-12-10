@@ -1,0 +1,19 @@
+{
+  "name": "hundred-skies",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A Hundred Skies — a one-thumb 3D paper-kite bullet hell for phones. A cut kite rides a hundred skies home; it never shoots, it catches what it circles.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4174",
+    "lint:story": "node scripts/lint-story.mjs",
+    "balance": "node scripts/verify-balance.mjs",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "vite build && node tests/e2e/suite.cjs \"iPhone 13\" && node tests/e2e/suite.cjs \"Pixel 7\"",
+    "check": "npm run lint:story && npm run test:unit"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "vite": "7.3.8" }
+}
