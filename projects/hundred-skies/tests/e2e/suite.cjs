@@ -43,12 +43,12 @@ const waitState = (page, st, ms = 8000) => page.waitForFunction((s) => window.__
 
 /** a thumb on the glass: touchStart / touchMove / touchEnd through CDP */
 function finger(cdp) {
-  let down = false;
+  let down = false, at = { x: 0, y: 0 };
   const send = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
   return {
-    get down() { return down; },
-    async start(x, y) { await send('touchStart', x, y); down = true; },
-    async move(x, y) { await send('touchMove', x, y); },
+    get down() { return down; }, get at() { return at; },
+    async start(x, y) { await send('touchStart', x, y); down = true; at = { x, y }; },
+    async move(x, y) { await send('touchMove', x, y); at = { x, y }; },
     async up() { if (down) { await send('touchEnd'); down = false; } },
   };
 }
@@ -69,11 +69,12 @@ async function flyBot(h, { until, maxMs = 150000 } = {}) {
         const ax = vp.width * (0.15 + 0.7 * (s.st.x / 360)), ay = vp.height * (0.2 + 0.6 * (1 - s.st.y / 640));
         await f.up(); await f.start(ax, ay); info.regrips++; await sleep(20); continue;
       }
-      if (!s.want) { await sleep(20); continue; }   // hold still: the thumb rests
-      const I = s.st.inp;
+      const I = s.st.inp; const M = 24;
+      const near = f.at.x < M || f.at.x > vp.width - M || f.at.y < M || f.at.y > vp.height - M;
+      if (!s.want) { if (near) { await f.up(); info.regrips++; } await sleep(20); continue; }   // holding still: a safe moment to move the thumb back in
       const fx = I.fx + (s.want.x - I.kx) / I.s, fy = I.fy - (s.want.y - I.ky) / I.s;
-      if (fx < 2 || fx > vp.width - 2 || fy < 2 || fy > vp.height - 2) { await f.up(); continue; }   // off the glass: regrip
-      await f.move(fx, fy);
+      // a thumb at the edge of the glass stays on it and pushes as far as it can, like a person would
+      await f.move(Math.min(vp.width - 2, Math.max(2, fx)), Math.min(vp.height - 2, Math.max(2, fy)));
       await sleep(16);
     }
   } finally { await f.up(); }
@@ -287,7 +288,8 @@ test('reduced motion: honoured from the OS on a fresh profile', async () => {
 });
 
 test('REAL PLAY by touch: skies 1–2 from the title, through the note and result screens', async () => {
-  const h = await fresh({ query: 'tscale=2' }); const { page } = h;
+  // software GL is slow, so the bot flies on the low tier with the world slowed: it still steers only by touch
+  const h = await fresh({ init: `localStorage.setItem('hundred-skies-v1', JSON.stringify({ settings: { graphics: 'low' } }))`, query: 'tscale=5' }); const { page } = h;
   await tap(page, 'play'); await sleep(300); await tap(page, 'note'); await sleep(300);
   const cleared = []; let losses = 0, regrips = 0; const t0 = Date.now();
   while (cleared.length < 2 && Date.now() - t0 < 1500000) {
@@ -304,9 +306,9 @@ test('REAL PLAY by touch: skies 1–2 from the title, through the note and resul
 }, true);
 
 test('REAL PLAY by touch: an act boss, then sky 100 → the ending tied by touch → credits', async () => {
-  const h = await fresh({ query: 'tscale=3&unlock=1' }); const { page } = h;
-  await page.evaluate(() => { window.__hs.params = new URLSearchParams('sky=10&tscale=3'); window.__hs.startSky(10); });
-  const b = await flyBot(h, { maxMs: 900000, until: (st) => st.state === 'result' });
+  const h = await fresh({ init: `localStorage.setItem('hundred-skies-v1', JSON.stringify({ settings: { graphics: 'low' } }))`, query: 'tscale=4&unlock=1' }); const { page } = h;
+  await page.evaluate(() => { window.__hs.params = new URLSearchParams('sky=10&tscale=4'); window.__hs.startSky(10); });
+  const b = await flyBot(h, { maxMs: 1500000, until: (st) => st.state === 'result' });
   let s = await S(page); note.bossByTouch = { state: s.state, t: s.t, hearts: s.hearts, timeout: !!b.timeout, won: s.won, sec: Math.round(b.ms / 1000) };
   ok(s.state === 'result' && s.won, 'the Washing Line was beaten by touch'); await shot(h, '14-boss-won');
   ok(/ribbon/.test(await page.textContent('.result')), 'a boss gives a ribbon for the tail');

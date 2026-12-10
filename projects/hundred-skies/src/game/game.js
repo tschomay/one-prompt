@@ -99,10 +99,10 @@ export class Game {
       if (n === 5) this.acc = 0;
       if (this.frames % 4 === 0) this.updateHud();
     }
+    this.governor(dt * this.tscale);   // before drawing: a tier change resizes (and so clears) the canvas
     if (this.state === 'title' || this.state === 'map' || this.state === 'settings' && !this.sim || this.state === 'credits' && !this.sim) this.renderer.drawTitle(dt);
     else this.renderer.render(this.sim, dt, {});
     this.tickCaptions(dt * this.tscale);   // captions are read in real time, even when a test slows the world
-    this.governor(dt * this.tscale);
     if (this.debug && this.frames % 15 === 0) this.drawDebug(dt);
     requestAnimationFrame((t) => this.frame(t));
   }
