@@ -78,11 +78,14 @@ ceiling was not enough, the content was changed instead (see below).
 
 | Target | Measured on the shipped build |
 |---|---|
-| skilled ≥ 75% on every sky, mean ≥ 90% | MEASURED_SKILLED |
-| human ≥ 25% on every sky (winnable by a sloppy thumb) | MEASURED_HUMAN_MIN |
-| human act means within ±12 points of the target means; act 1 ≥ act 10 + 15 points | MEASURED_ACTS |
-| still and wander ≤ 25% on every sky from sky 3 | MEASURED_NAIVE |
-| human + Kind Wind ≥ 50% on every sky; mean ≥ human mean + 15 | MEASURED_KIND |
+| skilled ≥ 75% on every sky, mean ≥ 90% | 100% on every sky (6 seeds each) |
+| human ≥ 25% on every sky (winnable by a sloppy thumb) | lowest 31% (skies 80, 91, 93, 99); 16 seeds each |
+| human act means within ±12 points of the target means; act 1 ≥ act 10 + 15 points | act means 90, 91, 83, 81, 84, 63, 73, 66, 65, 55% against targets 92, 88, 83, 79, 74, 70, 65, 61, 56, 52%; act 5 is the easiest relative to its target (+10) |
+| still and wander ≤ 25% on every sky from sky 3 | 0% on every sky for both |
+| human + Kind Wind ≥ 50% on every sky; mean ≥ human mean + 15 | lowest 75%; mean 75% → 100% |
+
+Sky 29 and sky 30 (Cumulo) were set by hand after the last full run: the tuner's 8 seeds were lucky on 29, which measured
+19% on fresh seeds; both now measure 63% and 69% against targets of 80% and 76%.
 
 **What the measurements changed.** The first full check found that skies with only fly-through enemies, or with catchers that
 drift off after 22 s, could be cleared by dodging alone (the still bot won seven of them). That is why a sky now needs a catch
@@ -101,7 +104,7 @@ sky). "Try again" never moves when the offers appear.
 
 ## Length
 
-Measured, not guessed: one human-bot attempt at each of the hundred skies takes MEASURED_MINUTES of play. Add sky
+Measured, not guessed: one human-bot attempt at each of the hundred skies takes 158 minutes of play. Add sky
 cards, results, Pim's notes and the boss lines (≈ 15 s a sky, 25 min), and retries at the measured loss rate (≈ 1/0.7
 attempts a sky on average). That gives **≈ 3 h for a clean run and 5–7 h with retries and stars**. *Fathom* is 30–45 min,
 so this is roughly ten times as long.

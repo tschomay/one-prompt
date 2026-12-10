@@ -101,8 +101,8 @@ export class Game {
     }
     if (this.state === 'title' || this.state === 'map' || this.state === 'settings' && !this.sim || this.state === 'credits' && !this.sim) this.renderer.drawTitle(dt);
     else this.renderer.render(this.sim, dt, {});
-    this.tickCaptions(dt);
-    this.governor(dt);
+    this.tickCaptions(dt * this.tscale);   // captions are read in real time, even when a test slows the world
+    this.governor(dt * this.tscale);
     if (this.debug && this.frames % 15 === 0) this.drawDebug(dt);
     requestAnimationFrame((t) => this.frame(t));
   }
@@ -473,6 +473,7 @@ export class Game {
     this.audio.setIntensity(0.1);
     this.renderer.clearEffects();
     this.input.reset();
+    this.capQ = []; this.capT = 0; this.layers.captions.innerHTML = '';
     const stage = { id: ENDING_ID, act: 9, slot: 10, type: 'ending', pressure: 1, quota: 0, waves: [{ group: [{ kind: 'pimstring' }] }] };
     this.sim = createSim({ stage, seed: 1, ribbons: 10 });
     this.sim.kite.inv = 1e9;
@@ -521,7 +522,7 @@ export class Game {
   force(won) {
     const s = this.sim;
     if (!s || this.state !== 'play') return;
-    if (won) { for (const e of s.enemies) e.alive = false; s.enemies.length = 0; s.spawnQ.length = 0; s.waveIdx = s.stage.waves.length; s.boss = null; }
+    if (won) { s.caught = Math.max(s.caught, s.stage.need || 0); for (const e of s.enemies) e.alive = false; s.enemies.length = 0; s.spawnQ.length = 0; s.waveIdx = s.stage.waves.length; s.boss = null; }
     else { s.kite.inv = 0; s.kite.hearts = 1; s.done = true; s.lost = true; s.hurtBy['bullet:0'] = 1; this.handleEvents([{ type: 'lost' }]); }
   }
 

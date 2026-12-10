@@ -94,8 +94,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #f59a7d; tou
 /* sky map */
 .map { padding: calc(12px + var(--safe-t)) 14px calc(16px + var(--safe-b)); gap: 10px; background: linear-gradient(#ffe8c8, #f7c39e); }
 .map h2 { margin: 4px 0; font-size: 24px; }
-.acts { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
-.acts .btn { min-height: 48px; min-width: 48px; padding: 0 12px; font-size: 16px; flex: none; }
+.acts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding-bottom: 4px; flex: none; }   /* all ten acts in view: two rows of five */
+.acts .btn { min-height: 44px; min-width: 0; padding: 0; font-size: 16px; }
 .acts .btn.sel { background: var(--blue); color: #fff; }
 .acts .btn.locked { opacity: .45; }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; overflow-y: auto; flex: 1; align-content: start; padding: 4px 2px 8px; }

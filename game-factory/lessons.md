@@ -480,3 +480,23 @@ merge, which forced a conflict resolution in five shared files.
 the pitch. Compare the game with anything merged since the pitch on every must-differ axis, correct any "only game
 that…" claim, and resolve shared registry files by appending, never by overwriting another game's entry. Take the next
 free number at merge time.
+
+## Balance: surviving is not the verb
+
+**What happened.** *A Hundred Skies*' first full balance check, on 100 skies, found that a bot that never moves won seven
+skies and a random bot won two. Enemies that fly through or drift off after a while meant a sky could be "cleared" by
+dodging alone. The tuner had already balanced every sky against a bot that *did* loop, so the numbers looked right while
+the rule was wrong.
+
+**Rule. [v5]** Every game where the player can win by outlasting must also require the core verb to win. *A Hundred Skies*
+added "catch N to clear", and enemies tied off count toward it. Run the naive bots (still, random) early, before tuning, so
+a hole like this changes the rule rather than the numbers.
+
+## Balance: a tuner assumes a monotonic knob
+
+**What happened.** The per-sky pressure search bisects on "less pressure, higher win rate". Once a sky needed catches to
+clear, less pressure also meant fewer bullets to catch. One sky (fly-through enemies only) then lost at every pressure, and
+the search walked to the top of its range. The tuning log flagged it only because win and target were reported side by side.
+
+**Rule. [v5]** Print every tuned unit's final win rate against its target, and treat any unit that ends at the edge of the
+knob's range as a *content* bug: change what is in it, then re-tune. Re-run the verifier on seeds the tuner never saw.

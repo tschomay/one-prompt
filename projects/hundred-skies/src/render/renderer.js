@@ -123,6 +123,7 @@ const CLOUD_FS = /* glsl */`
   varying vec2 vUv; varying float vShade; varying float vDepth;
   void main() {
     float a = texture2D(uMap, vUv).r;
+    if (a < 0.03) discard;   // most of each quad is empty sky: skip the blend there
     float top = texture2D(uMap, vUv + vec2(-0.04, 0.05)).r;
     vec3 c = mix(uShadeCol, uCloud, clamp(0.4 + (a - top) * 2.5 + vShade * 0.3, 0.0, 1.0));
     float far = clamp(-vDepth / 1300.0, 0.0, 1.0);
