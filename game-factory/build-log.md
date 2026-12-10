@@ -25,7 +25,7 @@ Where the numbers come from:
 | — | Factory setup (this folder + arcade) | 2026-12-01 | claude-opus-5-5 · medium | ~0 h 25 m to first report | $4.79 at first report | 2 | Playbook + arcade live |
 | 2 | Build *Makeweight* | 2026-12-01 | claude-opus-5-5 · xhigh | 7 h 50 m to dev link (≈ 4 h 30 m active; ≈ 3 h 20 m usage-limit pause) | $20.70 at dev link (worker epoch 2: lower bound) | 1 (the prompt) | Shipped 2026-12-06 (merged to `main` on the user's request); playtest verdict pending |
 | 3 | Build *The Last Night at the Halfway Hotel* | 2026-12-06 | claude-opus-5-5 · medium | ≈ 5 h 55 m (≈ 2 h 15 m active + ≈ 3 h 40 m container-restart pause) | not reported by the session API | 1 (prompt v2 + process change) | Live with Playtest badge: https://halfway-hotel.vercel.app |
-| 6 | Build *Fathom* (action; first real-time game) | 2026-12-08 | model id left out of repo files · xhigh | ≈ 10 h 45 m (≈ 2 h 30 m active + ≈ 8 h 20 m idle stall) | $15.55 (worker epoch 2: lower bound) | 3 (the prompt, the idea pick, "Try again") | Live with Playtest badge: https://fathom-rho-nine.vercel.app |
+| 6 | Build *Fathom* (action; first real-time game) | 2026-12-08 | model id left out of repo files · xhigh | ≈ 10 h 45 m (≈ 2 h 30 m active + ≈ 8 h 20 m idle stall) | $15.55 (worker epoch 2: lower bound) | 3 (the prompt, the idea pick, "Try again") | Cleared for release 2026-12-10 (user tested and approved): https://fathom-rho-nine.vercel.app |
 | 7 | Build *Leather Hard* (action, one-thumb, claymation) | 2026-12-08 | not recorded · max | ≈ 10 h 50 m (≈ 2 h 25 m active + ≈ 8 h 23 m idle gap) | $8.15 (session record last updated 11:45 UTC; worker epoch 2, so a lower bound) | 1 (the prompt) | Live (playtest): https://leather-hard.vercel.app · arcade card 7 with the Playtest badge |
 
 ---
@@ -262,7 +262,7 @@ solutions that a replay verifies. That is cheaper than a bigger search.
 
 **What cost the most time, and what would have saved it:** the look. The first renders were washed-out pastel and Plink was lost in his own glow; fixing it took several rounds (authoring colours in sRGB and lighting in linear, outlining Plink, drawing him last). A greyscale contrast check at every depth from the first render would have found it in one pass. Second: the e2e suite is wall-clock sensitive on a software renderer (one full run timed out in both bot playthroughs and passed when re-run). The stall at the end was the session, not the build.
 
-**Playtest (user):** pending.
+**Playtest (user):** tested and approved, 2026-12-10 ("I tested and approved it"). No issues reported. Cleared for release: the Playtest badge is removed from the arcade card.
 
 ---
 
