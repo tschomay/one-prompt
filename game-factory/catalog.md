@@ -362,7 +362,8 @@ From `projects/leather-hard/docs/pitch.md`:
 - **Core mechanic / verb:** **shared with *Fathom* (#6) by the user's explicit waiver** ("It's ok that the mechanic is
   repeated").
   - Drag to fly; the gun aims and fires by itself.
-  - Hold still to build a steam burst that clears nearby bullets.
+  - Hold still to build a steam burst that clears nearby bullets. A burst cools the boiler: fly to stoke it again, and a
+    ship parked for 4 s draws aimed fire, so parking is never a strategy.
   - Fly through dropped cogs to level up, then pick one of three fitting cards.
   - New here: the build lasts one *act*, not one run. Each act starts fresh, with a free fitting per act already flown.
     This keeps each sky's difficulty measurable as (sky, kit).

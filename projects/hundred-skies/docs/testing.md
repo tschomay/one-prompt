@@ -56,21 +56,20 @@ offers three shortcuts that skip what is already tested elsewhere:
 
 | | iPhone 13 | Pixel 7 |
 |---|---|---|
-| e2e checks | **16 / 16** | **16 / 16** |
-| First frame / payload | 0.9 s / 675 KB | 0.7 s / 675 KB |
-| Draw calls in sky 99 after 30 s (low / medium / high) | 14 / 14 / 10 | 14 / 14 / 62 (the crowd differs run to run; the budget is 90) |
-| Triangles (low / medium / high) | 8 k / 8 k / 4 k | 8 k / 8 k / 11 k |
-| Sim + bot step in a crowd | 0.21–0.36 ms | 0.24–0.28 ms |
-| Kite contrast, worst of 11 skies (floor 0.08) | 0.126 | 0.247 |
+| e2e checks | **17 / 17** | **17 / 17** |
+| First frame / payload | 1.1 s / 690 KB | 0.8 s / 690 KB |
+| Draw calls / triangles in a crowded sky (low / medium / high) | 16 / 18 / 14 · 8 k / 11 k / 6 k | 13 / 12 / 12 · 6 k / 5 k / 6 k |
+| Sim + bot step in a crowd | 0.51–0.64 ms | 0.48–0.55 ms |
+| Kettle contrast, worst of 11 skies (floor 0.08) | 0.144 | 0.174 |
 | Frame rate, medium, software GL | 13 fps | 10 fps |
-| Real touch, skies 1–2 from the title | cleared, 0 losses, 518 s | cleared, 0 losses, 531 s |
-| Real touch, the Washing Line (sky 10) | won with 2 ribbons left, 171 game-s | won with 1 ribbon left, 163 game-s |
-| Real touch, the ending → credits | tied in 26 s | tied in 26 s |
-| Unit tests + story lint | 15 / 15 + pass (`npm run check`) | |
-| Balance (`npm run balance`, unseen seeds) | all targets met; see `design.md` | |
+| Real touch, skies 1–2 from the title | cleared, 0 losses, 720 s | cleared, 0 losses, 739 s |
+| Real touch, the Signal Line (sky 10) | won with all 4 plates, 96 game-s | won with 3 plates, 33 game-s |
+| Real touch, the ending → credits | moored in 24 s | moored in 24 s |
+| Unit tests + story lint | 16 / 16 + pass (`npm run check`) | |
+| Balance (`npm run balance`, unseen seeds) | all targets met (one documented exception); see `design.md` | |
 
 **Why the touch playthroughs fly slowly.** The container has no GPU, so Chromium renders through SwiftShader. Medium measures
-12–14 fps there and low about 24. Under that, a poll → touch → frame round trip costs the bot 2–3 sim steps. In the
+about 13 fps there and low about 24. Under that, a poll → touch → frame round trip costs the bot 2–3 sim steps. In the
 pure sim, the same bot with that much delay loses plates it otherwise keeps. So the playthroughs run on the low
 tier with the world slowed: `tscale` 5 for skies 1–2 and 4 for the boss. Nothing else changes: the thumb still steers through the browser's touch path.
 Two harness faults were found this way and fixed:
@@ -96,5 +95,15 @@ and fixed these problems:
 | The Monsoon's last line was still queued over the ending's first caption | the ending clears the caption queue |
 | A tier change cleared the canvas for one frame | the governor runs before the frame is drawn |
 | Skies could be won by dodging alone (found by the balance bots, not by eye) | catch-to-clear, see `design.md` |
+
+**The shooter rework (2026-12-12)** had its own pass: screenshots of skies 3, 25, 50 and 87, every act's render check, the cards, the ending and the credits on both phones. It found these problems:
+
+| Found | Fix |
+|---|---|
+| Steam puffs drawn in confetti colours | puffs pushed as their own grey particles |
+| Captions sat over the boss bar | captions moved below it |
+| The pause button was squashed after the ribbon CSS was removed | its rules restored |
+| The Organ's light curtain stopped halfway down, so a low-flying shooter never met it (found by the tuner: one sky stayed at 100 % at every setting) | full-height curtains, then a re-tune |
+| A parked ship won 12 skies (found by the balance bots) | the boiler cools after a burst, and a ship parked for 4 s draws aimed fire |
 
 **Not yet done:** a playtest by the user. The arcade card carries the Playtest badge until they clear the game.

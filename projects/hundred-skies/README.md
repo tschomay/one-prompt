@@ -6,7 +6,8 @@ kettle-imps, corsair skiffs, tesla coils, a Great Wheel, an Ice Matron, Captain 
 waits at the mooring mast on the festival hill and sends a pigeon with a note and spare parts at the start of every act.
 
 **Drag anywhere: the Kettle follows your thumb, and its gun aims and fires by itself. Hold still and the boiler builds
-steam; when it whistles, every bullet nearby blows away.** Wrecks drop gold cogs. Fly through them to level up, and bolt
+steam; when it whistles, every bullet nearby blows away. Then fly a little to stoke it again, and don't sit parked
+for long: the fleet finds your range.** Wrecks drop gold cogs. Fly through them to level up, and bolt
 on one of three fittings. Only the glowing core at the Kettle's middle can be hit. One hundred skies in ten acts, twenty
 bosses.
 
@@ -37,7 +38,7 @@ bosses.
 
 | Path | What |
 |---|---|
-| `src/logic/` | The pure game: `sim.js` (60 Hz fixed step, seeded RNG, struct-of-arrays bullets, guns, steam, cogs, fittings), `kinds.js` (21 enemy kinds), `bosses.js` (20 bosses), `stages.js` (100 skies generated from their ids, with the HP curve), `tune.js` (per-sky pressure, searched), `bots.js` (skilled, human-model, still, wander; card pickers; act chains), `config.js`. |
+| `src/logic/` | The pure game: `sim.js` (60 Hz fixed step, seeded RNG, struct-of-arrays bullets, guns, steam, cogs, fittings), `kinds.js` (21 enemy kinds), `bosses.js` (20 bosses), `stages.js` (100 skies generated from their ids, with the HP curve), `tune.js` (per-sky difficulty knob, searched), `bots.js` (skilled, human-model, still, wander; card pickers; act chains), `config.js`. |
 | `src/render/` | `renderer.js`: custom shaders for SDF bullets and bolts, cog loot, the steam gauge and shockwave, beams, puffs and shrapnel, cloud parallax and the ground. `models.js`: a brass toon shader, the Kettle, and the fleet built from primitives. `textures.js`: ten painted grounds. `palettes.js`. There are three tiers and a frame-time governor. |
 | `src/audio/audio.js` | Procedural WebAudio: a drone, kettle drums, a piston tick and a steam-calliope line, with a mode and tempo per act; SFX. Every call is a no-op without an AudioContext. |
 | `src/game/` | `game.js` (screens, loop, HUD, fitting cards, captions, help tiers, ending), `input.js` (relative drag), `save.js` (stars, kits per sky, settings). |

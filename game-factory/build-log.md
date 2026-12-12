@@ -355,3 +355,73 @@ measured, not guessed: one sloppy-bot attempt at each sky is 158 min of play, wh
 - **The balance verifier.** It found what the tuner could not: skies that could be won by dodging alone, a boss too fast to orbit, and lucky tuning seeds. That led to the catch-to-clear rule and a full re-tune. Running the naive bots before tuning would have saved one tuning pass. Both lessons are in `lessons.md`.
 
 **Playtest (self-run, not by the user):** see `projects/hundred-skies/docs/testing.md`. It found the act-tab overflow, the settings overflow, the ground seam, the noisy rooftops, the Monsoon's line over the ending, and a one-frame clear on a tier change, and all of them were fixed. **Playtest (user):** pending. The badge stays until the user clears the game.
+
+## 8a. *A Hundred Skies* — rework as a steampunk shooter
+
+| Field | Value |
+|---|---|
+| Session | `session_018LjyqD8htxSEpB2xLN4a4P` (the same session, resumed) |
+| Branch | `claude/lucid-darwin-m14wgt` → merged to `main` 2026-12-12 · `status: playtest` |
+| Model / effort / permissions | not recorded in this entry (as for #8) · `medium` · auto |
+| Prompt | "I don't like the kite mechanic. Can you make it a shooter like the jellyfish game? It's ok that the mechanic is repeated. Just pick a different style, like steam punk or space or something." |
+| Prompt sent | 2026-12-11 23:46 UTC, per the session record |
+| Final report sent | ≈ 06:00 UTC on 2026-12-12 |
+| Wall time | ≈ 6 h. The session record's timestamps for the first half hour look compressed, so this is approximate. About 4 h was background compute: four tuning passes (one lost to a container restart), two full balance checks and the e2e runs. One context compaction. User messages: 1 (it was delivered again after the restart) |
+| Subagents | none (as for #8) |
+
+**What changed, and what stayed.**
+- **Kept:** the title, the URL, the arcade slot, 100 generated skies in ten acts, 20 bosses with their phase scripts, the
+  bots' planner, the tuner, the five-bot verifier, the e2e harness and the save shape. The bullet patterns stayed, with
+  one exception (below).
+- **Replaced:**
+  - **The verb:** Fathom's, by the user's waiver. Drag to fly, the gun fires itself, hold still for a steam burst, and fly
+    through cogs to level up and pick one of three fittings.
+  - **The look:** a brass toon shader, the *Kettle*, and clockwork versions of all 21 kinds and 20 bosses.
+  - **The sound:** a steam calliope.
+  - **The story:** Wren, the Kettle, Pim's pigeon notes, and the Monsoon Engine.
+- **New:** the build lasts one act. Each act starts with a free fitting per act already flown, so a sky's difficulty is
+  measurable as (sky, kit). The tuner and the verifier fly whole act chains.
+
+**Phase timeline** (commit times)
+
+| Phase | Commit | UTC |
+|---|---|---|
+| 1. Shooter sim, steampunk art, audio, UI, story, chain tuner and verifier, e2e updates, docs (work in progress) | `637cc27` | 00:31 |
+| 2. Tune pass 2 with the unified knob; boss HP fitted per boss; full-height Organ curtains | `2d75cb7` | 01:15 |
+| 3. Tune pass 3 (after the restart); the tuner now saves after every sky | `d1df9b0` | 01:57 |
+| 4. Verifier: a parked ship won 12 skies. A burst now cools the boiler | `dd77fd6` | 02:41 |
+| 5. Re-tune on 24 seeds (16 left acts 6–8 easy) | `d531b92` | 03:35 |
+| 6. A parked Kettle draws aimed fire; balance passes; design numbers | `29fa021` | 04:27 |
+| 7. e2e on both phones, docs, registry, merge, live checks | (this commit) | ≈ 05:50 |
+
+**Outcome:**
+- unit tests 16/16 and the story lint pass;
+- e2e 17/17 on iPhone 13 and 17/17 on Pixel 7, including skies 1–2, the Signal Line and the mooring flown by
+  real touch;
+- balance on unseen seeds:
+  - skilled bot 100 % on every sky;
+  - human-bot act means all within 12 points of target, and the hardest skies at 38 %;
+  - still and wander bots 0 % from sky 3 on, with one documented exception (wander on sky 12);
+  - Kind Wind lowest 50 %;
+- one sloppy attempt at every sky is 221 min, so a full run is about 4–6 h;
+- payload 690 KB.
+
+**What cost the most time, and what would have saved it:**
+- **Tuning (four passes, ≈ 3 h of compute).**
+  - Pressure alone could not make a well-armed sky hard, so the knob now scales HP too above 2.
+  - Late bosses were too long, so boss HP is fitted to a fight length first.
+  - 16 seeds let the search settle on lucky seeds.
+  - One pass was lost to a restart.
+  - Fitting boss HP before tuning, and saving after every sky, would have saved about two passes. See `lessons.md`.
+- **The naive bots, again.** A parked turret beat 12 skies. It took two rules (the boiler cools, and a parked ship draws
+  aimed fire) to close that without changing active play. Running the still bot once on the first chain, before any
+  tuning, would have found it in minutes.
+
+**Playtest (self-run, not by the user):** screenshots of skies 3, 25, 50 and 87, every act's render check, the cards, the
+ending and the credits on both phones. It found and fixed four things:
+- puffs drawn in confetti colours;
+- captions over the boss bar;
+- a pause button squashed by a deleted CSS rule;
+- the Organ's curtain stopping mid-sky.
+
+**Playtest (user):** pending. The badge stays.
