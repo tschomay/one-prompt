@@ -287,7 +287,8 @@ export const KINDS = {
     update(e, sim, dt) {
       if (!dropIn(e, dt, e.d.hy, 80)) return;
       if (timer(e, dt, cd(sim, 4.2), 1.2)) {
-        const bm = addBeam(sim, e.x, H + 10, e.x, 330, { tele: 1.5, life: 2.2, w: 12, col: C.aurora, owner: e, kind: 'curtain' });
+        // a full-height curtain: a shooter flies low, so a curtain that stops mid-sky never reaches it
+        const bm = addBeam(sim, e.x, H + 10, e.x, -10, { tele: 1.5, life: 2.2, w: 12, col: C.aurora, owner: e, kind: 'curtain' });
         bm.sway = { x: e.x, s: sim.rng.sign() };
         e.d.bm = bm;
       }

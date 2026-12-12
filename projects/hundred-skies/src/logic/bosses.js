@@ -375,7 +375,7 @@ export const BOSSES = {
         const n = p === 2 ? 1 : 2;
         for (let i = 0; i < n; i++) {
           const x0 = 60 + sim.rng() * 240;
-          const bm = addBeam(sim, x0, H + 10, x0, 330 + sim.rng() * 50, { tele: 1.6, life: 2.6, w: 12, col: C.aurora, owner: e, kind: 'curtain' });
+          const bm = addBeam(sim, x0, H + 10, x0, -10, { tele: 1.6, life: 2.6, w: 12, col: C.aurora, owner: e, kind: 'curtain' });
           bm.sway = { x: x0, s: sim.rng.sign() };
           e.d.curtains.push(bm);
         }

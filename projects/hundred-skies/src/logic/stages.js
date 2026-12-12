@@ -68,7 +68,10 @@ export const BOSS_HP = 2.6, MID_HP = 2.0;
 export function hpBase(m) {
   return (1 + 0.38 * m.act) * (1 + 0.09 * (m.slot - 1));
 }
-export const bossHpFor = (m) => (m.type === 'boss' ? BOSS_HP : m.type === 'mid' ? MID_HP : 1);
+// Each boss's HP fitted so the skilled bot's fight, with the kit a chain brings, lasts about 150 s (act bosses) or
+// 90 s (mid-bosses) before the tune: the act-long kit's damage does not grow as fast as hpBase, and bosses differ.
+export const BOSS_FIT = { 5: 2, 10: 2, 15: 1.45, 20: 0.81, 25: 1.03, 30: 1.95, 35: 1, 40: 0.46, 45: 1.3, 50: 0.57, 55: 0.68, 60: 0.73, 65: 1.48, 70: 0.47, 75: 0.55, 80: 2, 85: 0.58, 90: 0.34, 95: 0.77, 100: 0.64 };
+export const bossHpFor = (m) => (m.type === 'boss' ? BOSS_HP : m.type === 'mid' ? MID_HP : 1) * (BOSS_FIT[m.id] ?? 1);
 
 // TUNE is each sky's searched difficulty knob (scripts/tune-stages.mjs). Up to 2 it scales bullet pressure only.
 // Past 2 the fleet also gets tougher, because with a strong kit a calm sky's machines are wrecked before they can
