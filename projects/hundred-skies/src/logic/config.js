@@ -29,6 +29,7 @@ export const STEAM = {
   charge: 1.8,      // s of stillness for a burst
   drain: 1.6,       // how fast the gauge falls while flying (× charge rate)
   radius: 84,
+  restoke: 60,      // after a burst the boiler is cold: fly this far to stoke it again (a parked ship gets one burst)
   dmg: 8,
 };
 

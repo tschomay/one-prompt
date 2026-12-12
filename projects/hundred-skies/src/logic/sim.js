@@ -62,7 +62,7 @@ export function createSim(opts = {}) {
       x: SHIP.startX, y: SHIP.startY, vx: 0, vy: 0,
       hitR: SHIP.hitR * assist.hitR,
       inv: LIFE.breath, hearts: 0, maxHearts: 0,
-      fireT: 0.3, aim: Math.PI / 2, still: false, stillT: 0, charge: 0, cogA: 0,
+      fireT: 0.3, aim: Math.PI / 2, still: false, stillT: 0, charge: 0, stoke: 0, cogA: 0,
     },
     bolts: [], loot: [],
     bullets: makeBullets(),
@@ -286,6 +286,7 @@ function moveShip(sim, inp) {
   k.x = Math.min(W - SHIP.margin, Math.max(SHIP.margin, k.x));
   k.y = Math.min(H - SHIP.margin, Math.max(SHIP.margin, k.y));
   k.vx = (k.x - ox) / DT; k.vy = (k.y - oy) / DT;
+  if (k.stoke > 0) k.stoke = Math.max(0, k.stoke - Math.hypot(k.x - ox, k.y - oy));
   // still = the thumb is resting (no target, or a target the ship has already reached)
   const resting = !inp || Math.hypot(k.x - ox, k.y - oy) < 0.35;
   k.stillT = resting ? k.stillT + DT : 0;
@@ -385,7 +386,7 @@ function updateCogs(sim) {
 // ---------- steam ----------
 function updateSteam(sim) {
   const k = sim.ship, st = sim.stats;
-  if (k.still) {
+  if (k.still && k.stoke <= 0) {
     k.charge += DT / st.charge;
     if (k.charge >= 1) { k.charge = 0; burst(sim); }
   } else k.charge = Math.max(0, k.charge - (DT / st.charge) * STEAM.drain);
@@ -394,6 +395,7 @@ function updateSteam(sim) {
 function burst(sim) {
   const k = sim.ship, st = sim.stats, R = st.radius;
   sim.bursts++;
+  k.stoke = STEAM.restoke;
   // the ending: a whistle at the mooring mast ties the Kettle up
   for (const e of sim.enemies) if (e.alive && e.ending && Math.hypot(e.x - k.x, e.y - k.y) < 70) { killEnemy(sim, e, false); sim.events.push({ type: 'moored' }); }
   const b = sim.bullets, puffs = [];

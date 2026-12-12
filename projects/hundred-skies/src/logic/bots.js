@@ -98,7 +98,7 @@ function decide(sim, P, rng, orbitDir, sx, sy, lagT = 0) {
   gx = Math.min(W - 20, Math.max(20, gx)); gy = Math.min(H - 20, Math.max(20, gy));
   // vent steam when a crowd of bullets is within the burst (the skilled bot only)
   let ventWish = 0;
-  if (P.burst) {
+  if (P.burst && !(k0.stoke > 0)) {   // a cold boiler (just vented) must be stoked by flying first
     const R = sim.stats.radius, b0 = sim.bullets; let n = 0;
     for (let i = 0; i < b0.n; i++) if ((b0.x[i] - k.x) ** 2 + (b0.y[i] - k.y) ** 2 < R * R) n++;
     if (n >= 6 || k0.charge > 0.5) ventWish = 1;

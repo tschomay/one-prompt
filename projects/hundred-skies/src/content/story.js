@@ -99,7 +99,7 @@ export const TIPS = {
   beam: 'Beams flicker a dashed warning first. When you see the dashes, slide off the line.',
   string: 'Only the first stretch of a grappling cable is sharp, near its owner. Cross it further down.',
   boss: 'Phases change at a third and two thirds. Each change clears the sky for a breath.',
-  steam: 'Stop moving for a moment and the boiler builds steam. When it whistles, nearby bullets vanish.',
+  steam: 'Hold still to build steam; the whistle clears nearby bullets. Then fly a little to stoke it again.',
   cogs: 'Fly through the gold cogs the fleet drops. Enough cogs and Wren bolts on a new fitting.',
   general: 'Stay low and let the gun work. Slide sideways through gaps rather than up into them.',
   learnSteam: 'Hold still and watch the ring round the Kettle fill. Full ring: a burst of steam.',

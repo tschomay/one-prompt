@@ -1,7 +1,7 @@
 // The renderer reads the simulation and draws it. It never changes the sim.
 // Layers (camera looks down -z): the ground far below (z −1600), cloud billboards (z −1200…−120), the play layer (z 0).
 import * as THREE from 'three';
-import { W, H, COGS } from '../logic/config.js';
+import { W, H, COGS, STEAM } from '../logic/config.js';
 import { BK, beamHarmEnd } from '../logic/sim.js';
 import { BULLET_COLS, OUTLINE, ACT_PAL, HOME_PAL, hex } from './palettes.js';
 import { groundCanvas, cloudCanvas } from './textures.js';
@@ -505,13 +505,15 @@ export class Renderer {
     });
     // the steam gauge: an arc at the burst radius that fills while the Kettle holds still
     const g = this.gauge;
-    const show = st && (k.charge > 0.02) && !sim.done;
+    // a cold boiler (just vented) shows a faint arc that fills as the Kettle flies to stoke it again
+    const cold = k.stoke > 0, stoked = cold ? 1 - k.stoke / STEAM.restoke : 0;
+    const show = st && !sim.done && (cold ? stoked > 0.02 : k.charge > 0.02);
     g.visible = !!show;
     if (show) {
       g.position.set(wx(k.x), wy(k.y), 7);
       g.scale.set(st.radius, st.radius, 1);
-      g.material.uniforms.uFill.value = k.charge;
-      g.material.uniforms.uAlpha.value = Math.min(1, k.charge * 4) * (k.still ? 0.9 : 0.45);
+      g.material.uniforms.uFill.value = cold ? stoked : k.charge;
+      g.material.uniforms.uAlpha.value = cold ? 0.22 : Math.min(1, k.charge * 4) * (k.still ? 0.9 : 0.45);
     }
   }
 

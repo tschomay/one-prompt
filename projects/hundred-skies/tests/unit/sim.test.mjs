@@ -121,6 +121,14 @@ test('holding still builds steam; the burst clears bullets nearby; moving lets i
   const ev = run(sim, 60 * 4, { x: at.x, y: at.y });
   assert.ok(ev.some((e) => e.type === 'burst'), 'it whistled');
   assert.ok(sim.bullets.n < 6, `bullets cleared (${sim.bullets.n} left)`);
+  // a parked ship gets one burst: the boiler is cold until the Kettle flies to stoke it
+  const before = sim.bursts;
+  run(sim, 60 * 6, { x: at.x, y: at.y });
+  assert.equal(sim.bursts, before, 'no second burst without flying');
+  run(sim, 30, (i) => ({ x: 120 + (i % 2) * 120, y: 200 }));
+  assert.equal(sim.ship.stoke, 0, 'stoked by flying');
+  run(sim, 60 * 3, { x: 180, y: 200 });
+  assert.ok(sim.bursts > before, 'whistles again once stoked');
 });
 
 test('a grappling cable is sharp only near its owner', () => {
