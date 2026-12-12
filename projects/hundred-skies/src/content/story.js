@@ -102,6 +102,7 @@ export const TIPS = {
   steam: 'Hold still to build steam; the whistle clears nearby bullets. Then fly a little to stoke it again.',
   cogs: 'Fly through the gold cogs the fleet drops. Enough cogs and Wren bolts on a new fitting.',
   general: 'Stay low and let the gun work. Slide sideways through gaps rather than up into them.',
+  parked: 'Parked too long! Your smoke gives you away: the fleet has your range.',
   learnSteam: 'Hold still and watch the ring round the Kettle fill. Full ring: a burst of steam.',
   learnCogs: 'Gold cogs: fly through them. Every few levels the fittings get better.',
   boost: 'Pim\'s spare parts: two more plates and an extra barrel, for this sky.',

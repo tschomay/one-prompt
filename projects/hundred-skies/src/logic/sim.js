@@ -410,6 +410,21 @@ function burst(sim) {
   sim.events.push({ type: 'burst', x: k.x, y: k.y, r: R, puffs });
 }
 
+// A Kettle parked too long gives itself away: its smoke stands straight up, and every gunner on screen sends an aimed
+// shot at it every parkedEvery s. Weaving never triggers it; only a ship left alone for STEAM.parked s.
+function updateParked(sim) {
+  const k = sim.ship;
+  if (k.stillT < STEAM.parked) { k.parkT = 0; return; }
+  if (!k.parkedSaid) { k.parkedSaid = true; sim.events.push({ type: 'say', key: 'parked' }); }
+  k.parkT = (k.parkT || 0) - DT;
+  if (k.parkT > 0) return;
+  k.parkT = STEAM.parkedEvery;
+  for (const e of sim.enemies) {
+    if (!canShoot(e) || e.x < 0 || e.x > W || e.y < 0 || e.y > H) continue;
+    fire(sim, e.x, e.y, Math.atan2(k.y - e.y, k.x - e.x), 150 * sim.ps, { col: 6 });
+  }
+}
+
 // ---------- cogs (XP) ----------
 function updateLoot(sim) {
   const k = sim.ship, R = sim.stats.magnet;
@@ -571,6 +586,7 @@ export function step(sim, inp) {
   updateBolts(sim);
   updateCogs(sim);
   updateSteam(sim);
+  updateParked(sim);
   updateLoot(sim);
   updateBullets(sim);
   updateBeams(sim);

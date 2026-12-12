@@ -14,7 +14,7 @@ game first, is in [ADR 0002](adr/0002-shooter-rework.md).
      away, so the gun prefers what is ahead.
    - Bolts fly at 720 units/s.
    - Only the 3.6-unit glowing core at the ship's middle can be hit.
-3. **Hold still for steam.** After 0.22 s without steering, the boiler charges. A ring at the burst radius fills like a
+3. **Hold still for steam.** After 0.22 s without steering, the boiler charges (once it is stoked: see the check below). A ring at the burst radius fills like a
    gauge.
    - After 1.8 s it whistles: every bullet within 84 units becomes a puff of steam, and machines in range take 8 damage.
    - Moving drains the gauge 1.6 times as fast as it fills.
@@ -138,11 +138,40 @@ ending: the mooring mast rises on the festival hill, and a steam burst within 70
 tuner never saw: skilled ×6, human ×16, kind ×8. The still and wander bots fly each sky with the kit the skilled bot's
 chain brought there, which is the strongest kit and so the strictest test. It fails on any of:
 
-<!-- BALANCE -->
+- the skilled bot below 75 % on any sky, or below 90 % on average;
+- the human bot below 25 % on any sky, an act's human mean more than 12 points off its target, or act 1 not at least 15
+  points easier than act 10;
+- Kind Wind below 50 % on any sky, or less than 15 points above the human mean;
+- the still or wander bot above 25 % on any sky from sky 3 on (one exception, by hand: sky 12, where random flight with
+  the strongest kit clears the Blimplet's intro about two times in three; the target there is 93 %).
+
+Two rules came out of this check rather than out of the design:
+- **A burst cools the boiler.** After a whistle, the Kettle has to fly 60 units to stoke it again. Without that, a parked
+  ship with a Big Boiler vented every 0.8 s, which made a permanent shield. A faint arc shows the stoking.
+- **A parked Kettle gives itself away.** After 4 s of total stillness, every gunner on screen sends an aimed shot every
+  0.9 s, with a caption the first time. In active play it never fires: the human bot's win rate is 80.2 % with the rule on
+  or off (two acts, 6 chains each). A ship parked at the bottom with a strong kit had been winning nine skies, because most
+  patterns don't reach the bottom edge.
+
+Boss HP is fitted per boss (`BOSS_FIT` in `stages.js`) before the search, so that the skilled bot's fight, with the kit a
+chain brings, lasts about 150 s (90 s for a mid-boss). Without it, late bosses ran 5–7 minutes, and the Aurora Organ timed
+out at 400 s even with its bullets turned down.
+
+**Measured on the shipped tune** (`node scripts/verify-balance.mjs`, unseen seeds, 1,749 s on 4 threads):
+
+| | Result |
+|---|---|
+| Skilled bot | 100 % on every sky |
+| Human bot, act means vs targets | 89/92 · 86/88 · 77/83 · 68/79 · 64/74 · 78/70 · 72/65 · 54/61 · 60/56 · 63/52 (all within 12 points) |
+| Human bot, hardest single skies | 38 % (skies 38, 42 and the Monsoon Engine), on 16 seeds |
+| Still / wander bots | 0 % on every sky from 3 on, except wander on sky 12 (above) |
+| Kind Wind | human mean 71 % → 97 %; lowest sky 50 % (sky 86) |
 
 ## Length
 
-<!-- LENGTH -->
+One sloppy-bot attempt at each of the 100 skies is **221 minutes** of play. An average sky takes 2 min 13 s, and a boss
+fight takes 1½–5 min. With the measured first-try win rates (mean 71 %) and the shorter length of a lost try, a full run is
+about **4–6 hours**, which is roughly ten times *Fathom*'s 30–45 minutes.
 
 ## Determinism and what is tested
 

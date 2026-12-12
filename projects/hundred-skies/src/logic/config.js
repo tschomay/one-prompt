@@ -29,7 +29,10 @@ export const STEAM = {
   charge: 1.8,      // s of stillness for a burst
   drain: 1.6,       // how fast the gauge falls while flying (× charge rate)
   radius: 84,
-  restoke: 60,      // after a burst the boiler is cold: fly this far to stoke it again (a parked ship gets one burst)
+  restoke: 60,
+  parked: 4,        // s of total stillness before the fleet has the Kettle's range (aimed shots; see sim.updateParked)
+  parkedEvery: 0.9, // s between those aimed volleys
+      // after a burst the boiler is cold: fly this far to stoke it again (a parked ship gets one burst)
   dmg: 8,
 };
 
