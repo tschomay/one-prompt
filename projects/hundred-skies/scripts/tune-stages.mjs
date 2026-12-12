@@ -13,6 +13,15 @@ if (isMainThread) {
   const acts = [];
   for (let a = toA; a >= fromA; a--) acts.push(a - 1);   // the long late acts first
   const results = {};
+  // written after every sky, so an interrupted run keeps what it found
+  const save = () => {
+    const path = new URL('../src/logic/tune.js', import.meta.url);
+    const old = readFileSync(path, 'utf8').match(/TUNE = (\{[\s\S]*?\});/);
+    const T = old ? JSON.parse(old[1].replace(/(\d+):/g, '"$1":').replace(/,\s*}/, '}')) : {};
+    for (const [id, r] of Object.entries(results)) T[id] = r.m;
+    const body = Object.keys(T).map(Number).sort((a, b) => a - b).map((k) => `  ${k}: ${T[k]},`).join('\n');
+    writeFileSync(path, `// Per-sky difficulty knobs found by scripts/tune-stages.mjs (see stages.js). 1 = untuned.\nexport const TUNE = {\n${body}\n};\n`);
+  };
   let next = 0, live = 0;
   await new Promise((done) => {
     const launch = () => {
@@ -20,18 +29,13 @@ if (isMainThread) {
       const act = acts[next++];
       live++;
       const w = new Worker(fileURLToPath(import.meta.url), { workerData: { act, seeds } });
-      w.on('message', (r) => { results[r.id] = r; console.log(JSON.stringify(r)); });
+      w.on('message', (r) => { results[r.id] = r; console.log(JSON.stringify(r)); save(); });
       w.on('error', (e) => { console.error('act', act + 1, e); });
       w.on('exit', () => { live--; launch(); });
     };
     for (let i = 0; i < 4; i++) launch();
   });
-  const path = new URL('../src/logic/tune.js', import.meta.url);
-  const old = readFileSync(path, 'utf8').match(/TUNE = (\{[\s\S]*?\});/);
-  const T = old ? JSON.parse(old[1].replace(/(\d+):/g, '"$1":').replace(/,\s*}/, '}')) : {};
-  for (const [id, r] of Object.entries(results)) T[id] = r.m;
-  const body = Object.keys(T).map(Number).sort((a, b) => a - b).map((k) => `  ${k}: ${T[k]},`).join('\n');
-  writeFileSync(path, `// Per-sky bullet-pressure multipliers found by scripts/tune-stages.mjs. 1 = untuned.\nexport const TUNE = {\n${body}\n};\n`);
+  save();
   console.log('DONE');
 } else {
   const { act, seeds } = workerData;

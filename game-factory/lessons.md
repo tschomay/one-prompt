@@ -500,3 +500,33 @@ the search walked to the top of its range. The tuning log flagged it only becaus
 
 **Rule. [v5]** Print every tuned unit's final win rate against its target, and treat any unit that ends at the edge of the
 knob's range as a *content* bug: change what is in it, then re-tune. Re-run the verifier on seeds the tuner never saw.
+
+## Balance: in a shooter, kill speed beats bullet pressure
+
+**What happened.** When *A Hundred Skies* became a shooter, the first tuning pass could not make 31 skies hard enough. With
+a good kit, a calm sky's machines were wrecked before they could fire, so even triple bullet pressure did not bite. More HP
+alone did not help either, because settlers fly off on a timer, so more HP mostly meant more escapes. Only the two together
+moved the win rate. A second gap showed up as a sky that stayed at a 100 % win rate at every setting: the Organ's light
+curtain only reached halfway down the sky, so a low-flying shooter never met it. That content had been written for the kite.
+
+**Rule. [v5]** In a game where the player destroys the threat, tune with a knob that scales threat output *and* toughness
+together. Run each unit at the top of the knob's range once: if the win rate does not move, nothing in the unit can reach
+the player, so fix the content.
+
+## Balance: fit boss HP to the build curve before tuning
+
+**What happened.** Boss HP grew with the act (about 4× from act 1 to act 9), but a build that resets every act did not deal
+4× the damage. Late bosses took 5–7 minutes, and the Aurora Organ timed out at 400 s even with the bullets turned down,
+because pressure does not shorten a fight. Measuring each boss with the kit a real chain brings, and fitting its HP to a
+target fight length (150 s, or 90 s for a mid-boss), fixed it in one pass.
+
+**Rule. [v5]** Before the difficulty search, measure each boss fight's length with the player's real build at that point,
+and fit HP to a target duration. The search should then tune danger, not length.
+
+## Process: long jobs save as they go
+
+**What happened.** The container restarted during a 100-sky tuning pass. The tuner wrote its results only at the end, so
+the pass was lost.
+
+**Rule. [v5]** Any job that runs longer than about ten minutes writes its results after each unit, so an interrupted run
+keeps what it found. Commit work in progress to the dev branch before starting a long job.
