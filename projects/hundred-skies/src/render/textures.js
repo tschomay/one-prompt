@@ -141,9 +141,9 @@ const PAINTERS = {
     for (let y = 0; y < TH; y += 2) { const cx = TW / 2 + Math.sin((y / TH) * Math.PI * 2) * 90; g.fillRect(cx - 70, y, 140, 2); }
     g.fillStyle = 'rgba(255,255,255,0.25)';
     for (let i = 0; i < 300; i++) { const y = rng() * TH, cx = TW / 2 + Math.sin((y / TH) * Math.PI * 2) * 90; g.fillRect(cx - 60 + rng() * 120, y, 6, 1); }
-    // bridges and tiny kites in the air below
+    // bridges, and tiny airships in the air below
     for (let y = 100; y < TH; y += 300) { const cx = TW / 2 + Math.sin((y / TH) * Math.PI * 2) * 90; g.fillStyle = '#b07a4a'; g.fillRect(cx - 80, y, 160, 10); }
-    for (let i = 0; i < 70; i++) { const x = rng() * TW, y = rng() * TH; g.fillStyle = rng.pick(['#e63946', '#ffb703', '#219ebc', '#fb8500']); g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 4, y); g.lineTo(x, y + 5); g.lineTo(x - 4, y); g.fill(); }
+    for (let i = 0; i < 70; i++) { const x = rng() * TW, y = rng() * TH; g.fillStyle = rng.pick(['#e63946', '#ffb703', '#219ebc', '#fb8500']); g.beginPath(); g.ellipse(x, y, 3, 6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#5a3b22'; g.fillRect(x - 1.5, y + 6, 3, 2); }
     grain(g, rng, 5000, 0.1);
   },
   jetstream(g, rng) {
@@ -184,8 +184,8 @@ const PAINTERS = {
   home(g, rng) {
     g.fillStyle = '#9cc36a'; g.fillRect(0, 0, TW, TH);
     for (let i = 0; i < 50; i++) { g.fillStyle = rng.pick(['#a9cd74', '#8db85e', '#c4d97f', '#e3d48a']); g.fillRect(rng() * TW, rng() * TH, 70 + rng() * 90, 40 + rng() * 70); }
-    // the festival hill: tiny kites everywhere
-    for (let i = 0; i < 160; i++) { const x = rng() * TW, y = rng() * TH; g.fillStyle = rng.pick(['#e63946', '#ffb703', '#219ebc', '#fb8500', '#8338ec']); g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 4, y); g.lineTo(x, y + 5); g.lineTo(x - 4, y); g.fill(); }
+    // the festival hill: tiny balloons and airships everywhere
+    for (let i = 0; i < 160; i++) { const x = rng() * TW, y = rng() * TH; g.fillStyle = rng.pick(['#e63946', '#ffb703', '#219ebc', '#fb8500', '#8338ec']); g.beginPath(); g.ellipse(x, y, 3, 6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#5a3b22'; g.fillRect(x - 1.5, y + 6, 3, 2); }
     grain(g, rng, 5000, 0.1);
   },
 };

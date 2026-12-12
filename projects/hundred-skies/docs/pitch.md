@@ -1,5 +1,9 @@
 # A Hundred Skies: pitch
 
+> **Superseded in part (2026-12-12).** After playtesting, the user asked for a shooter like *Fathom* in a different style.
+> [ADR 0002](adr/0002-shooter-rework.md) replaced the kite loop with auto-fire, steam bursts and fittings, and the
+> paper-kite story with steampunk airships. This page is kept as the record of the original pitch.
+
 **The request (2026-12-10):** "Give me another bullet hell game, 10x as long as the last one." The last one is
 *Fathom* (#6), a survivor-like swarm shooter with 12 depths and 30–45 minutes of play. So this build is a **bullet
 hell** (genre H, one-thumb arcade) with **about ten times the content**: 100 stages instead of 12, and roughly

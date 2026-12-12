@@ -1,19 +1,20 @@
 // Bots that play the real simulation. They are the difficulty oracle (scripts/verify-balance.mjs) and the
 // e2e playthrough driver (their output is turned into a real touch drag).
-// skilled: plans 0.45 s ahead every 3 steps, orbits the nearest target to tie loops, keeps a safety margin.
-// human:   sloppy. Decides every 0.2–0.35 s, looks 0.3 s ahead, ±25° of noise, sometimes blunders.
-// still / wander / dodge: controls. `dodge` dodges like the skilled bot but never loops.
-import { W, H, KITE, DT } from './config.js';
-import { tailLength, STRING_SHARP } from './sim.js';
+// skilled: plans 0.75 s ahead every 3 steps, sits below its target, gathers cogs, holds still to vent steam when
+//          a crowd of bullets is close, and picks fittings by a fixed priority (the same list as "Surprise me").
+// human:   sloppy. Decides every 5–8 steps with 80 ms lag, ±25° of noise, misses small bullets, sometimes blunders,
+//          never vents on purpose, picks half its fittings at random.
+// still / wander: controls (they still shoot: the guns are automatic).
+import { W, H, SHIP, DT, UPGRADES, STEAM } from './config.js';
+import { STRING_SHARP, canShoot, choose, kitOf } from './sim.js';
 import { makeRng } from './rng.js';
 
 const TAU = Math.PI * 2;
 const DIRS = 16;
 
 export const PRESETS = {
-  skilled: { every: 3, horizon: 0.75, samples: 10, noise: 0, blunder: 0, margin: 5, loop: true, lag: 0, dists: [14, 40, 90], times: [1, 2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 31, 38, 45] },
-  human: { every: [5, 8], horizon: 0.55, samples: 8, noise: 0.25, blunder: 0.004, margin: 10, loop: true, lag: 0.08, miss: 0.04, dists: [20, 50, 90], times: [2, 4, 6, 9, 12, 16, 21, 27, 33] },
-  dodge: { every: 3, horizon: 0.75, samples: 10, noise: 0, blunder: 0, margin: 5, loop: false, lag: 0, dists: [14, 40, 90], times: [1, 2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 31, 38, 45] },
+  skilled: { every: 3, horizon: 0.75, samples: 10, noise: 0, blunder: 0, margin: 5, lag: 0, burst: true, loot: 1, dists: [14, 40, 90], times: [1, 2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 31, 38, 45] },
+  human: { every: [5, 8], horizon: 0.55, samples: 8, noise: 0.25, blunder: 0.004, margin: 10, lag: 0.08, miss: 0.04, burst: false, loot: 0.6, dists: [20, 50, 90], times: [2, 4, 6, 9, 12, 16, 21, 27, 33] },
 };
 
 export function makeBot(name, seed = 1) {
@@ -33,14 +34,20 @@ export function makeBot(name, seed = 1) {
   const queue = [];   // reaction delay: a decision takes effect `lag` seconds after it is made
   const lagSteps = Math.round((P.lag || 0) / DT);
   return (sim) => {
+    // the ending: fly up beside the mooring mast and hold still until the whistle
+    const moor = sim.enemies.find((e) => e.alive && e.ending);
+    if (moor) {
+      const gx = moor.x, gy = moor.y - 34;
+      return moor.d.up && Math.hypot(sim.ship.x - gx, sim.ship.y - gy) < 24 ? null : { x: gx, y: gy };
+    }
     if (--wait <= 0) {
       wait = Array.isArray(P.every) ? Math.round(P.every[0] + rng() * (P.every[1] - P.every[0])) : P.every;
-      // where will the kite be when this decision lands? (the last plan still in flight carries it there)
-      const k = sim.kite;
+      // where will the Kettle be when this decision lands? (the last plan still in flight carries it there)
+      const k = sim.ship;
       let sx = k.x, sy = k.y;
       const pend = queue.length ? queue[queue.length - 1] : (hold ? null : { tx, ty, hold });
       if (lagSteps && pend && !pend.hold) {
-        const dx = pend.tx - k.x, dy = pend.ty - k.y, dd = Math.hypot(dx, dy), mv = KITE.speed * lagSteps * DT;
+        const dx = pend.tx - k.x, dy = pend.ty - k.y, dd = Math.hypot(dx, dy), mv = SHIP.speed * lagSteps * DT;
         if (dd <= mv) { sx = pend.tx; sy = pend.ty; } else { sx += dx / dd * mv; sy += dy / dd * mv; }
       }
       const d = decide(sim, P, rng, orbit, sx, sy, lagSteps * DT);
@@ -50,69 +57,56 @@ export function makeBot(name, seed = 1) {
     while (queue.length && queue[0].at <= sim.frame) {
       const q = queue.shift();
       tx = q.tx; ty = q.ty; hold = q.hold;
-      // a held thumb stays where the kite is (wind can't carry it off)
-      if (hold) { tx = sim.kite.x; ty = sim.kite.y; }
+      // a held thumb stays where the Kettle is (wind can't carry it off)
+      if (hold) { tx = sim.ship.x; ty = sim.ship.y; }
     }
     if (hold) return sim.wind ? { x: tx, y: ty } : null;
     return { x: tx, y: ty };
   };
 }
 
+// The thing to sit under: a boss first, then the nearest machine that holds the wave open.
 function pickTarget(sim) {
-  const k = sim.kite;
+  const k = sim.ship;
   let best = null, bd = 1e9;
-  // a kite with a live string can't be circled without crossing it: cut the line first
-  const strung = new Set(sim.beams.filter((bm) => bm.kind === 'string' && bm.t >= bm.tele - 0.3 && bm.owner).map((bm) => bm.owner));
   for (const e of sim.enemies) {
-    if (strung.has(e)) continue;
-    if (!e.alive || e.untouchable || e.y > H - 20 || e.y < 30 || e.x < 10 || e.x > W - 10) continue;
-    const pts = e.pts ? e.pts : [[0, 0]];
-    for (const [dx, dy] of pts) {
-      const x = e.x + dx, y = e.y + dy;
-      let d = Math.hypot(x - k.x, y - k.y);
-      if (!e.must) d += 80;
-      if (e.boss) d -= 60;
-      if (d < bd) { bd = d; best = { x, y, e }; }
-    }
+    if (!canShoot(e) || e.y > H + 10 || e.y < 20 || e.x < 0 || e.x > W) continue;
+    let d = Math.hypot(e.x - k.x, e.y - k.y);
+    if (!e.must) d += 80;
+    if (e.boss) d -= 200;
+    if (d < bd) { bd = d; best = e; }
   }
-  // strings are targets too: loop across a rival's line low down, far from its guns
-  for (const bm of sim.beams) {
-    if (bm.kind !== 'string' || bm.t < bm.tele || !bm.owner) continue;
-    const q = 0.25;
-    const x = bm.x1 + (bm.x2 - bm.x1) * (1 - q), y = bm.y1 + (bm.y2 - bm.y1) * (1 - q);
-    if (y < 40) continue;
-    const d = Math.hypot(x - k.x, y - k.y) - 40;
-    if (d < bd) { bd = d; best = { x, y, e: bm.owner }; }
-  }
+  return best;
+}
+function nearLoot(sim, R) {
+  const k = sim.ship;
+  let best = null, bd = R;
+  for (const m of sim.loot) { const d = Math.hypot(m.x - k.x, m.y - k.y); if (d < bd && m.y > 30) { bd = d; best = m; } }
   return best;
 }
 
 function decide(sim, P, rng, orbitDir, sx, sy, lagT = 0) {
-  const k0 = sim.kite;
+  const k0 = sim.ship;
   const k = { x: sx ?? k0.x, y: sy ?? k0.y, hitR: k0.hitR };
   // goal point
-  let gx = W / 2, gy = 150;
-  if (P.loop) {
-    const tg = pickTarget(sim);
-    if (tg) {
-      const L = tailLength(sim);
-      const R = Math.max(30, Math.min(72, (L / TAU) * 0.72));
-      const dx = k.x - tg.x, dy = k.y - tg.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > R * 2.2) { gx = tg.x - (tg.x - k.x) / dist * R; gy = tg.y - (tg.y - k.y) / dist * R; }
-      else {
-        const th = Math.atan2(dy, dx) + 1.1 * orbitDir;
-        gx = tg.x + Math.cos(th) * R; gy = tg.y + Math.sin(th) * R;
-      }
-      gx = Math.min(W - 14, Math.max(14, gx)); gy = Math.min(H - 14, Math.max(14, gy));
-    }
-  } else {
-    gx = W / 2 + Math.sin(sim.t * 0.3) * 100; gy = 140;
+  // goal: below the target, a comfortable distance off; detour for cogs nearby
+  let gx = W / 2, gy = 140;
+  const tg = pickTarget(sim);
+  if (tg) { gx = tg.x + orbitDir * 20; gy = Math.min(300, Math.max(70, tg.y - 240)); }
+  const cog = nearLoot(sim, 130 * P.loot);
+  if (cog) { gx = cog.x; gy = Math.max(40, cog.y); }
+  gx = Math.min(W - 20, Math.max(20, gx)); gy = Math.min(H - 20, Math.max(20, gy));
+  // vent steam when a crowd of bullets is within the burst (the skilled bot only)
+  let ventWish = 0;
+  if (P.burst) {
+    const R = sim.stats.radius, b0 = sim.bullets; let n = 0;
+    for (let i = 0; i < b0.n; i++) if ((b0.x[i] - k.x) ** 2 + (b0.y[i] - k.y) ** 2 < R * R) n++;
+    if (n >= 6 || k0.charge > 0.5) ventWish = 1;
   }
   // nearby threats, with their real paths predicted (turn, acceleration, gravity, homing) at the sample times
   const b = sim.bullets;
   let ns = P.samples; const hz = P.horizon, lag = lagT;
-  // dense early (the kite covers ~11 units a step), sparse late
+  // dense early (the Kettle covers ~11 units a step), sparse late
   const times = P.times.filter((f) => f / 60 <= hz + 1e-6).map((f) => f / 60);
   void ns;
   ns = times.length;
@@ -155,11 +149,11 @@ function decide(sim, P, rng, orbitDir, sx, sy, lagT = 0) {
   let best = null, bestScore = -1e18;
   const cands = [[0, 0, 0]];
   for (let i = 0; i < DIRS; i++) { const a = (i / DIRS) * TAU; for (const dd of P.dists) cands.push([Math.cos(a), Math.sin(a), dd]); }
-  const V = KITE.speed;
+  const V = SHIP.speed;
   for (const [cx, cy, dd] of cands) {
     let clear = 1e9;
-    let tx = Math.min(W - KITE.margin, Math.max(KITE.margin, k.x + cx * dd));
-    let ty = Math.min(H - KITE.margin, Math.max(KITE.margin, k.y + cy * dd));
+    let tx = Math.min(W - SHIP.margin, Math.max(SHIP.margin, k.x + cx * dd));
+    let ty = Math.min(H - SHIP.margin, Math.max(SHIP.margin, k.y + cy * dd));
     const D = Math.hypot(tx - k.x, ty - k.y);
     for (let si = 0; si < ns; si++) {
       const t = times[si];
@@ -194,7 +188,8 @@ function decide(sim, P, rng, orbitDir, sx, sy, lagT = 0) {
     else if (clear < P.margin) safety = -400 + clear * 40;
     else safety = Math.min(clear, 30) * 3;
     const edge = (ty < 24 || ty > H - 24 ? -30 : 0);
-    const score = safety + goal + edge;
+    const vent = dd === 0 && clear > 14 ? 70 * ventWish : 0;
+    const score = safety + goal + edge + vent;
     if (score > bestScore) { bestScore = score; best = [cx, cy, dd]; }
   }
   let [x, y, dist] = best;
@@ -221,18 +216,55 @@ function segD2(px, py, x1, y1, x2, y2) {
   return ex * ex + ey * ey;
 }
 
-// Run one sky to the end with a bot. Returns the summary the balance scripts use.
-export async function runSky(createSim, step, opts) {
-  const sim = createSim(opts);
-  const bot = makeBot(opts.bot, opts.seed);
-  const maxT = opts.maxT ?? 400;
-  while (!sim.done && sim.t < maxT) step(sim, bot(sim));
-  return { won: sim.won, t: sim.t, hits: sim.hits, caught: sim.caught, loops: sim.loops, grazes: sim.grazes, hurtBy: sim.hurtBy };
+// Fittings: the skilled bot (and "Surprise me") take them in this order; the sloppy bot takes a random card half
+// the time.
+export const PICK_ORDER = ['barrels', 'gears', 'shot', 'plate', 'cogs', 'boiler', 'drill', 'gears', 'lode'];
+export function bestPick(sim) {
+  const off = sim.offer || [];
+  if (sim.ship.hearts < sim.ship.maxHearts - 1 && off.includes('plate')) return off.indexOf('plate');
+  for (const id of PICK_ORDER) { const i = off.indexOf(id); if (i >= 0) return i; }
+  return 0;
 }
+export function makePicker(name, seed = 1) {
+  const rng = makeRng(seed * 131 + 7);
+  if (name === 'skilled') return (sim) => bestPick(sim);
+  if (name === 'human' || name === 'kind') return (sim) => (rng() < 0.5 ? Math.floor(rng() * sim.offer.length) : bestPick(sim));
+  return () => 0;
+}
+
+// Run one sky to the end with a bot (offers answered by its picker). Returns the summary the balance scripts use.
 export function runSkySync(createSim, step, opts) {
   const sim = createSim(opts);
   const bot = makeBot(opts.bot, opts.seed);
+  const pick = makePicker(opts.picker || opts.bot, opts.seed);
   const maxT = opts.maxT ?? 400;
-  while (!sim.done && sim.t < maxT) step(sim, bot(sim));
-  return { won: sim.won, t: sim.t, hits: sim.hits, caught: sim.caught, loops: sim.loops, grazes: sim.grazes, hurtBy: sim.hurtBy };
+  while (!sim.done && sim.t < maxT) {
+    if (sim.offer) { choose(sim, pick(sim)); continue; }
+    step(sim, bot(sim));
+  }
+  return { won: sim.won, t: sim.t, hits: sim.hits, kills: sim.kills, escaped: sim.escaped, level: sim.level, picks: sim.picks, bursts: sim.bursts, hurtBy: sim.hurtBy, kit: kitOf(sim), sim };
+}
+export const runSky = async (createSim, step, opts) => runSkySync(createSim, step, opts);
+
+// Fly a whole act as a player would: each sky starts from the kit the last cleared sky ended with; a lost sky is
+// retried from the same kit (up to `tries`). Returns, per sky, whether the first try was won and the tries used.
+export function runActSync(createSim, step, opts) {
+  const { act, seed = 1, bot = 'human', assist = 'off', tries = 6, from = 1, kit: kit0 = null, hp = {}, maxT } = opts;
+  let kit = kit0 || { build: {}, level: 0, xp: 0, free: act };
+  const out = [];
+  for (let slot = from; slot <= 10; slot++) {
+    const id = act * 10 + slot;
+    let first = null, n = 0, r = null;
+    const kitIn = { ...kit, build: { ...kit.build } };
+    while (n < tries) {
+      n++;
+      r = runSkySync(createSim, step, { stageId: id, seed: seed * 1009 + id * 17 + n * 7919, bot: bot === 'kind' ? 'human' : bot, picker: bot, assist: bot === 'kind' ? 'kind' : assist, kit: kitIn, hpMult: hp[id], maxT });
+      if (first === null) first = r.won;
+      if (r.won) break;
+    }
+    out.push({ id, first, tries: n, won: r.won, t: r.t, hits: r.hits, hurtBy: r.hurtBy, kitIn });
+    if (!r.won) break;
+    kit = r.kit;
+  }
+  return out;
 }

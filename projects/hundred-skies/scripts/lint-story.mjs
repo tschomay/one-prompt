@@ -2,16 +2,16 @@
 // Story ↔ board lint (lessons § "story ↔ board"; Story Package plant/payoff discipline).
 //  - every one of the 100 skies has a name on its card (SKY_NAMES, or the boss's title)
 //  - every boss and mid-boss has an intro, a down line, and a line for each phase change it really has
-//    (phases are counted by running the boss in the sim with a bot that only loops it)
+//    (phases are counted by fighting the boss in the sim with the skilled bot, fitted out as a player would be)
 //  - a boss's lines name no other boss: only what is on screen
 //  - every act has Pim's note; captions are short (≤ 92 characters; boss intros ≤ 100)
 //  - plants come before their payoffs in play order, and the word is really there at both ends
 //  - every death cause the sim can report has a tip
-import { createSim, step } from '../src/logic/sim.js';   // first: sim → kinds → bosses import order
+import { createSim, step, choose, emptyKit } from '../src/logic/sim.js';   // first: sim → kinds → bosses import order
 import { PROLOGUE, NOTES, SKY_NAMES, BOSS_LINES, ENDING, ENDING_TIED, TIPS, PLANTS } from '../src/content/story.js';
 import { ACTS, getStage, stageMeta } from '../src/logic/stages.js';
 import { BOSSES } from '../src/logic/bosses.js';
-import { makeBot } from '../src/logic/bots.js';
+import { makeBot, bestPick } from '../src/logic/bots.js';
 
 const errors = [];
 const err = (m) => errors.push(m);
@@ -34,10 +34,14 @@ for (const A of ACTS) {
     if (!L.intro || !L.down) err(`${kind}: needs intro and down lines`);
     // how many phase changes does it really have? fight it with the skilled bot and count
     const id = ACTS.indexOf(A) * 10 + (kind === A.mid ? 5 : 10);
-    const sim = createSim({ stageId: id, seed: 3, ribbons: 10 });
+    const sim = createSim({ stageId: id, seed: 3, kit: emptyKit(ACTS.indexOf(A) + (kind === A.mid ? 5 : 10)) });
+    sim.ship.inv = 1e9;   // survive to see every phase
     const bot = makeBot('skilled', 3);
     let phases = 0;
-    while (!sim.done && sim.t < 400) { step(sim, bot(sim)); for (const e of sim.events) if (e.type === 'phase') phases++; }
+    while (!sim.done && sim.t < 600) {
+      if (sim.offer) { choose(sim, bestPick(sim)); sim.events.length = 0; continue; }
+      step(sim, bot(sim)); for (const e of sim.events) if (e.type === 'phase') phases++;
+    }
     if (!sim.won) console.warn(`  (note: skilled bot did not finish ${kind} in the lint run; phase count may be short)`);
     else if ((L.phase || []).length !== phases) err(`${kind}: has ${phases} phase change(s) but ${(L.phase || []).length} phase line(s)`);
     for (const line of [L.intro, L.down, L.cut, ...(L.phase || [])].filter(Boolean)) {
@@ -66,13 +70,11 @@ for (const [k, t] of Object.entries(TIPS)) if (t.length > 100) err(`tip ${k} is 
 // play order: prologue (sky 1) < note:N (sky 10N-9) < boss lines (their sky) < hud (sky it applies) < ending < tied
 const bossSky = {};
 ACTS.forEach((A, i) => { bossSky[A.mid] = i * 10 + 5; bossSky[A.boss] = i * 10 + 10; });
-const firstExtraHeart = (() => { for (let id = 1; id <= 100; id++) if (getStage(id).extraHearts) return id; return null; })();
 function place(p) {
   const [where, a, b] = p.split(':');
   if (where === 'prologue') return { order: 0 + +a / 10, text: PROLOGUE[+a]?.text };
   if (where === 'note') return { order: (+a - 1) * 10 + 1, text: NOTES[+a] };
-  if (where === 'boss') return { order: bossSky[a] + 0.5, text: BOSS_LINES[a]?.[b] };
-  if (where === 'hud') return { order: (firstExtraHeart ?? 999) + 0.5, text: firstExtraHeart ? 'ribbon' : undefined };
+  if (where === 'boss') { const t = BOSS_LINES[a]?.[b]; return { order: bossSky[a] + 0.5, text: Array.isArray(t) ? t.join(' ') : t }; }
   if (where === 'ending') return { order: 101 + +a / 10, text: ENDING[+a]?.text };
   if (where === 'tied') return { order: 102 + +a / 10, text: ENDING_TIED[+a]?.text };
   return { order: NaN };
@@ -85,8 +87,8 @@ for (const P of PLANTS) {
   if (b.text && !b.text.toLowerCase().includes(P.word.toLowerCase())) err(`plant ${P.id}: "${P.word}" is not in ${P.pay}`);
   if (!(a.order < b.order)) err(`plant ${P.id}: paid (${P.pay}) before it is planted (${P.plant})`);
 }
-// the note at act 8 promises a ribbon: the sim must really give one from act 8
-if (getStage(71).extraHearts !== 1 || getStage(70).extraHearts !== 0) err('note 8 promises a spare ribbon from act 8; the sim disagrees');
+// every tip the game can ask for exists
+for (const k of ['steam', 'cogs', 'boost', 'fresh', 'actEnd', 'learnSteam', 'learnCogs', 'general', 'boss']) if (!TIPS[k]) err(`no tip "${k}"`);
 
 // 5. tips for every cause
 for (const c of ['bullet', 'body', 'beam', 'string']) if (!TIPS[c]) err(`no tip for ${c}`);

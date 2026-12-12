@@ -1,5 +1,5 @@
 // Every model is built here from primitives, coloured per vertex, merged into one geometry per figure, and drawn
-// with one shared paper shader. The camera looks down the -z axis, so "the front" of a figure is +z.
+// with one shared brass shader (a toon ramp, a hard specular glint and a warm rim). The camera looks down the -z axis, so "the front" of a figure is +z.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hex } from './palettes.js';
@@ -58,8 +58,8 @@ export function builder() {
   return api;
 }
 
-// ---------- the paper shader ----------
-const PAPER_VS = /* glsl */`
+// ---------- the brass shader ----------
+const BRASS_VS = /* glsl */`
   attribute vec3 color;
   varying vec3 vCol; varying vec3 vN; varying vec3 vW; varying vec3 vV;
   void main() {
@@ -71,354 +71,427 @@ const PAPER_VS = /* glsl */`
     vV = -mv.xyz;
     gl_Position = projectionMatrix * mv;
   }`;
-const PAPER_FS = /* glsl */`
+const BRASS_FS = /* glsl */`
   uniform vec3 uLight; uniform vec3 uShade; uniform vec3 uRim; uniform float uFlash; uniform float uAlpha; uniform float uBack;
   varying vec3 vCol; varying vec3 vN; varying vec3 vW; varying vec3 vV;
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
   void main() {
     vec3 n = normalize(vN);
     float lv = length(vV); vec3 v = lv > 1e-4 ? vV / lv : vec3(0.0, 0.0, 1.0);
-    float l = dot(n, normalize(vec3(-0.45, 0.55, 0.75)));
-    // three-step paper ramp: shade, mid, lit
-    float t = 0.5 + 0.28 * smoothstep(-0.25, -0.05, l) + 0.22 * smoothstep(0.35, 0.5, l);
+    vec3 L = normalize(vec3(-0.45, 0.55, 0.75));
+    float l = dot(n, L);
+    // three-step ramp: shade, mid, lit
+    float t = 0.45 + 0.3 * smoothstep(-0.25, -0.05, l) + 0.25 * smoothstep(0.35, 0.5, l);
     vec3 c = vCol * mix(uShade, uLight, t);
-    // fibres: two scales of value noise in world space
-    float fib = vnoise(vW.xy * 0.9) * 0.6 + vnoise(vW.xy * 3.1 + 7.0) * 0.4;
-    c *= 0.92 + 0.12 * fib;
+    // metal: bright colours (brass, copper, steel) take a hard glint; dark paint and canvas barely do
+    float metal = smoothstep(0.25, 0.6, max(vCol.r, max(vCol.g, vCol.b)) - min(vCol.r, min(vCol.g, vCol.b)) * 0.6);
+    float spec = pow(max(dot(reflect(-L, n), v), 0.0), 22.0);
+    c += step(0.55, spec) * mix(vec3(0.18), vCol * 0.9 + 0.25, metal) * (0.35 + 0.65 * metal);
     float rim = 1.0 - max(dot(n, v), 0.0);
-    c += uRim * rim * rim * 0.35;
+    c += uRim * rim * rim * 0.3;
     c += vCol * uBack * 0.25;
-    c = mix(c, vec3(1.0, 0.98, 0.92), clamp(uFlash, 0.0, 1.0));
+    c = mix(c, vec3(1.0, 0.95, 0.85), clamp(uFlash, 0.0, 1.0));
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), uAlpha);
   }`;
 
-export function paperMaterial(pal, opts = {}) {
+export function brassMaterial(pal, opts = {}) {
   return new THREE.ShaderMaterial({
-    vertexShader: PAPER_VS, fragmentShader: PAPER_FS,
+    vertexShader: BRASS_VS, fragmentShader: BRASS_FS,
     uniforms: {
-      uLight: { value: new THREE.Color(pal.light) }, uShade: { value: new THREE.Color(opts.shade || '#7a6f8f') },
+      uLight: { value: new THREE.Color(pal.light) }, uShade: { value: new THREE.Color(opts.shade || '#6f6378') },
       uRim: { value: new THREE.Color(pal.light) }, uFlash: { value: 0 }, uAlpha: { value: 1 }, uBack: { value: opts.back || 0 },
     },
     transparent: !!opts.transparent, depthWrite: !opts.transparent,
   });
 }
 
-// ---------- the kite ----------
-export function kiteGeometry(pal) {
+// ---------- the shared colours ----------
+const DARK = '#1b1530';
+const BRASS = '#d8a640', BRASS2 = '#a8792c', COPPER = '#c8693a', IRON = '#4b505a', STEEL = '#97a2b0', SOOT = '#38363e';
+const LACQUER = '#b8322a', CANVAS = '#efe4c8', GLOW = '#ffd66b', TEAL = '#2f8f8a';
+const FACE = [Math.PI / 2, 0, 0];   // a cylinder turned to face the camera
+
+// a cog lying flat to the camera, centred at x, y, z
+function gear(b, x, y, z, r, teeth, col, th = 3, hub = DARK) {
+  b.cyl(r, r, th, col, { r: FACE, p: [x, y, z] }, Math.max(10, teeth * 2));
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2;
+    b.box(r * 0.32, r * 0.3, th, col, { p: [x + Math.cos(a) * r, y + Math.sin(a) * r, z], r: [0, 0, a] });
+  }
+  b.cyl(r * 0.32, r * 0.32, th + 0.8, hub, { r: FACE, p: [x, y, z + 0.4] }, 10);
+  return b;
+}
+// a goggle eye: a brass ring round a glowing lens
+function goggle(b, x, y, z, r = 3.4, lens = GLOW) {
+  b.torus(r, r * 0.3, BRASS, { p: [x, y, z] }, 14);
+  b.sphere(r * 0.85, lens, { p: [x, y, z], s: [1, 1, 0.45] }, 10);
+  b.sphere(r * 0.3, DARK, { p: [x, y - r * 0.2, z + r * 0.4], s: [1, 1, 0.4] }, 8);
+  return b;
+}
+function goggles(b, x, y, z, r = 3, gap = 6, lens = GLOW) { goggle(b, x - gap, y, z, r, lens); return goggle(b, x + gap, y, z, r, lens); }
+// a little propeller seen from above
+function prop(b, x, y, z, r, col = STEEL) {
+  b.box(r * 2, r * 0.32, 0.8, col, { p: [x, y, z], r: [0, 0, 0.4] });
+  b.box(r * 2, r * 0.32, 0.8, col, { p: [x, y, z], r: [0, 0, 0.4 + Math.PI / 2] });
+  b.sphere(r * 0.25, BRASS, { p: [x, y, z + 0.6] }, 8);
+  return b;
+}
+
+// ---------- the Kettle: Wren's one-seat airship, nose up (+y) ----------
+export function kettleGeometry(pal) {
   const b = builder();
-  const H = 22, Wd = 15, top = 9;
-  // dark outline diamond behind
-  b.flat([[0, H + 2.4], [Wd + 2.4, top], [0, -H - 2.4], [-Wd - 2.4, top]], '#141026', { p: [0, 0, -1.6] }, 1);
-  // four panels: two colours, and the patched corner
-  b.flat([[0, H], [Wd, top], [0, top]], pal.kiteA);
-  b.flat([[0, H], [0, top], [-Wd, top]], pal.kiteB);
-  b.flat([[0, top], [Wd, top], [0, -H]], pal.kiteB);
-  b.flat([[0, top], [0, -H], [-Wd, top]], pal.kiteA);
-  // the patch: a mended square on the lower left panel
-  b.flat([[-7, 2], [-3, 2], [-3, -3], [-7, -3]], pal.patch, { p: [0, 0, 1.3] }, 0.4);
-  // spars
-  b.box(1.4, 2 * H, 1, '#5a3b22', { p: [0, 0, 1.6] });
-  b.box(2 * Wd, 1.4, 1, '#5a3b22', { p: [0, top, 1.6] });
-  // the knot: the only part that can be hit
-  b.sphere(2.6, '#ffd23f', { p: [0, 0, 2.6] }, 10);
+  // the envelope: a fat cigar of canvas, with brass hoops round it
+  b.sphere(11, DARK, { s: [1.08, 2.08, 0.9], p: [0, 2, -2] }, 16);   // outline
+  b.sphere(10, pal.kiteB || CANVAS, { s: [1, 2, 0.85], p: [0, 2, 0] }, 16);
+  for (const y of [-9, 2, 13]) b.torus(9.4 - Math.abs(y - 2) * 0.12, 0.9, BRASS, { r: FACE, p: [0, y, 0], s: [1, 1, 0.9] }, 18);
+  // a stripe of the Kettle's own colour down the spine
+  b.box(4.2, 34, 2, pal.kiteA || TEAL, { p: [0, 2, 8.2] });
+  // tail fins, brass
+  b.flat([[0, 0], [9, -5], [8, 2]], BRASS2, { p: [3, -14, 0] }, 1.4);
+  b.flat([[0, 0], [-8, 2], [-9, -5]], BRASS2, { p: [-3, -14, 0] }, 1.4);
+  b.box(1.6, 10, 5, BRASS2, { p: [0, -20, 4] });
+  // side screws on outriggers
+  for (const s of [-1, 1]) {
+    b.box(9, 1.6, 1.6, IRON, { p: [s * 13, -3, 3] });
+    b.torus(4.4, 0.8, BRASS, { p: [s * 17.5, -3, 3] }, 14);
+    prop(b, s * 17.5, -3, 3.6, 3.8);
+  }
+  // the nose gun and its boiler
+  b.cyl(1.7, 2.2, 9, COPPER, { p: [0, 24, 2] }).cyl(2.6, 2.6, 2, BRASS, { p: [0, 20, 2] });
+  // the core: the one spot that can be hit, glowing
+  b.sphere(3.2, '#ffffff', { p: [0, 0, 10] }, 12).sphere(4.2, pal.patch || '#e2453b', { p: [0, 0, 9.2], s: [1, 1, 0.5] }, 12);
   return b.build();
 }
 
-// ---------- enemies ----------
-const DARK = '#1b1530';
+// an orbiting cog, a loot cog and the mooring mast's flag use small shared shapes
+export function cogGeometry() { return gear(builder(), 0, 0, 0, 5.5, 8, BRASS, 2.4, BRASS2).build(); }
+
+// ---------- enemies: the Monsoon Engine's clockwork fleet ----------
 const M = {};
 
-M.pinwheel = () => {
+M.pinwheel = () => {   // Spinner: a toothed cog that flings rivets as it turns
   const b = builder();
-  const cols = ['#ff4f8b', '#ffd23f', '#27d3ff', '#9be22e'];
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2;
-    b.flat([[0, 0], [15, 2], [11, 11]], cols[i], { r: [0, 0, a] });
-  }
-  b.cyl(2.2, 2.2, 3, '#f5efe0', { r: [Math.PI / 2, 0, 0], p: [0, 0, 1.5] });
+  gear(b, 0, 0, 0, 12, 10, BRASS, 3.2);
+  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; b.box(2, 12, 3.6, BRASS2, { p: [Math.cos(a) * 5, Math.sin(a) * 5, 0.4], r: [0, 0, a + Math.PI / 2] }); }
+  goggle(b, 0, 0, 2.6, 3.2);
   return b.build();
 };
-M.plane = () => {
+M.plane = () => {   // Dart: a clockwork ornithopter, nose along +x
   const b = builder();
-  b.flat([[16, 0], [-12, 9], [-7, 0]], '#f7f2e6');
-  b.flat([[16, 0], [-7, 0], [-12, -9]], '#e6dcc6');
-  b.box(22, 1, 1.4, '#c9b99a', { p: [2, 0, 1.2] });
+  b.cyl(2.6, 1.6, 22, COPPER, { r: [0, 0, -Math.PI / 2], p: [2, 0, 0] }).cone(2.6, 5, BRASS, { r: [0, 0, -Math.PI / 2], p: [15, 0, 0] });
+  b.flat([[4, 0], [-8, 12], [-4, 0]], CANVAS, { p: [0, 0, 1] }, 1).flat([[4, 0], [-4, 0], [-8, -12]], CANVAS, { p: [0, 0, 1] }, 1);
+  b.box(10, 1, 1.2, BRASS2, { p: [-3, 6, 2], r: [0, 0, -1] }).box(10, 1, 1.2, BRASS2, { p: [-3, -6, 2], r: [0, 0, 1] });
   return b.build();
 };
-M.puff = () => {
+M.puff = () => {   // Kettle-Imp: a round copper boiler with one goggle and a whistle
   const b = builder();
-  b.sphere(10, '#eef8ff', { p: [0, 0, 0] }).sphere(7, '#ffffff', { p: [-8, -2, 1] }).sphere(7, '#e3f1ff', { p: [8, -2, 1] }).sphere(6, '#ffffff', { p: [3, 6, 2] });
-  b.eyes(0, 0, 9, 2.4, 4.5, [0, -0.7]);
+  b.sphere(10, COPPER, {}, 14).torus(10, 1, BRASS, { r: FACE }, 18);
+  b.cyl(1.6, 2.2, 6, BRASS, { p: [0, 12, 0] }).sphere(3, '#f4f1ea', { p: [0, 16, 1] }).sphere(2.2, '#ffffff', { p: [2, 18, 1] });
+  goggle(b, 0, -1, 8.6, 4.2);
   return b.build();
 };
-M.umbrella = () => {
+M.umbrella = () => {   // Rotor: a lacquered rotor canopy that spins
   const b = builder();
-  const cols = ['#e94f37', '#fff3d6'];
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2, a2 = ((i + 1) / 8) * Math.PI * 2;
-    b.flat([[0, 0], [Math.cos(a) * 18, Math.sin(a) * 18], [Math.cos(a2) * 18, Math.sin(a2) * 18]], cols[i % 2], {}, 1.5);
+    b.flat([[0, 0], [Math.cos(a) * 18, Math.sin(a) * 18], [Math.cos(a2) * 18, Math.sin(a2) * 18]], i % 2 ? LACQUER : BRASS, {}, 1.5);
   }
-  b.sphere(2.5, '#5a3b22', { p: [0, 0, 2] });
+  b.torus(18, 0.9, BRASS2, {}, 24).cyl(3.2, 3.2, 3, IRON, { r: FACE, p: [0, 0, 1.5] }).sphere(1.6, GLOW, { p: [0, 0, 3.4] });
   return b.build();
 };
-M.balloon = () => {
+M.balloon = () => {   // Blimplet: a little red dirigible, nose down
   const b = builder();
-  b.sphere(12, '#ff4f8b', { s: [1, 1.15, 1] }, 14).sphere(3, '#ffd0e0', { p: [-4, 5, 9] }).cone(3, 4, '#d43a72', { p: [0, -14, 0], r: [Math.PI, 0, 0] });
-  b.eyes(0, 1, 11, 2.2, 4.2, [0, -0.5]);
+  b.sphere(10, LACQUER, { s: [1, 1.4, 0.9] }, 14);
+  for (const y of [-6, 6]) b.torus(9.2 - Math.abs(y) * 0.2, 0.8, BRASS, { r: FACE, p: [0, y, 0] }, 16);
+  b.box(6, 7, 3, BRASS2, { p: [0, 0, 8] }).cone(3.2, 5, BRASS, { p: [0, 16, 0] });
+  goggles(b, 0, -5, 7.6, 2.2, 4.2);
   return b.build();
 };
-M.cloudlet = () => {
+M.cloudlet = () => {   // Smog: a sooty cloud with a stovepipe and glowing goggles
   const b = builder();
-  b.sphere(13, '#b8c6d8').sphere(10, '#c9d5e4', { p: [-13, -2, 0] }).sphere(10, '#a9b8cc', { p: [13, -3, 0] }).sphere(8, '#d5e0ee', { p: [4, 8, 2] });
-  b.eyes(0, -1, 12, 2.4, 5, [0, -0.8]);
+  b.sphere(13, '#6a6870').sphere(10, '#5a5860', { p: [-13, -2, 0] }).sphere(10, '#75737b', { p: [13, -3, 0] }).sphere(8, '#807e86', { p: [4, 8, 2] });
+  b.cyl(2.4, 2.4, 9, IRON, { p: [-6, 12, 2] }).torus(2.6, 0.7, BRASS, { r: [Math.PI / 2, 0, 0], p: [-6, 16.5, 2] }, 10);
+  goggles(b, 0, -1, 12, 2.8, 5.4, '#ff9f4a');
   return b.build();
 };
-M.leaf = () => {
+M.leaf = () => {   // Moth: a brass clockwork moth with canvas wings
   const b = builder();
-  b.flat([[0, 14], [7, 6], [8, -4], [0, -12], [-8, -4], [-7, 6]], '#9bc53d');
-  b.box(1, 24, 1, '#5e7d22', { p: [0, 1, 1.2] });
+  b.flat([[0, 2], [11, 12], [12, -2], [3, -4]], CANVAS).flat([[0, 2], [-3, -4], [-12, -2], [-11, 12]], CANVAS);
+  b.cyl(2.4, 1.4, 20, BRASS, { p: [0, 1, 1.6] });
+  b.box(1, 18, 1, BRASS2, { p: [6, 4, 1.4], r: [0, 0, 0.8] }).box(1, 18, 1, BRASS2, { p: [-6, 4, 1.4], r: [0, 0, -0.8] });
+  b.sphere(1.6, GLOW, { p: [-1.4, 10, 2.4] }).sphere(1.6, GLOW, { p: [1.4, 10, 2.4] });
   return b.build();
 };
-M.hailcloud = () => {
+M.hailcloud = () => {   // Frost Boiler: a frosted iron drum that sneezes hail
   const b = builder();
-  b.sphere(14, '#8d90b8').sphere(10, '#7a7da8', { p: [-13, -3, 0] }).sphere(10, '#9a9dc4', { p: [13, -2, 0] }).sphere(4, '#e6f6ff', { p: [-6, -12, 3] }).sphere(3.5, '#e6f6ff', { p: [7, -13, 3] });
-  b.eyes(0, 0, 13, 2.6, 5.4, [0, -0.8]);
-  b.box(10, 2, 1, DARK, { p: [0, 7, 13], r: [0, 0, 0.2] });
+  b.cyl(13, 13, 10, '#7f8aa0', { r: FACE }, 18).torus(13, 1.4, STEEL, {}, 20).torus(8, 1, STEEL, { p: [0, 0, 5] }, 16);
+  for (let i = 0; i < 4; i++) b.cone(2.6, 9, '#d9f4ff', { p: [-9 + i * 6, -14, 3], r: [Math.PI, 0, 0] }, 6);
+  goggles(b, 0, 2, 6, 3, 5.6, '#bfeaff');
+  b.box(10, 2, 1, DARK, { p: [0, 9, 6], r: [0, 0, 0.2] });
   return b.build();
 };
-M.icicle = () => builder().cone(6, 26, '#c9f2ff', { r: [Math.PI, 0, 0] }, 6).build();
-M.rod = () => {
+M.icicle = () => {   // Spike: a falling iron spike with brass fletching
   const b = builder();
-  b.cyl(1.4, 1.4, 26, '#9a8f7a', { p: [0, -4, 0] }).sphere(5, '#ffd84a', { p: [0, 10, 0] }).cone(4, 7, '#c9a227', { p: [0, 16, 0] });
+  b.cone(5, 22, '#cfeeff', { r: [Math.PI, 0, 0], p: [0, -2, 0] }, 6).cyl(5, 5, 4, STEEL, { p: [0, 10, 0] }, 6);
   return b.build();
 };
-M.stormeye = () => {
+M.rod = () => {   // Coil: a tesla coil on a strut
   const b = builder();
-  b.sphere(14, '#3d3a6e').sphere(7, '#ffffff', { p: [0, 0, 10], s: [1, 1, 0.5] }).sphere(4, '#b072ff', { p: [0, -1, 13], s: [1, 1, 0.5] }).sphere(2, DARK, { p: [0, -1.5, 15] });
+  b.cyl(1.6, 2.4, 24, IRON, { p: [0, -4, 0] });
+  for (const y of [-8, -3, 2]) b.torus(3.6, 1.1, COPPER, { r: [Math.PI / 2, 0, 0], p: [0, y, 0] }, 12);
+  b.sphere(5, GLOW, { p: [0, 11, 0] }).torus(5.6, 0.8, BRASS, { p: [0, 11, 0] }, 14);
   return b.build();
 };
-M.rocket = () => {
+M.stormeye = () => {   // Lens: a great glass eye in a brass bezel
   const b = builder();
-  b.cyl(3.4, 3.4, 16, '#e63946').cone(3.4, 7, '#ffd84a', { p: [0, 11.5, 0] }).flat([[-3, -8], [-8, -12], [-3, -4]], '#ffd84a').flat([[3, -8], [8, -12], [3, -4]], '#ffd84a');
+  b.cyl(14, 14, 6, IRON, { r: FACE }, 20).torus(13, 2, BRASS, { p: [0, 0, 3] }, 24);
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; b.sphere(1.2, BRASS2, { p: [Math.cos(a) * 13, Math.sin(a) * 13, 5] }, 6); }
+  b.sphere(9, '#d7c6ff', { p: [0, 0, 4], s: [1, 1, 0.5] }).sphere(4.4, '#b072ff', { p: [0, -1, 7], s: [1, 1, 0.5] }).sphere(2, DARK, { p: [0, -1.5, 9] });
   return b.build();
 };
-M.catwheel = () => {
+M.rocket = () => {   // Rocket: a copper firework rocket with brass fins
   const b = builder();
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; b.cyl(2.2, 2.2, 12, i % 2 ? '#ffd84a' : '#ff4f8b', { p: [Math.cos(a) * 9, Math.sin(a) * 9, 0], r: [0, 0, a] }); }
-  b.torus(9, 1.4, '#5a3b22').sphere(3, '#f5efe0');
+  b.cyl(3.4, 3.4, 16, COPPER).cone(3.4, 7, BRASS, { p: [0, 11.5, 0] });
+  b.torus(3.5, 0.7, BRASS, { r: [Math.PI / 2, 0, 0], p: [0, 4, 0] }, 12);
+  b.flat([[-3, -8], [-8, -12], [-3, -4]], BRASS2).flat([[3, -8], [8, -12], [3, -4]], BRASS2);
   return b.build();
 };
-M.rival = () => {
+M.catwheel = () => {   // Pinwheel Engine: six copper jets on a spinning hub
   const b = builder();
-  b.flat([[0, 19], [13, 6], [0, -17], [-13, 6]], '#141026', { p: [0, 0, -1.2] }, 1);
-  b.flat([[0, 17], [11, 6], [0, -15], [-11, 6]], '#d62839');
-  b.flat([[0, 17], [11, 6], [0, 6]], '#1b1530', { p: [0, 0, 0.3] }, 1);
-  b.box(1.2, 32, 1, '#5a3b22', { p: [0, 1, 1.4] }).box(22, 1.2, 1, '#5a3b22', { p: [0, 6, 1.4] });
-  b.eyes(0, 2, 3, 2.2, 4.2, [0, -0.6]);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; b.cyl(2.2, 2.6, 12, i % 2 ? BRASS : COPPER, { p: [Math.cos(a) * 9, Math.sin(a) * 9, 0], r: [0, 0, a] }); }
+  b.torus(9, 1.4, IRON).sphere(3.4, BRASS);
   return b.build();
 };
-M.boxkite = () => {
+M.rival = () => {   // Corsair Skiff: a small black-and-red airship, nose down
   const b = builder();
-  for (const y of [-10, 10]) b.box(26, 8, 14, '#fb8500', { p: [0, y, 0] });
-  for (const x of [-13, 13]) b.box(1.5, 30, 1.5, '#5a3b22', { p: [x, 0, 8] });
-  b.eyes(0, 10, 8, 2.6, 6, [0, -0.6]);
+  b.sphere(10, DARK, { s: [1.05, 1.9, 0.9], p: [0, 1, -1.4] }, 14);
+  b.sphere(9, LACQUER, { s: [1, 1.8, 0.85], p: [0, 1, 0] }, 14);
+  b.box(3, 30, 2, DARK, { p: [0, 1, 7.4] });
+  b.flat([[0, 0], [7, 5], [6, -1]], DARK, { p: [2, 13, 0] }, 1.2).flat([[0, 0], [-6, -1], [-7, 5]], DARK, { p: [-2, 13, 0] }, 1.2);
+  b.cyl(1.4, 1.8, 7, IRON, { p: [0, -17, 2] });
+  goggles(b, 0, -6, 7.8, 2.2, 4);
   return b.build();
 };
-M.contrail = () => {
+M.boxkite = () => {   // Crate Lifter: a cargo crate under two rotors
   const b = builder();
-  b.flat([[18, 0], [-10, 11], [-5, 0]], '#e9eef6').flat([[18, 0], [-5, 0], [-10, -11]], '#c8d0dc');
-  b.box(24, 1.2, 1.4, '#8fa0b8', { p: [3, 0, 1.2] });
+  b.box(24, 18, 12, '#8a5a32').box(25, 3, 13, BRASS2, { p: [0, 6, 0] }).box(25, 3, 13, BRASS2, { p: [0, -6, 0] });
+  for (const x of [-13, 13]) { b.box(1.6, 1.6, 8, IRON, { p: [x, 0, 8] }); prop(b, x, 0, 12, 8); }
+  goggles(b, 0, 2, 6.6, 2.6, 5.4);
   return b.build();
 };
-M.windsock = () => {
+M.contrail = () => {   // Jet Dart: a steel dart trailing steam, nose along +x
   const b = builder();
-  for (let i = 0; i < 4; i++) b.cyl(9 - i * 1.6, 9 - (i + 1) * 1.6, 7, i % 2 ? '#ffffff' : '#ff5a36', { p: [0, 10 - i * 7, 0] }, 12);
-  b.torus(9, 1.2, '#5a3b22', { p: [0, 13.5, 0], r: [Math.PI / 2, 0, 0] });
+  b.flat([[18, 0], [-10, 11], [-5, 0]], STEEL).flat([[18, 0], [-5, 0], [-10, -11]], '#7d8896');
+  b.cyl(2, 2, 20, BRASS, { r: [0, 0, -Math.PI / 2], p: [3, 0, 1.6] });
   return b.build();
 };
-M.wisp = () => {
+M.windsock = () => {   // Horn: a brass gramophone horn that blows gusts
   const b = builder();
-  b.sphere(10, '#4dffb5').sphere(6, '#d9fff0', { p: [0, 2, 5] });
-  b.eyes(0, 1, 9, 2, 3.6, [0, -0.6]);
+  for (let i = 0; i < 4; i++) b.cyl(10 - i * 2, 10 - (i + 1) * 2, 7, i % 2 ? BRASS2 : BRASS, { p: [0, 10 - i * 7, 0] }, 14);
+  b.torus(10, 1.2, COPPER, { p: [0, 13.5, 0], r: [Math.PI / 2, 0, 0] }, 18);
+  b.sphere(3, IRON, { p: [0, -16, 0] });
   return b.build();
 };
-M.curtain = () => {
+M.wisp = () => {   // Lantern: an aurora-glass lamp in a brass cage
   const b = builder();
-  for (let i = 0; i < 5; i++) b.box(5, 26 - Math.abs(i - 2) * 4, 1.5, i % 2 ? '#b072ff' : '#4dffb5', { p: [(i - 2) * 6, 0, 0] });
-  b.sphere(5, '#e8fff6', { p: [0, 14, 2] });
+  b.sphere(9, '#4dffb5', {}, 14).sphere(5, '#e6fff4', { p: [0, 1, 5] });
+  for (let i = 0; i < 4; i++) b.box(1.2, 20, 1.2, BRASS, { p: [Math.cos(i * 1.57) * 8.5, 0, Math.sin(i * 1.57) * 8.5] });
+  b.cyl(5, 6, 3, BRASS2, { p: [0, 10, 0] }).cyl(6, 5, 3, BRASS2, { p: [0, -10, 0] });
   return b.build();
 };
-M.stormcell = () => {
+M.curtain = () => {   // Organ: a row of singing brass pipes
+  const b = builder();
+  for (let i = 0; i < 5; i++) { const h = 26 - Math.abs(i - 2) * 4; b.cyl(2.6, 2.6, h, i % 2 ? BRASS2 : BRASS, { p: [(i - 2) * 6, 0, 0] }, 10).sphere(1.8, i % 2 ? '#b072ff' : '#4dffb5', { p: [(i - 2) * 6, h / 2 - 3, 2.6] }, 8); }
+  b.box(32, 4, 4, IRON, { p: [0, -12, 1] });
+  return b.build();
+};
+M.stormcell = () => {   // Storm Boiler: a sooty storm cloud with a riveted iron face plate
   const b = builder();
   b.sphere(16, '#4f5a68').sphere(11, '#5d6a78', { p: [-15, -3, 0] }).sphere(11, '#3f4a58', { p: [15, -2, 0] }).sphere(9, '#6b7886', { p: [5, 10, 2] });
-  b.eyes(0, 0, 15, 3, 6, [0, -0.8]);
-  b.box(12, 2, 1, DARK, { p: [0, 8, 16], r: [0, 0, -0.25] });
+  b.cyl(9, 9, 2, IRON, { r: FACE, p: [0, 0, 15] }, 16);
+  goggles(b, 0, 1, 16.4, 2.8, 4.8, '#ffe066');
+  b.box(10, 1.8, 1, DARK, { p: [0, -5, 17], r: [0, 0, -0.15] });
   return b.build();
 };
 
 // ---------- bosses ----------
-M.weathervane = () => {
+M.weathervane = () => {   // the Brass Cockerel: a weathervane come loose
   const b = builder();
-  b.box(3, 44, 3, '#3c3a44').box(40, 2.4, 2.4, '#3c3a44', { p: [0, -6, 0] });
-  b.flat([[-4, 0], [14, 6], [20, 18], [6, 16], [-6, 8]], '#c9a227', { p: [0, 12, 0] }, 2);   // the cockerel's tail
-  b.sphere(6, '#d9b23a', { p: [-6, 16, 0] }).cone(2.5, 6, '#e94f37', { p: [-12, 16, 0], r: [0, 0, Math.PI / 2] });
-  b.eyes(-6, 17, 5, 1.8, 2.6, [-0.4, 0]);
-  for (const [l, x, y] of [[0, 0, 26], [1, 22, -6], [2, 0, -26], [3, -22, -6]]) b.sphere(3, ['#e94f37', '#27d3ff', '#9be22e', '#ffd23f'][l], { p: [x, y, 0] });
+  b.box(3, 44, 3, IRON).box(40, 2.4, 2.4, IRON, { p: [0, -6, 0] });
+  b.flat([[-4, 0], [14, 6], [20, 18], [6, 16], [-6, 8]], BRASS, { p: [0, 12, 0] }, 2);
+  b.sphere(6, BRASS, { p: [-6, 16, 0] }).cone(2.5, 6, COPPER, { p: [-12, 16, 0], r: [0, 0, Math.PI / 2] });
+  goggle(b, -6, 17, 5, 2.2);
+  for (const [l, x, y] of [[0, 0, 26], [1, 22, -6], [2, 0, -26], [3, -22, -6]]) b.sphere(3.2, [LACQUER, TEAL, '#7aa83a', GLOW][l], { p: [x, y, 0] });
   return b.build();
 };
-M.laundry = () => {
+M.laundry = () => {   // the Signal Line: a cable of riveted pennants between two masts
   const b = builder();
-  b.box(300, 1.2, 1.2, '#6b5a48', { p: [0, 10, 0] });
-  for (const x of [-150, 150]) b.cyl(2.5, 2.5, 40, '#5a3b22', { p: [x, 0, 0] });
-  const cols = ['#7fc6ff', '#ff8fab', '#ffd166', '#9be22e', '#b072ff'];
+  b.box(300, 1.4, 1.4, IRON, { p: [0, 10, 0] });
+  for (const x of [-150, 150]) b.cyl(2.8, 2.8, 40, BRASS2, { p: [x, 0, 0] }).sphere(3.4, BRASS, { p: [x, 20, 0] });
+  const cols = [TEAL, LACQUER, BRASS, '#5b6ee1', COPPER];
   for (let i = 0; i < 5; i++) {
     const x = (i - 2) * 60;
-    b.flat([[-12, 8], [12, 8], [16, 2], [10, 0], [10, -16], [-10, -16], [-10, 0], [-16, 2]], cols[i], { p: [x, 0, 0] }, 1.6);
-    b.box(2, 6, 2, '#c9a227', { p: [x - 6, 10, 1] }).box(2, 6, 2, '#c9a227', { p: [x + 6, 10, 1] });
-    b.eyes(x, -3, 2.2, 1.8, 3.4, [0, -0.6]);
+    b.flat([[-12, 8], [12, 8], [12, -6], [0, -18], [-12, -6]], cols[i], { p: [x, 0, 0] }, 1.6);
+    b.box(2, 6, 2, BRASS, { p: [x - 8, 10, 1] }).box(2, 6, 2, BRASS, { p: [x + 8, 10, 1] });
+    goggle(b, x, -2, 2.2, 3);
   }
   return b.build();
 };
-M.hotair = () => {
+M.hotair = () => {   // the Furnace Balloon: a striped envelope over a roaring brass burner
   const b = builder();
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; b.sphere(22, i % 2 ? '#e94f37' : '#ffd166', { p: [0, 8, 0], s: [0.38, 1.05, 1], r: [0, a, 0] }, 12); }
-  b.box(12, 9, 9, '#8a5a32', { p: [0, -26, 0] }).box(1, 12, 1, '#5a3b22', { p: [-5, -18, 3] }).box(1, 12, 1, '#5a3b22', { p: [5, -18, 3] });
-  b.eyes(0, 10, 21, 3, 7, [0, -0.6]);
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; b.sphere(22, i % 2 ? LACQUER : CANVAS, { p: [0, 8, 0], s: [0.38, 1.05, 1], r: [0, a, 0] }, 12); }
+  b.torus(17, 1.4, BRASS, { r: FACE, p: [0, -6, 0] }, 24);
+  b.box(14, 9, 9, BRASS2, { p: [0, -26, 0] }).cyl(3, 4, 5, COPPER, { p: [0, -18, 0] }).sphere(2.6, GLOW, { p: [0, -15, 0] });
+  goggles(b, 0, 10, 21, 3.4, 7);
   return b.build();
 };
-M.ferris = () => {
+M.ferris = () => {   // the Great Wheel: a brass gear with gondolas
   const b = builder();
-  b.torus(92, 2.2, '#f5efe0', {}, 40).torus(60, 1.2, '#e6dcc6', {}, 32);
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; b.box(92, 1.4, 1.4, '#e6dcc6', { p: [Math.cos(a) * 46, Math.sin(a) * 46, 0], r: [0, 0, a] }); }
-  b.sphere(14, '#ffd23f').eyes(0, 1, 12, 3, 6, [0, -0.6]);
+  b.torus(92, 2.6, BRASS, {}, 48).torus(60, 1.4, BRASS2, {}, 36);
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; b.box(5, 5, 3, BRASS, { p: [Math.cos(a) * 94, Math.sin(a) * 94, 0], r: [0, 0, a] }); }
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; b.box(92, 1.6, 1.6, IRON, { p: [Math.cos(a) * 46, Math.sin(a) * 46, 0], r: [0, 0, a] }); }
+  gear(b, 0, 0, 0, 13, 10, BRASS, 4);
+  goggles(b, 0, 1, 4, 3, 5.6);
   return b.build();
 };
-M.ferrisCar = () => builder().box(14, 11, 8, '#e94f37').box(14, 2, 9, '#ffd23f', { p: [0, 6, 0] }).build();
-M.wballoon = () => {
+M.ferrisCar = () => builder().box(14, 11, 8, LACQUER).box(15, 2.4, 9, BRASS, { p: [0, 6, 0] }).sphere(1.6, GLOW, { p: [0, 0, 4.4] }).build();
+M.wballoon = () => {   // the Sounding Balloon: a pale balloon hauling an instrument box
   const b = builder();
-  b.sphere(20, '#f7f7f2', {}, 16).sphere(5, '#ffffff', { p: [-7, 8, 15] }).box(1, 26, 1, '#888', { p: [0, -32, 0] }).box(12, 7, 7, '#ff8f3c', { p: [0, -46, 0] });
-  b.eyes(0, 2, 19, 3, 6.5, [0, -0.6]);
+  b.sphere(20, '#f0ece2', {}, 16).torus(19.6, 1, BRASS, { r: FACE }, 24).sphere(5, '#ffffff', { p: [-7, 8, 15] });
+  b.box(1, 26, 1, IRON, { p: [0, -32, 0] }).box(14, 8, 8, BRASS2, { p: [0, -46, 0] }).sphere(2.4, GLOW, { p: [0, -46, 4.4] });
+  goggles(b, 0, 2, 18.4, 3.2, 6.6);
   return b.build();
 };
-M.cumulo = () => {
+M.cumulo = () => {   // the Cloud Foundry: a vast white cloud with smokestacks
   const b = builder();
-  b.sphere(30, '#ffffff', {}, 16).sphere(22, '#f2f6ff', { p: [-34, -6, 0] }).sphere(22, '#e6eefb', { p: [34, -6, 0] }).sphere(18, '#ffffff', { p: [-16, 18, 4] }).sphere(17, '#f8fbff', { p: [18, 16, 4] });
-  b.eyes(0, 2, 28, 4.5, 10, [0, -0.7]);
-  b.sphere(3.5, '#ff9fb0', { p: [-18, -4, 26], s: [1.4, 0.8, 0.4] }).sphere(3.5, '#ff9fb0', { p: [18, -4, 26], s: [1.4, 0.8, 0.4] });
+  b.sphere(30, '#ffffff', {}, 16).sphere(22, '#f2f2f6', { p: [-34, -6, 0] }).sphere(22, '#e6e8ee', { p: [34, -6, 0] }).sphere(18, '#ffffff', { p: [-16, 18, 4] }).sphere(17, '#f8f8fb', { p: [18, 16, 4] });
+  for (const x of [-26, 26]) b.cyl(4, 4, 18, IRON, { p: [x, 30, 0] }).torus(4.4, 1, BRASS, { r: [Math.PI / 2, 0, 0], p: [x, 39, 0] }, 12);
+  goggles(b, 0, 2, 28, 5, 10);
   return b.build();
 };
-M.snowflake = () => {
+M.snowflake = () => {   // the Frost Governor: a six-armed frosted regulator
   const b = builder();
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    b.box(4, 40, 2, '#e6f6ff', { r: [0, 0, a], p: [Math.cos(a + Math.PI / 2) * 0, 0, 0] });
-    for (const d of [10, 16]) for (const s of [-1, 1]) b.box(2.4, 9, 1.6, '#c9f2ff', { p: [Math.cos(a + Math.PI / 2) * d, Math.sin(a + Math.PI / 2) * d, 0], r: [0, 0, a + s * 0.8] });
+    b.box(4, 40, 2, STEEL, { r: [0, 0, a] });
+    for (const d of [10, 16]) for (const s of [-1, 1]) b.box(2.4, 9, 1.6, '#d9f4ff', { p: [Math.cos(a + Math.PI / 2) * d, Math.sin(a + Math.PI / 2) * d, 0], r: [0, 0, a + s * 0.8] });
+    b.sphere(2.4, BRASS, { p: [Math.cos(a + Math.PI / 2) * 20, Math.sin(a + Math.PI / 2) * 20, 1] }, 8);
   }
-  b.sphere(7, '#ffffff').eyes(0, 0, 6, 1.8, 3, [0, -0.5]);
+  gear(b, 0, 0, 1, 7, 8, BRASS, 3);
+  goggle(b, 0, 0, 3.4, 2.6, '#bfeaff');
   return b.build();
 };
-M.hailwife = () => {
+M.hailwife = () => {   // the Ice Matron: a frost-boiler queen in an ice bonnet
   const b = builder();
-  b.sphere(24, '#7a7da8', {}, 16).sphere(18, '#8d90b8', { p: [-26, 2, 0] }).sphere(18, '#6d6f98', { p: [26, 2, 0] });
-  b.flat([[-22, 16], [0, 34], [22, 16]], '#c9f2ff', { p: [0, 0, 2] }, 3);   // a bonnet of ice
-  b.eyes(0, 2, 23, 3.4, 8, [0, -0.8]);
-  b.box(14, 2.4, 1, DARK, { p: [0, -9, 23], r: [0, 0, 0.1] });
-  for (let i = 0; i < 6; i++) b.cone(3, 12, '#c9f2ff', { p: [-25 + i * 10, -24, 4], r: [Math.PI, 0, 0] }, 6);
+  b.cyl(24, 24, 14, '#7f8aa0', { r: FACE }, 24).torus(24, 2, STEEL, {}, 28).cyl(16, 16, 4, '#97a6be', { r: FACE, p: [0, 0, 8] }, 20);
+  b.flat([[-22, 16], [0, 36], [22, 16]], '#d9f4ff', { p: [0, 0, 4] }, 3);
+  goggles(b, 0, 3, 10.4, 4, 8, '#bfeaff');
+  b.box(14, 2.4, 1, DARK, { p: [0, -8, 10.6], r: [0, 0, 0.1] });
+  for (let i = 0; i < 6; i++) b.cone(3, 12, '#d9f4ff', { p: [-25 + i * 10, -26, 4], r: [Math.PI, 0, 0] }, 6);
   return b.build();
 };
-M.balllightning = () => {
+M.balllightning = () => {   // the Tesla Ball: a glass sphere crackling inside copper rings
   const b = builder();
   b.sphere(14, '#ffe88a', {}, 14).sphere(9, '#ffffff', { p: [0, 0, 6] });
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; b.flat([[0, 0], [6, 2], [3, 6], [10, 12], [1, 5], [4, 2]], '#ffd84a', { r: [0, 0, a], p: [Math.cos(a) * 12, Math.sin(a) * 12, 0] }, 1); }
-  b.eyes(0, 1, 14, 2.4, 4.6, [0, -0.6]);
+  b.torus(16, 1.4, COPPER, { r: [0.6, 0, 0] }, 24).torus(16, 1.4, COPPER, { r: [-0.6, 0.6, 0] }, 24);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; b.sphere(2.2, BRASS, { p: [Math.cos(a) * 18, Math.sin(a) * 18, 0] }, 8); }
+  goggles(b, 0, 1, 13, 2.6, 4.8);
   return b.build();
 };
-M.twin = () => {
+M.twin = () => {   // a Thunder Twin: one half of a pair of storm boilers
   const b = builder();
   b.sphere(22, '#3d3a6e', {}, 14).sphere(15, '#4b4a86', { p: [-18, 8, 2] }).sphere(15, '#2e2b58', { p: [18, 6, 0] });
-  b.eyes(0, 0, 21, 3.4, 7, [0, -0.6]);
-  b.box(12, 2, 1, '#ffd84a', { p: [0, -9, 21], r: [0, 0, 0.3] });
+  b.cyl(12, 12, 2, IRON, { r: FACE, p: [0, 0, 21] }, 18);
+  goggles(b, 0, 1, 22.4, 3.4, 6.4, '#ffe066');
+  b.box(12, 2, 1, GLOW, { p: [0, -7, 22.6], r: [0, 0, 0.3] });
   return b.build();
 };
-M.catherine = () => {
+M.catherine = () => {   // the Grand Pinwheel: ten rockets on a brass hub
   const b = builder();
-  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; b.cyl(2.6, 2.6, 16, i % 2 ? '#ffd84a' : '#ff4f8b', { p: [Math.cos(a) * 15, Math.sin(a) * 15, 0], r: [0, 0, a] }); }
-  b.torus(14, 2, '#5a3b22').sphere(7, '#f5efe0').eyes(0, 1, 6, 1.8, 3.2, [0, -0.5]);
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; b.cyl(2.6, 2.6, 16, i % 2 ? BRASS : COPPER, { p: [Math.cos(a) * 15, Math.sin(a) * 15, 0], r: [0, 0, a] }); }
+  b.torus(14, 2, IRON);
+  gear(b, 0, 0, 1, 7, 8, BRASS, 3);
+  goggle(b, 0, 0, 3.4, 2.4);
   return b.build();
 };
-M.grandfinale = () => {
+M.grandfinale = () => {   // the Mortar Barge: a gun deck of fireworks mortars
   const b = builder();
-  b.box(110, 14, 16, '#5a3b22', { p: [0, -10, 0] }).box(118, 4, 18, '#8a5a32', { p: [0, -2, 0] });
-  for (let i = 0; i < 7; i++) b.cyl(4, 4, 20, ['#e63946', '#ffd84a', '#219ebc'][i % 3], { p: [-48 + i * 16, 10, 0] });
-  b.sphere(12, '#ffd84a', { p: [0, 18, 4] }).eyes(0, 19, 14, 2.6, 5, [0, -0.6]);
+  b.box(110, 14, 16, '#5a3b22', { p: [0, -10, 0] }).box(118, 4, 18, BRASS2, { p: [0, -2, 0] });
+  for (let i = 0; i < 7; i++) b.cyl(4, 5, 20, [COPPER, BRASS, IRON][i % 3], { p: [-48 + i * 16, 10, 0] });
+  b.sphere(12, BRASS, { p: [0, 18, 4] });
+  goggles(b, 0, 19, 15, 2.8, 5.2);
   return b.build();
 };
-M.centipede = () => {
+M.centipede = () => {   // the Sky Train: a locomotive with carriages behind
   const b = builder();
-  b.sphere(14, '#d62839', {}, 14).sphere(8, '#ffd23f', { p: [0, 10, 4] }).eyes(0, 2, 13, 2.8, 5.4, [0, -0.6]);
-  for (const s of [-1, 1]) b.box(2, 14, 1, '#ffd23f', { p: [s * 12, 12, 0], r: [0, 0, s * 0.5] });
+  b.cyl(11, 11, 22, IRON, { p: [0, 2, 0] }, 16).cyl(11.6, 11.6, 3, BRASS, { p: [0, -6, 0] }, 16);
+  b.cyl(3.4, 4.4, 9, SOOT, { p: [0, 2, 12], r: FACE }).cone(11, 6, LACQUER, { p: [0, -12, 0], r: [Math.PI, 0, 0] }, 16);
+  goggle(b, 0, -2, 11.2, 4);
   return b.build();
 };
-M.centSeg = () => builder().sphere(8, '#d62839', {}, 10).box(26, 1.4, 1, '#5a3b22', { p: [0, 0, 2] }).sphere(2, '#ffd23f', { p: [-13, 0, 2] }).sphere(2, '#ffd23f', { p: [13, 0, 2] }).build();
-M.razorline = () => {
+M.centSeg = () => builder().box(18, 16, 10, '#7a4a2a').box(19, 3, 11, BRASS, { p: [0, 7, 0] }).box(26, 1.4, 1, IRON, { p: [0, 0, 6] }).sphere(2, GLOW, { p: [-6, 0, 5.4] }).sphere(2, GLOW, { p: [6, 0, 5.4] }).build();
+M.razorline = () => {   // the Corsair Captain's flagship: black envelope, red stripes, a cutting cable
   const b = builder();
-  b.flat([[0, 26], [17, 7], [0, -22], [-17, 7]], '#141026', { p: [0, 0, -1.2] }, 1);
-  b.flat([[0, 24], [15, 7], [0, -20], [-15, 7]], '#141026');
-  b.flat([[0, 24], [15, 7], [0, 7]], '#d62839', { p: [0, 0, 0.3] }, 1).flat([[0, 7], [-15, 7], [0, -20]], '#d62839', { p: [0, 0, 0.3] }, 1);
-  b.box(1.4, 44, 1, '#c9a227', { p: [0, 2, 1.4] }).box(30, 1.4, 1, '#c9a227', { p: [0, 7, 1.4] });
-  b.eyes(0, 12, 2.4, 2.4, 5, [0, -0.7]);
-  b.box(8, 1.6, 1, '#ffffff', { p: [-5, 16, 3], r: [0, 0, -0.4] }).box(8, 1.6, 1, '#ffffff', { p: [5, 16, 3], r: [0, 0, 0.4] });
+  b.sphere(17, DARK, { s: [1.06, 1.9, 0.9], p: [0, 2, -1.4] }, 18);
+  b.sphere(16, '#2a2436', { s: [1, 1.8, 0.85], p: [0, 2, 0] }, 18);
+  for (const x of [-6, 6]) b.box(3, 52, 2, LACQUER, { p: [x, 2, 12.6] });
+  b.flat([[0, 0], [12, 8], [10, -2]], DARK, { p: [4, 24, 0] }, 1.4).flat([[0, 0], [-10, -2], [-12, 8]], DARK, { p: [-4, 24, 0] }, 1.4);
+  for (const s of [-1, 1]) { b.box(10, 2, 2, IRON, { p: [s * 20, -4, 3] }); prop(b, s * 25, -4, 4, 6); }
+  goggles(b, 0, -14, 12, 3, 6, '#ff5a4d');
   return b.build();
 };
-M.glider = () => {
+M.glider = () => {   // the Albatross: a long-winged ornithopter
   const b = builder();
-  b.box(70, 4, 2, '#f4f8ff').box(6, 26, 3, '#e0e8f4', { p: [0, -6, 0] }).box(20, 3, 2, '#cfd9e8', { p: [0, -18, 0] });
-  b.sphere(5, '#7fb0ff', { p: [0, 6, 2] }).eyes(0, 6, 6, 1.6, 2.6, [0, -0.5]);
+  b.box(70, 5, 2, CANVAS).box(70, 1.4, 2.4, BRASS2, { p: [0, 2, 0.4] }).cyl(3, 2, 26, COPPER, { p: [0, -6, 1] }).box(20, 3, 2, BRASS2, { p: [0, -18, 0] });
+  goggle(b, 0, 6, 4, 2.4);
   return b.build();
 };
-M.longwind = () => {
+M.longwind = () => {   // the Steam Serpent: a brass dragon head trailing segments
   const b = builder();
-  b.sphere(14, '#e9f2ff', {}, 14).cone(5, 14, '#c8d8ee', { p: [-10, 12, 0], r: [0, 0, 0.6] }).cone(5, 14, '#c8d8ee', { p: [10, 12, 0], r: [0, 0, -0.6] });
-  b.eyes(0, 1, 13, 3, 5.6, [0, -0.7]);
+  b.sphere(14, BRASS, {}, 14).cone(5, 14, COPPER, { p: [-10, 12, 0], r: [0, 0, 0.6] }).cone(5, 14, COPPER, { p: [10, 12, 0], r: [0, 0, -0.6] });
+  b.box(16, 6, 6, BRASS2, { p: [0, -12, 2] });
+  goggles(b, 0, 1, 12.4, 3, 5.6, '#ff9f4a');
   return b.build();
 };
-M.windSeg = () => builder().sphere(10, '#dbe7fb', { s: [1, 0.8, 0.7] }, 10).box(18, 2, 1, '#7fb0ff', { p: [0, 0, 6] }).build();
-M.meteor = () => {
+M.windSeg = () => builder().sphere(10, BRASS2, { s: [1, 0.8, 0.7] }, 10).torus(9, 1.2, COPPER, { r: [Math.PI / 2, 0, 0] }, 14).sphere(2, '#f4f1ea', { p: [0, 0, 7] }).build();
+M.meteor = () => {   // the Comet Furnace: a blazing furnace ball
   const b = builder();
-  b.sphere(14, '#ffd84a', {}, 12).sphere(9, '#fff3c4', { p: [3, 3, 6] });
+  b.sphere(14, COPPER, {}, 12).cyl(9, 9, 2, IRON, { r: FACE, p: [0, 0, 13] }, 14).sphere(6, GLOW, { p: [0, 0, 13.6], s: [1, 1, 0.4] });
   for (let i = 0; i < 5; i++) b.cone(4, 22, '#ffb21f', { p: [Math.cos(i) * 4, 22 + i * 3, -2], r: [0, 0, (i - 2) * 0.12] }, 6);
-  b.eyes(0, 0, 13, 2.4, 4.8, [0, -0.7]);
   return b.build();
 };
-M.aurora = () => {
+M.aurora = () => {   // the Aurora Organ: a great bank of singing pipes
   const b = builder();
-  for (let i = 0; i < 9; i++) b.box(10, 44 - Math.abs(i - 4) * 6, 2, i % 2 ? '#b072ff' : '#4dffb5', { p: [(i - 4) * 11, 0, 0] });
-  b.sphere(12, '#e8fff6', { p: [0, 22, 4] }).eyes(0, 22, 13, 2.6, 5, [0, -0.6]);
+  for (let i = 0; i < 9; i++) { const h = 44 - Math.abs(i - 4) * 6; b.cyl(4.4, 4.4, h, i % 2 ? BRASS2 : BRASS, { p: [(i - 4) * 11, 0, 0] }, 12).sphere(2.6, i % 2 ? '#b072ff' : '#4dffb5', { p: [(i - 4) * 11, h / 2 - 4, 4] }, 8); }
+  b.box(104, 6, 8, IRON, { p: [0, -22, 0] });
+  gear(b, 0, 26, 3, 9, 10, BRASS, 3);
+  goggle(b, 0, 26, 5.4, 3);
   return b.build();
 };
-M.greykites = () => {
+M.greykites = () => {   // the Grey Squadron: three iron zeppelins
   const b = builder();
   for (const [x, y] of [[-70, 0], [0, 20], [70, 0]]) {
-    b.flat([[0, 17], [12, 5], [0, -16], [-12, 5]], '#141026', { p: [x, y, -1.2] }, 1);
-    b.flat([[0, 15], [10, 5], [0, -14], [-10, 5]], '#8a96a8', { p: [x, y, 0] });
-    b.eyes(x, y + 3, 2.4, 2, 3.8, [0, -0.6]);
+    b.sphere(10, DARK, { s: [1.06, 1.8, 0.9], p: [x, y, -1.4] }, 12);
+    b.sphere(9, '#8a96a8', { s: [1, 1.7, 0.85], p: [x, y, 0] }, 12);
+    b.box(2.4, 26, 2, IRON, { p: [x, y, 7.6] });
+    goggle(b, x, y - 6, 8, 2.4, '#ff5a4d');
   }
   return b.build();
 };
-M.monsoon = () => {
+M.monsoon = () => {   // the Monsoon Engine: a cloud-bound boiler the size of a town
   const b = builder();
-  b.sphere(40, '#5d6a76', {}, 18).sphere(28, '#4f5a68', { p: [-44, -4, 0] }).sphere(28, '#6b7886', { p: [44, -6, 0] }).sphere(22, '#7c8a96', { p: [-20, 26, 6] }).sphere(22, '#47525e', { p: [22, 24, 4] });
-  b.eyes(0, 4, 38, 5.5, 13, [0, -0.7]);
-  b.sphere(6, '#e9f2ff', { p: [-50, -10, 26] }).sphere(5, '#e9f2ff', { p: [52, -14, 24] });
-  b.box(26, 3, 1, DARK, { p: [0, -14, 38], r: [0, 0, 0.04] });
+  b.sphere(40, '#5d6a76', {}, 18).sphere(28, '#4f5a68', { p: [-44, -4, 0] }).sphere(28, '#6b7886', { p: [44, -6, 0] });
+  b.cyl(30, 30, 12, IRON, { r: FACE, p: [0, 0, 34] }, 28).torus(30, 2.4, BRASS, { p: [0, 0, 40] }, 32);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; b.sphere(1.8, BRASS, { p: [Math.cos(a) * 26, Math.sin(a) * 26, 41] }, 6); }
+  for (const x of [-34, -12, 12, 34]) b.cyl(4.6, 5.4, 26, SOOT, { p: [x, 44, 6] }).torus(5, 1.2, BRASS, { r: [Math.PI / 2, 0, 0], p: [x, 57, 6] }, 12);
+  goggles(b, 0, 6, 42, 6, 13, '#ffcf4a');
+  gear(b, 0, -14, 41, 8, 10, BRASS, 3);
   return b.build();
 };
 M.twins = M.twin;
-M.pimstring = () => {
+M.mooring = () => {   // the mooring mast's pennant: where the Kettle ties up at home
   const b = builder();
-  b.flat([[0, 0], [-10, 6], [-10, -6]], '#e2453b').flat([[0, 0], [10, 6], [10, -6]], '#e2453b').sphere(2.4, '#ffd23f', { p: [0, 0, 1.5] });
+  b.cyl(1.2, 1.2, 22, IRON, { p: [0, -6, 0] }).sphere(2.6, BRASS, { p: [0, 6, 1] });
+  b.flat([[0, 6], [14, 2], [0, -2]], LACQUER, { p: [1, 0, 0] }, 1).torus(9, 0.9, GLOW, { p: [0, -6, 0] }, 20);
   return b.build();
 };
 

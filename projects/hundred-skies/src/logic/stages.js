@@ -6,15 +6,15 @@ import { TUNE } from './tune.js';
 
 export const ACTS = [
   { n: 1, name: 'Rooftops at Dawn', a: 'pinwheel', b: 'puff', x: 'plane', mid: 'weathervane', boss: 'laundry' },
-  { n: 2, name: 'The Market Awnings', a: 'umbrella', b: 'balloon', x: 'plane', mid: 'hotair', boss: 'ferris' },
-  { n: 3, name: 'Cumulus', a: 'cloudlet', b: 'leaf', x: 'leaf', mid: 'wballoon', boss: 'cumulo' },
-  { n: 4, name: 'The Hail Belt', a: 'hailcloud', b: 'icicle', x: 'icicle', mid: 'snowflake', boss: 'hailwife' },
+  { n: 2, name: 'The Brass Bazaar', a: 'umbrella', b: 'balloon', x: 'plane', mid: 'hotair', boss: 'ferris' },
+  { n: 3, name: 'The Cloud Docks', a: 'cloudlet', b: 'leaf', x: 'leaf', mid: 'wballoon', boss: 'cumulo' },
+  { n: 4, name: 'The Frost Works', a: 'hailcloud', b: 'icicle', x: 'icicle', mid: 'snowflake', boss: 'hailwife' },
   { n: 5, name: 'Thunderheads', a: 'rod', b: 'stormeye', x: 'plane', mid: 'balllightning', boss: 'twins' },
-  { n: 6, name: 'The Night Festival', a: 'catwheel', b: 'rocket', x: 'rocket', mid: 'catherine', boss: 'grandfinale' },
-  { n: 7, name: 'The Kite War', a: 'rival', b: 'boxkite', x: 'plane', mid: 'centipede', boss: 'razorline' },
+  { n: 6, name: 'The Night Carnival', a: 'catwheel', b: 'rocket', x: 'rocket', mid: 'catherine', boss: 'grandfinale' },
+  { n: 7, name: 'The Corsair Fleet', a: 'rival', b: 'boxkite', x: 'plane', mid: 'centipede', boss: 'razorline' },
   { n: 8, name: 'The Jet Stream', a: 'windsock', b: 'contrail', x: 'contrail', mid: 'glider', boss: 'longwind', wind: true },
-  { n: 9, name: 'Aurora', a: 'wisp', b: 'curtain', x: 'rocket', mid: 'meteor', boss: 'aurora' },
-  { n: 10, name: 'The Monsoon', a: 'stormcell', b: 'rival', x: 'contrail', mid: 'greykites', boss: 'monsoon' },
+  { n: 9, name: 'The Aurora Array', a: 'wisp', b: 'curtain', x: 'rocket', mid: 'meteor', boss: 'aurora' },
+  { n: 10, name: 'The Monsoon Engine', a: 'stormcell', b: 'rival', x: 'contrail', mid: 'greykites', boss: 'monsoon' },
 ];
 
 // Kinds that fly through rather than settle and fire.
@@ -61,25 +61,36 @@ function groupFor(rng, kind, act, intro = false) {
   return g;
 }
 
-// From Act 8 on the kite flies with a fifth bow (story: Pim's ribbon from the Kite War).
-export const extraHeartsFor = (act) => (act >= 7 ? 1 : 0);
+// How tough the sky's machines are. The guns grow with the fittings (an act starts with one free fitting per act
+// already flown, and gains about one a sky), so toughness grows across an act and from act to act. Bosses and
+// mid-bosses get more on top, so their fights last a minute or two.
+export const BOSS_HP = 2.6, MID_HP = 2.0;
+export function hpBase(m) {
+  return (1 + 0.38 * m.act) * (1 + 0.09 * (m.slot - 1));
+}
+export const bossHpFor = (m) => (m.type === 'boss' ? BOSS_HP : m.type === 'mid' ? MID_HP : 1);
 
+// TUNE is each sky's searched difficulty knob (scripts/tune-stages.mjs). Up to 2 it scales bullet pressure only.
+// Past 2 the fleet also gets tougher, because with a strong kit a calm sky's machines are wrecked before they can
+// fire, and more pressure alone stops mattering.
+export const knobHp = (g) => (g > 2 ? Math.pow(g / 2, 1.2) : 1);
 export function getStage(id) {
   const st = buildStage(id);
-  st.extraHearts = extraHeartsFor(st.act);
+  const g = TUNE[id] ?? 1;
+  st.hpMult = hpBase(st) * knobHp(g);
+  st.bossHp = bossHpFor(st);
+  st.pressure *= g;
   return st;
 }
 
 function buildStage(id) {
   const m = stageMeta(id);
   const A = ACTS[m.act];
-  const tune = TUNE[id] ?? 1;
   if (m.type !== 'stage') {
     const kind = m.type === 'mid' ? A.mid : A.boss;
-    const pressure = (0.95 + 0.035 * m.act) * tune;
+    const pressure = 0.95 + 0.035 * m.act;
     return {
       ...m, actName: A.name, boss: kind, pressure,
-      quota: m.type === 'mid' ? 80 + 8 * m.act : 140 + 14 * m.act,
       waves: [{ group: [{ kind }], say: `boss.${kind}`, wind: 0 }],
     };
   }
@@ -88,7 +99,7 @@ function buildStage(id) {
   let pool;
   switch (S.role) {
     case 'introA': pool = [A.a]; break;
-    // icicles only fall and contrails only fly through: alone they give the kite nothing to catch, so their intro brings the act's clouds along
+    // icicles only fall and contrails only fly through: their intro brings the act's settlers along
     case 'introB': pool = A.b === 'icicle' || A.b === 'contrail' ? [A.b, A.a] : [A.b]; break;
     case 'pair': pool = [A.a, A.b]; break;
     case 'pairOld': pool = [A.a, A.b, A.x, ...oldKinds(m.act).slice(-2)]; break;
@@ -98,7 +109,7 @@ function buildStage(id) {
     default: pool = [A.a, A.b, A.x, ...oldKinds(m.act)];
   }
   if (m.act === 9) pool = [A.a, A.b, ...oldKinds(m.act)];
-  const nWaves = 12 + Math.min(4, Math.floor(m.act / 2)) + (S.role === 'gauntlet' || S.role === 'all' ? 1 : 0);
+  const nWaves = 18 + Math.min(4, Math.floor(m.act / 2)) + (S.role === 'gauntlet' || S.role === 'all' ? 2 : 0);
   const waves = [];
   for (let w = 0; w < nWaves; w++) {
     let kind = pool[w < 2 && pool.length > 1 ? w % 2 : Math.floor(rng() * pool.length)];
@@ -114,13 +125,7 @@ function buildStage(id) {
     waves.push(wave);
   }
   if (m.slot === 1) waves[0].say = `act.${A.n}`;
-  const quota = Math.round((45 + 12 * m.act) * (0.8 + 0.1 * Math.min(4, m.slot / 2)));
-  return {
-    ...m, actName: A.name, pressure: S.p * (1 + 0.045 * m.act) * tune, waves, quota,
-    // a sky is cleared only once the kite has caught this many bullets: dodging alone never clears a sky
-    need: Math.ceil(quota * NEED_FRAC),
-  };
+  return { ...m, actName: A.name, pressure: S.p * (1 + 0.045 * m.act), waves };
 }
 
 export const STAGE_COUNT = 100;
-export const NEED_FRAC = 0.3;

@@ -1,6 +1,7 @@
-// Enemy kinds: everything in the sky that would like to keep a cut kite.
+// Enemy kinds: the Monsoon Engine's clockwork fleet. Internal ids keep their first (kite-festival) names;
+// what each one is now, on screen, is in src/content/story.js (NAMES).
 // Each kind: { r, must, init(e, sim, spec), update(e, sim, dt), onDeath?, onHurt? }.
-// `must` enemies hold a wave open until they are caught or leave; others pass through.
+// `must` enemies hold a wave open until they are shot down or leave; others pass through. hp is in knots (see config).
 import { W, H } from './config.js';
 import { fire, addBeam, aimAngle, BK, killEnemy } from './sim.js';
 import { BOSSES } from './bosses.js';
@@ -148,7 +149,7 @@ export const KINDS = {
   },
   icicle: {
     r: 10, must: false,
-    init(e, sim, spec) { e.hp = 1; e.x = Math.min(W - 20, Math.max(20, sim.kite.x + (spec.off ?? 0))); e.y = H - 16; e.leaving = true; },
+    init(e, sim, spec) { e.hp = 1; e.x = Math.min(W - 20, Math.max(20, sim.ship.x + (spec.off ?? 0))); e.y = H - 16; e.leaving = true; },
     update(e, sim, dt) {
       e.d.warn = e.t < 0.85;
       if (e.t > 0.85) e.y -= sp(sim, 360) * dt;
@@ -210,7 +211,7 @@ export const KINDS = {
     },
   },
 
-  // ---------- Act 7: the kite war over the river ----------
+  // ---------- Act 7: the corsair fleet over the river ----------
   rival: {
     r: 15,
     init(e, sim, spec) {
@@ -218,7 +219,7 @@ export const KINDS = {
       e.d.str = addBeam(sim, e.x, e.y, e.x + 30, -20, { tele: 1.2, life: 999, w: 3, col: C.scarlet, owner: e, kind: 'string' });
     },
     update(e, sim, dt) {
-      if (e.d.settled) { const dx = sim.kite.x - e.x; e.d.x0 += Math.sign(dx) * Math.min(Math.abs(dx), 36 * dt); }
+      if (e.d.settled) { const dx = sim.ship.x - e.x; e.d.x0 += Math.sign(dx) * Math.min(Math.abs(dx), 36 * dt); }
       const ok = dropIn(e, dt, e.d.hy, 14);
       const s = e.d.str; s.x1 = e.x; s.y1 = e.y - 8; s.x2 = e.x + Math.sin(e.t * 0.5) * 40 + 30; s.y2 = -20;
       if (e.leaving) s.t = 0;
@@ -310,15 +311,14 @@ export const KINDS = {
       }
     },
   },
-  // ---------- the ending: Pim's new string rises from the hill. Loop its end to tie on. ----------
-  pimstring: {
-    r: 8,
-    init(e) { e.hp = 1; e.x = W / 2; e.y = -30; e.harmless = true; e.untouchable = true; },
+  // ---------- the ending: the mooring mast on the festival hill. Hold still beside it and the whistle ties you up. ----------
+  mooring: {
+    r: 10,   // must: the sky ends only when the Kettle is tied up
+    init(e) { e.hp = 1; e.x = W / 2; e.y = 680; e.harmless = true; e.ending = true; },
     update(e, sim, dt) {
-      if (e.y < 340 && !e.d.up) { e.y += 70 * dt; return; }
-      e.d.up = true; e.untouchable = false;
-      e.x = W / 2 + Math.sin(e.t * 0.6) * 60;
-      e.y = 340 + Math.sin(e.t * 0.9) * 24;
+      if (!e.d.up) { e.y += (300 - e.y) * Math.min(1, 1.2 * dt); if (e.y < 304) e.d.up = true; return; }
+      e.x = W / 2 + Math.sin(e.t * 0.35) * 25;   // slow, so a still Kettle stays beside it while the boiler fills
+      e.y = 300 + Math.sin(e.t * 0.6) * 8;
     },
   },
   ...BOSSES,

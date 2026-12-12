@@ -1,6 +1,6 @@
 // The twenty catchers: a mid-boss at sky n5 and a boss at sky n0 of every act.
-// A boss has weak points (`pts`, offsets from its centre): a loop that encloses any of them ties a knot.
-// Phases change at HP fractions; each change turns the boss's bullets to confetti and gives the kite a breath.
+// A boss has weak points (`pts`, offsets from its centre): bolts that strike any of them do damage.
+// Phases change at HP fractions; each change turns the boss's bullets to puffs of steam and gives the Kettle a breath.
 import { W, H, LIFE } from './config.js';
 import { fire, addBeam, aimAngle, BK, spawnEnemy, touch } from './sim.js';
 import { cnt, cd, cdD, sp, ring, fan, C } from './kinds.js';
@@ -40,12 +40,12 @@ function phaseStep(e, sim, dt, cuts) {
     e.d.pt = 0;
     for (const k of Object.keys(e.d)) if (k.startsWith('t_')) delete e.d[k];
     const b = sim.bullets;
-    const confetti = [];
-    for (let i = 0; i < b.n && confetti.length < 240; i++) confetti.push(b.x[i], b.y[i], b.col[i]);
+    const puffs = [];
+    for (let i = 0; i < b.n && puffs.length < 240; i++) puffs.push(b.x[i], b.y[i], b.col[i]);
     b.n = 0;
     sim.beams = sim.beams.filter((bm) => bm.kind === 'string');
-    sim.kite.inv = Math.max(sim.kite.inv, LIFE.breath);
-    sim.events.push({ type: 'phase', phase: p, kind: e.kind, confetti });
+    sim.ship.inv = Math.max(sim.ship.inv, LIFE.breath);
+    sim.events.push({ type: 'phase', phase: p, kind: e.kind, puffs });
   }
   e.d.pt += dt;
   return p;
@@ -60,7 +60,7 @@ function init(e, sim, K) {
 export const BOSSES = {
   // ===== Act 1 =====
   weathervane: boss(32, 24, [[0, 0]], {
-    title: 'Old Weathervane',
+    title: 'The Brass Cockerel',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 520)) return;
@@ -73,7 +73,7 @@ export const BOSSES = {
     },
   }),
   laundry: boss(56, 22, [[-120, 0], [-60, 0], [0, 0], [60, 0], [120, 0]], {
-    title: 'The Washing Line',
+    title: 'The Signal Line',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 545)) return;
@@ -103,7 +103,7 @@ export const BOSSES = {
 
   // ===== Act 2 =====
   hotair: boss(36, 26, [[0, 0]], {
-    title: 'The Hot-Air Balloon',
+    title: 'The Furnace Balloon',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 500)) return;
@@ -114,7 +114,7 @@ export const BOSSES = {
     },
   }),
   ferris: boss(84, 22, [[0, 0]], {
-    title: 'The Ferris Wheel',
+    title: 'The Great Wheel',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 470)) return;
@@ -136,7 +136,7 @@ export const BOSSES = {
 
   // ===== Act 3 =====
   wballoon: boss(40, 22, [[0, 0]], {
-    title: 'The Weather Balloon',
+    title: 'The Sounding Balloon',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 520)) return;
@@ -147,7 +147,7 @@ export const BOSSES = {
     },
   }),
   cumulo: boss(88, 34, [[0, 0], [-40, 0], [40, 0]], {
-    title: 'Cumulo',
+    title: 'The Cloud Foundry',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 545)) return;
@@ -166,7 +166,7 @@ export const BOSSES = {
 
   // ===== Act 4 =====
   snowflake: boss(44, 22, [[0, 0]], {
-    title: 'The Six-Sided Snowflake',
+    title: 'The Frost Governor',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 510)) return;
@@ -178,7 +178,7 @@ export const BOSSES = {
     },
   }),
   hailwife: boss(92, 26, [[0, 0]], {
-    title: 'The Hailwife',
+    title: 'The Ice Matron',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 530)) return;
@@ -195,7 +195,7 @@ export const BOSSES = {
 
   // ===== Act 5 =====
   balllightning: boss(44, 18, [[0, 0]], {
-    title: 'Ball Lightning',
+    title: 'The Tesla Ball',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 470)) return;
@@ -209,7 +209,7 @@ export const BOSSES = {
     },
   }),
   twins: boss(101, 24, [[-80, 0], [80, 0]], {
-    title: 'The Thunderhead Twins',
+    title: 'The Thunder Twins',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 540)) return;
@@ -230,7 +230,7 @@ export const BOSSES = {
 
   // ===== Act 6 =====
   catherine: boss(48, 20, [[0, 0]], {
-    title: 'The Catherine Wheel',
+    title: 'The Grand Pinwheel',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 500)) return;
@@ -245,7 +245,7 @@ export const BOSSES = {
     },
   }),
   grandfinale: boss(106, 28, [[0, 0]], {
-    title: 'The Grand Finale',
+    title: 'The Mortar Barge',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 555)) return;
@@ -262,7 +262,7 @@ export const BOSSES = {
 
   // ===== Act 7 =====
   centipede: boss(52, 16, [[0, 0]], {
-    title: 'The Hundred-Leg Kite',
+    title: 'The Sky Train',
     init(e, sim) { init(e, sim, this); e.d.trail = []; },
     update(e, sim, dt) {
       if (!enter(e, dt, 540)) return;
@@ -280,7 +280,7 @@ export const BOSSES = {
     },
   }),
   razorline: boss(110, 18, [[0, 0]], {
-    title: 'Razorline',
+    title: 'Captain Razorline',
     init(e, sim) {
       init(e, sim, this);
       e.d.str = addBeam(sim, e.x, e.y, W, -20, { tele: 1.5, life: 1e6, w: 4, col: C.scarlet, owner: e, kind: 'string' });
@@ -300,7 +300,7 @@ export const BOSSES = {
       } else {
         e.x = e.d.x0 + Math.sin(e.d.pt * (p === 0 ? 0.9 : 0.6)) * 140;
         e.y = e.d.y0 + Math.sin(e.d.pt * 1.3) * 18;
-        if (p === 2 && every(e, 't_d', dt, cd(sim, 4.5), 2)) { e.d.dive = 0; e.d.tx = sim.kite.x; e.d.ty = Math.max(260, sim.kite.y + 40); e.d.x0 = W / 2; e.d.y0 = 540; }
+        if (p === 2 && every(e, 't_d', dt, cd(sim, 4.5), 2)) { e.d.dive = 0; e.d.tx = sim.ship.x; e.d.ty = Math.max(260, sim.ship.y + 40); e.d.x0 = W / 2; e.d.y0 = 540; }
       }
       // the glass-coated string sweeps from Razorline down to a corner of the river
       const corner = p >= 1 ? W / 2 + Math.sin(e.d.pt * 0.5) * 220 : W - 20;
@@ -309,12 +309,11 @@ export const BOSSES = {
       if (p === 1 && every(e, 't_s', dt, cdD(sim, 0.16)) && rest(e, 3, 0.55)) { e.d.a = (e.d.a || 0) + 0.4; fire(sim, e.x, e.y, e.d.a, sp(sim, 90), { col: C.rose }); }
       if (p === 2 && every(e, 't_r', dt, cd(sim, 2.2), 1)) ring(sim, e.x, e.y, cnt(sim, 14), sp(sim, 80), e.d.pt, { col: C.rose });
     },
-    onStringCut(e, sim) { e.hp -= 3; e.flash = 0.4; e.d.str.t = 0; sim.events.push({ type: 'say', key: 'razorline.cut' }); },
   }),
 
   // ===== Act 8 =====
   glider: boss(52, 20, [[0, 0]], {
-    title: 'The Glider',
+    title: 'The Albatross',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 520)) return;
@@ -326,7 +325,7 @@ export const BOSSES = {
     },
   }),
   longwind: boss(40, 18, [[0, 0]], {
-    title: 'The Long Wind',
+    title: 'The Steam Serpent',
     init(e, sim) { init(e, sim, this); e.d.trail = []; },
     update(e, sim, dt) {
       if (!enter(e, dt, 520)) return;
@@ -346,8 +345,8 @@ export const BOSSES = {
       if (every(e, 't_f', dt, cd(sim, p === 0 ? 0.5 : 0.4))) {
         e.d.k = ((e.d.k ?? 1) + 3) % 12;   // segments 3, 6, 9, 12 carry the gusts
         const q = e.d.segs[e.d.k];
-        // never point-blank: a segment right beside the kite holds its shot
-        if (Math.hypot(q[0] - sim.kite.x, q[1] - sim.kite.y) > 100) fire(sim, q[0], q[1], aimAngle(sim, q[0], q[1]) + (sim.rng() - 0.5) * 1.2, sp(sim, 95), { col: C.cyan, turn: (e.d.k % 2 ? 1 : -1) * 0.25, life: 4.5 });
+        // never point-blank: a segment right beside the Kettle holds its shot
+        if (Math.hypot(q[0] - sim.ship.x, q[1] - sim.ship.y) > 100) fire(sim, q[0], q[1], aimAngle(sim, q[0], q[1]) + (sim.rng() - 0.5) * 1.2, sp(sim, 95), { col: C.cyan, turn: (e.d.k % 2 ? 1 : -1) * 0.25, life: 4.5 });
       }
       if (p >= 1 && every(e, 't_r', dt, cd(sim, 3.2), 1)) ring(sim, e.x, e.y, cnt(sim, 10), sp(sim, 80), 0, { col: C.cyan, kind: BK.seed, turn: 0.5, life: 5 });
     },
@@ -355,7 +354,7 @@ export const BOSSES = {
 
   // ===== Act 9 =====
   meteor: boss(52, 20, [[0, 0]], {
-    title: 'The Falling Star',
+    title: 'The Comet Furnace',
     init(e, sim) { init(e, sim, this); },
     update(e, sim, dt) {
       if (!enter(e, dt, 520)) return;
@@ -366,7 +365,7 @@ export const BOSSES = {
     },
   }),
   aurora: boss(119, 26, [[0, 0]], {
-    title: 'The Aurora',
+    title: 'The Aurora Organ',
     init(e, sim) { init(e, sim, this); e.d.curtains = []; },
     update(e, sim, dt) {
       if (!enter(e, dt, 575)) return;
@@ -390,7 +389,7 @@ export const BOSSES = {
 
   // ===== Act 10 =====
   greykites: boss(56, 16, [[-70, 0], [0, 20], [70, 0]], {
-    title: 'The Grey Kites',
+    title: 'The Grey Squadron',
     init(e, sim) {
       init(e, sim, this);
       e.d.strs = e.pts.map(([dx]) => addBeam(sim, e.x + dx, e.y, e.x + dx, -20, { tele: 1.5, life: 1e6, w: 3, col: C.scarlet, owner: e, kind: 'string' }));
@@ -409,10 +408,9 @@ export const BOSSES = {
       }
       if (p && every(e, 't_r', dt, cd(sim, 2.2), 1)) ring(sim, e.x, e.y, cnt(sim, 14), sp(sim, 70), e.d.pt, { col: C.rain, kind: BK.drop, grav: 30 });
     },
-    onStringCut(e, sim) { e.hp -= 2; e.flash = 0.4; for (const s of e.d.strs) s.t = 0; },
   }),
   monsoon: boss(154, 36, [[0, 0], [-50, -10], [50, -10]], {
-    title: 'The Monsoon',
+    title: 'The Monsoon Engine',
     init(e, sim) { init(e, sim, this); e.d.curtains = []; },
     update(e, sim, dt) {
       if (!enter(e, dt, 555)) return;

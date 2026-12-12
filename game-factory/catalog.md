@@ -349,49 +349,84 @@ From `projects/leather-hard/docs/pitch.md`:
 
 ## 8. *A Hundred Skies*
 
-- **Folder:** [`projects/hundred-skies/`](../projects/hundred-skies/) · **Play:** <https://hundred-skies.vercel.app> · built
-  2026-12-10 from brief v5 · shipped with the **Playtest** badge. Built from the request "another bullet hell game,
-  10x as long as the last one", so it is genre H like *Fathom* and *Leather Hard*, by the user's choice, and about ten
-  times *Fathom*'s length: 100 skies, ≈ 3 h clean and 5–7 h with retries.
-- **Logline:** Tatter, a paper kite whose string was cut at the Festival of a Hundred Skies, flies through a hundred skies
-  of things that want to keep it. It never shoots: whatever it loops is tied off.
-- **Genre:** H, one-thumb arcade, a vertical bullet hell with no firing at all. Assist *Kind Wind* acts on the player's
-  side (a nudge off bullets, thinner patterns, +2 ribbons), never on time.
-- **Core mechanic / verb:** *loop your own tail.* The tail is the kite's recent path; when it crosses itself around enough
-  sky, bullets inside become confetti, catchers inside take knots, and kite strings inside are cut. Grazes lengthen the
-  tail. Only a tiny gold knot can be hit. A sky clears only once enough has been caught (dodging alone never clears).
-- **Input shape:** relative 1:1 position drag from wherever the thumb lands (the kite copies the finger; the thumb never
-  covers it). Pause is the only button in play.
-- **Structure:** 100 skies in 10 acts generated from their ids (intro, pair, twist, mix, gauntlet, everything), a mid-boss
-  on every *n*5 and a boss on every *n*0 (20 bosses), three stars per sky, a ribbon per boss. Difficulty is a per-sky
-  pressure multiplier found by a search against a human-model bot, then verified on unseen seeds by five bots.
-- **Protagonist & cast:** Tatter (a silent blue paper kite with a patched corner; no gendered pronoun); Pim (the child who
-  flew it, present only in ten balloon notes and the ending); the catchers: the Washing Line, the Ferris Wheel, Cumulo,
-  the Hailwife, the Thunderhead Twins, the Grand Finale, Razorline (the champion kite that cut the string), the Long Wind,
-  the Aurora, the Monsoon, and ten mid-bosses.
-- **Story premise & theme:** a cut kite can't be kept, but it can choose where to come back to. Ending: one new string rises
-  from the hill; Pim isn't reeling Tatter in, only holding the other end; looping its end is the player's choice.
-- **Setting:** the open sky over a festival town, through ten weathers: dawn rooftops, a market, cumulus, a hail belt,
-  thunderheads, the night festival, the river of the kite war, the jet stream, an aurora, the monsoon.
-- **Art style & palette:** washi paper. Vertex-coloured paper models under a toon shader with a back-lit rim; SDF bullets with
-  an ink outline and a white core (outline flips light on night acts); ribbon tail with bows; confetti; ten painted grounds
-  far below and cloud billboards between. No post-processing, no float targets.
-- **Camera:** fixed overhead, looking straight down through cloud parallax at the world scrolling far below (the catalog's
-  first top-down camera that never moves and never follows).
-- **Music & sound:** a drone, synthesized hand drums and a breathy bamboo-flute line, one mode and tempo per act. Every cue has a
-  visual twin; no AudioContext is made with sound off.
-- **Signature elements now taken:** the loop-your-own-path verb (lasso as the only attack); grazing as a resource that
-  grows the weapon; paper kites, kite strings and kite fighting; weather and festival things as enemies; a sky that won't let
-  go until you catch enough; a story told in balloon notes from someone waiting; an ending where tying on is a choice.
+- **Folder:** [`projects/hundred-skies/`](../projects/hundred-skies/) · **Play:** <https://hundred-skies.vercel.app> ·
+  first built 2026-12-10 from brief v5 as a paper-kite loop game, then **reworked 2026-12-12** at the user's request
+  ("make it a shooter like the jellyfish game … pick a different style"). Shipped with the **Playtest** badge.
+  - It was built from the request "another bullet hell game, 10x as long as the last one".
+  - So it is genre H, like *Fathom* and *Leather Hard*, by the user's choice.
+  - It is about ten times *Fathom*'s length: 100 skies.
+- **Logline:** Wren's one-seat brass airship, the *Kettle*, was blown a hundred skies from home by the Monsoon Engine's
+  storm. Fly it back through the Engine's clockwork fleet.
+- **Genre:** H, one-thumb arcade: a vertical bullet-hell shooter. The assist, *Kind Wind*, acts on the player's side
+  (a nudge off bullets, thinner patterns, +2 plates), never on time.
+- **Core mechanic / verb:** **shared with *Fathom* (#6) by the user's explicit waiver** ("It's ok that the mechanic is
+  repeated").
+  - Drag to fly; the gun aims and fires by itself.
+  - Hold still to build a steam burst that clears nearby bullets.
+  - Fly through dropped cogs to level up, then pick one of three fitting cards.
+  - New here: the build lasts one *act*, not one run. Each act starts fresh, with a free fitting per act already flown.
+    This keeps each sky's difficulty measurable as (sky, kit).
+- **Input shape:** a relative 1:1 position drag from wherever the thumb lands, with the ship copying the finger. Holding
+  still is the second verb. Pause is the only button in play; cards are tapped between moments of play.
+- **Structure:**
+  - 100 skies in 10 acts, generated from their ids.
+  - A mid-boss on every *n*5 and a boss on every *n*0: 20 bosses.
+  - Three stars per sky.
+  - Difficulty is a per-sky bullet-pressure multiplier, searched against a human-model bot that flies whole act chains
+    with its own picks, then verified on unseen seeds by five bots.
+- **Protagonist & cast:**
+  - **Wren**, a silent pilot-mechanic with no pronoun used.
+  - **Pim**, Wren's friend at the mooring mast, present in ten pigeon notes and the ending.
+  - The Monsoon Engine's machines: the Brass Cockerel, the Signal Line, the Great Wheel, the Cloud Foundry, the Ice
+    Matron, the Thunder Twins, the Mortar Barge, Captain Razorline's corsairs, the Steam Serpent, the Aurora Organ, the
+    Grey Squadron and the Monsoon Engine itself.
+- **Story premise & theme:** the long way home, and someone waiting at the end of it. Ending: the *Kettle* moors at the
+  festival-hill mast by holding still until the boiler whistles, which is the game's own verb used as a landing.
+- **Setting:** steampunk skies over ten places:
+  1. rooftops at dawn;
+  2. a brass bazaar;
+  3. cloud docks;
+  4. frost works;
+  5. thunderheads;
+  6. a night carnival;
+  7. a corsair fleet over a river;
+  8. the jet stream;
+  9. an aurora array;
+  10. the Monsoon Engine.
+- **Art style & palette:** brass, copper and canvas.
+  - Vertex-coloured models under a three-step toon shader with a hard metal glint and a warm rim.
+  - SDF bullets with an ink outline and a white core.
+  - Brass bolts, gold cog loot, a steam-gauge ring and shockwave, steam puffs and shrapnel.
+  - Ten painted grounds far below, with cloud billboards between.
+- **Camera:** fixed overhead, looking straight down through cloud parallax at the world scrolling far below.
+- **Music & sound:** a drone, synthesized kettle drums and a piston tick, and a wobbling steam-calliope lead, with one mode
+  and tempo per act. Every cue has a visual twin, and no AudioContext is made with sound off.
+- **Signature elements now taken:**
+  - steampunk airships;
+  - a weather machine as the final enemy;
+  - pigeon notes from someone waiting at home;
+  - fittings that reset each act and come back by pigeon;
+  - a steam burst charged by holding still;
+  - an ending where you moor by using the burst.
+  - The paper-kite loop verb of the first version is **released**: it shipped for two days and the user rejected it.
 
 ### Against *Fathom* (#6) and *Leather Hard* (#7), same genre
 
-Shared: genre H, real-time play, bosses, bot-measured difficulty. Different on every other must-differ axis. The verb:
-looping your own path, versus swimming with auto-fire (#6) and re-wetting with thrown slip (#7). The input: a relative
-position drag with nothing else, versus a floating velocity stick (#6) and taps, swipes and pulls (#7). The structure: 100
-generated skies with searched difficulty, versus 12 arena depths with an upgrade draft (#6) and 16 authored rooms (#7). The
-camera: fixed overhead with no follow, versus follow cameras at 64° and 46°. The assist: on the player's side, versus slowing
-the enemy world (#6). Art: washi paper and weather, versus bioluminescence and claymation.
+- **Shared with *Fathom*:**
+  - drag-to-move with auto-fire;
+  - XP and level-up cards;
+  - a burst charged by holding still.
+  
+  The user waived the core-verb rule for this game.
+- **Different from *Fathom*:**
+  - **Input:** a relative position drag, where *Fathom* uses a floating velocity stick.
+  - **Structure:** 100 generated skies with searched difficulty and a build that resets each act, where *Fathom* has
+    12 arena depths and one run-long build.
+  - **Camera:** fixed overhead with no follow, where *Fathom* has a 64° follow camera.
+  - **Assist:** on the player's side, where *Fathom* slows the enemy world.
+  - **Art:** steampunk brass, where *Fathom* is bioluminescent.
+  - **Story:** a journey home by airship, where *Fathom* has a dive.
+- **Different from *Leather Hard*:** every must-differ axis.
 
 ### Concepts pitched for game #8 but not built
 

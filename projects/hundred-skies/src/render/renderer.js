@@ -1,18 +1,18 @@
 // The renderer reads the simulation and draws it. It never changes the sim.
 // Layers (camera looks down -z): the ground far below (z −1600), cloud billboards (z −1200…−120), the play layer (z 0).
 import * as THREE from 'three';
-import { W, H } from '../logic/config.js';
-import { tailLength, BK, beamHarmEnd } from '../logic/sim.js';
+import { W, H, COGS } from '../logic/config.js';
+import { BK, beamHarmEnd } from '../logic/sim.js';
 import { BULLET_COLS, OUTLINE, ACT_PAL, HOME_PAL, hex } from './palettes.js';
 import { groundCanvas, cloudCanvas } from './textures.js';
-import { kiteGeometry, enemyGeometry, paperMaterial } from './models.js';
+import { kettleGeometry, cogGeometry, enemyGeometry, brassMaterial } from './models.js';
 
 const TIERS = {
   low: { dpr: 1.5, clouds: 12, confetti: 260, aa: false },
   medium: { dpr: 2, clouds: 22, confetti: 420, aa: false },
   high: { dpr: 2.5, clouds: 34, confetti: 640, aa: true },
 };
-const MAXB = 2400, MAXBEAM = 48, MAXTAIL = 300;
+const MAXB = 2400, MAXBEAM = 48, MAXBOLT = 120, MAXLOOT = 160;
 const wx = (x) => x - W / 2, wy = (y) => y - H / 2;
 
 // ---------- shaders ----------
@@ -84,7 +84,7 @@ const BEAM_FS = /* glsl */`
       return;
     }
     if (vKind > 0.5 && vKind < 1.5) {
-      // a kite string: dark line, sharp part glints
+      // a cable: dark line, the sharp part glints
       vec3 c = mix(uOutline, col, 0.35);
       gl_FragColor = vec4(c, 1.0 - smoothstep(0.6, 1.0, y));
       return;
@@ -106,7 +106,7 @@ const CONF_VS = /* glsl */`
   }`;
 const CONF_FS = /* glsl */`
   varying vec4 vC; varying vec2 vUv;
-  void main() { gl_FragColor = vec4(vC.rgb, vC.a); }`;
+  void main() { if (dot(vUv, vUv) > 1.0) discard; gl_FragColor = vec4(vC.rgb, vC.a); }`;
 
 const CLOUD_VS = /* glsl */`
   attribute vec2 corner; attribute vec4 iA;   // x, y, z, size
@@ -143,13 +143,36 @@ const GROUND_FS = /* glsl */`
   }`;
 const GROUND_VS = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
-const TAIL_VS = /* glsl */`
-  attribute vec3 color; attribute float side;
-  varying vec3 vC; varying float vSide;
-  void main() { vC = color; vSide = side; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const TAIL_FS = /* glsl */`
-  varying vec3 vC; varying float vSide;
-  void main() { float e = abs(vSide); vec3 c = mix(vC, vC * 0.55, smoothstep(0.55, 1.0, e)); gl_FragColor = vec4(c, 1.0); }`;
+// cog loot: a gold gear with a dark rim, spinning
+const LOOT_VS = /* glsl */`
+  attribute vec2 corner; attribute vec4 iA;   // x, y, spin, alpha
+  varying vec2 vUv; varying float vSpin; varying float vA;
+  void main() { vUv = corner; vSpin = iA.z; vA = iA.w; gl_Position = projectionMatrix * viewMatrix * vec4(iA.xy + corner * 6.5, 2.5, 1.0); }`;
+const LOOT_FS = /* glsl */`
+  varying vec2 vUv; varying float vSpin; varying float vA;
+  void main() {
+    float r = length(vUv), a = atan(vUv.y, vUv.x) + vSpin;
+    float d = r - (0.66 + 0.2 * smoothstep(-0.3, 0.3, cos(a * 8.0)));
+    if (d > 0.03 || r < 0.2) discard;
+    vec3 c = mix(vec3(0.2, 0.12, 0.05), vec3(1.0, 0.8, 0.3), smoothstep(0.02, -0.1, d));
+    c = mix(c, vec3(1.0, 0.97, 0.8), smoothstep(0.42, 0.36, r) * smoothstep(0.24, 0.3, r) * 0.7);
+    gl_FragColor = vec4(c, vA);
+  }`;
+// a ring quad: the steam gauge (an arc that fills) and the burst wave
+const RING_VS = /* glsl */`
+  varying vec2 vUv;
+  void main() { vUv = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const RING_FS = /* glsl */`
+  uniform float uFill; uniform float uAlpha; uniform vec3 uCol; uniform float uWidth;
+  varying vec2 vUv;
+  void main() {
+    float r = length(vUv);
+    float band = smoothstep(1.0, 1.0 - 0.02, r) * smoothstep(1.0 - uWidth - 0.02, 1.0 - uWidth, r);
+    if (band < 0.01) discard;
+    float a = fract(atan(vUv.x, vUv.y) / 6.28318);   // clockwise from the top
+    float filled = step(a, uFill);
+    gl_FragColor = vec4(mix(uCol * 0.55, uCol, filled), band * uAlpha * mix(0.3, 1.0, filled));
+  }`;
 
 function quadCorners() {
   return new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]);
@@ -190,7 +213,6 @@ export class Renderer {
     this.actIdx = -1;
     this.enemyMeshes = new Map();
     this.extraMeshes = [];
-    this.loops = [];
     this.sparks = [];
     this.build();
     this.resize();
@@ -255,24 +277,31 @@ export class Renderer {
     this.confMesh.frustumCulled = false; this.confMesh.renderOrder = 40;
     s.add(this.confMesh);
     this.conf = [];
-    // tail ribbon
-    const tg = new THREE.BufferGeometry();
-    this.tailPos = new Float32Array(MAXTAIL * 2 * 3);
-    this.tailCol = new Float32Array(MAXTAIL * 2 * 3);
-    this.tailSide = new Float32Array(MAXTAIL * 2);
-    const idx = [];
-    for (let i = 0; i < MAXTAIL - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    tg.setIndex(idx);
-    tg.setAttribute('position', new THREE.BufferAttribute(this.tailPos, 3).setUsage(THREE.DynamicDrawUsage));
-    tg.setAttribute('color', new THREE.BufferAttribute(this.tailCol, 3).setUsage(THREE.DynamicDrawUsage));
-    tg.setAttribute('side', new THREE.BufferAttribute(this.tailSide, 1));
-    for (let i = 0; i < MAXTAIL; i++) { this.tailSide[i * 2] = -1; this.tailSide[i * 2 + 1] = 1; }
-    this.tailGeo = tg;
-    this.tail = new THREE.Mesh(tg, new THREE.ShaderMaterial({ vertexShader: TAIL_VS, fragmentShader: TAIL_FS, side: THREE.DoubleSide, depthTest: false }));
-    this.tail.frustumCulled = false; this.tail.renderOrder = 20;
-    s.add(this.tail);
-    // loop flashes (a ribbon that pulls tight to a knot)
-    this.loopMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, side: THREE.DoubleSide });
+    // the Kettle's bolts: the bullet shader again, in brass
+    const pb = instGeo(MAXBOLT, [['iA', 4], ['iB', 4]]);
+    this.boltIG = pb.g; this.boltA = pb.a;
+    const boltCols = colArr(); boltCols[0] = new THREE.Color(...hex('#ffcf4a'));
+    this.boltMat = new THREE.ShaderMaterial({ vertexShader: BULLET_VS, fragmentShader: BULLET_FS, transparent: true, depthTest: false, depthWrite: false, uniforms: { uCols: { value: boltCols }, uOutline: { value: new THREE.Color('#6a3f12') } } });
+    this.bolts = new THREE.Mesh(this.boltIG, this.boltMat);
+    this.bolts.frustumCulled = false; this.bolts.renderOrder = 22;
+    s.add(this.bolts);
+    // cog loot
+    const lg = instGeo(MAXLOOT, [['iA', 4]]);
+    this.lootIG = lg.g; this.lootA = lg.a;
+    this.loot = new THREE.Mesh(this.lootIG, new THREE.ShaderMaterial({ vertexShader: LOOT_VS, fragmentShader: LOOT_FS, transparent: true, depthTest: false, depthWrite: false }));
+    this.loot.frustumCulled = false; this.loot.renderOrder = 24;
+    s.add(this.loot);
+    // the steam gauge round the Kettle and the burst wave
+    const ring = (col, width, order) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: RING_VS, fragmentShader: RING_FS, transparent: true, depthTest: false, depthWrite: false,
+        uniforms: { uFill: { value: 1 }, uAlpha: { value: 1 }, uCol: { value: new THREE.Color(col) }, uWidth: { value: width } } }));
+      m.renderOrder = order; m.visible = false; s.add(m);
+      return m;
+    };
+    this.gauge = ring('#fff3d6', 0.05, 26);
+    this.waves = [0, 1, 2].map(() => ring('#ffffff', 0.14, 41));
+    this.waveT = [9, 9, 9];
+    this.cogMeshes = [];
   }
 
   newCloud(initial, i = 0) {
@@ -304,16 +333,20 @@ export class Renderer {
     this.cloudMat.uniforms.uShadeCol.value.set(pal.cloudShade);
     this.cloudMat.uniforms.uHaze.value.set(pal.haze);
     this.scene.background = new THREE.Color(pal.skyBot);
-    // the kite is rebuilt in the act's light
-    if (this.kite) { this.scene.remove(this.kite); this.kite.geometry.dispose(); }
-    this.kiteMat = paperMaterial(pal, { back: 0.4, shade: '#8a86a8' });
-    this.kite = new THREE.Mesh(kiteGeometry(pal), this.kiteMat);
-    this.kite.renderOrder = 50;
-    this.kite.scale.setScalar(1.2);
-    this.kite.material.depthTest = false;
-    this.scene.add(this.kite);
+    // the Kettle is rebuilt in the act's light
+    if (this.kettle) { this.scene.remove(this.kettle); this.kettle.geometry.dispose(); }
+    this.kettleMat = brassMaterial(pal, { back: 0.35, shade: '#7a7088' });
+    this.kettle = new THREE.Mesh(kettleGeometry(pal), this.kettleMat);
+    this.kettle.renderOrder = 50;
+    this.kettle.scale.setScalar(1.15);
+    this.kettle.material.depthTest = false;
+    this.scene.add(this.kettle);
+    for (const c of this.cogMeshes) this.scene.remove(c);
+    this.cogMat = brassMaterial(pal, { shade: '#7a6a58' });
+    const cg = cogGeometry();
+    this.cogMeshes = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(cg, this.cogMat); m.renderOrder = 48; m.visible = false; this.scene.add(m); return m; });
     this.outlineMat = new THREE.MeshBasicMaterial({ color: 0x1b1530, side: THREE.BackSide });
-    this.enemyMat = paperMaterial(pal, { shade: pal.name === 'festival' || pal.name === 'aurora' || pal.name === 'thunder' ? '#6a6390' : '#8f86a0' });
+    this.enemyMat = brassMaterial(pal, { shade: pal.name === 'festival' || pal.name === 'aurora' || pal.name === 'thunder' ? '#6a6390' : '#8f86a0' });
     for (const m of this.enemyMeshes.values()) this.scene.remove(m.mesh);
     this.enemyMeshes.clear();
   }
@@ -362,7 +395,7 @@ export class Renderer {
     this.groundMat.uniforms.uFlash.value = rm ? 0 : this.flash;
     this.updateClouds(dt, speed);
     this.updateConfetti(dt);
-    this.updateLoops(dt);
+    this.updateWaves(dt);
     this.beamMat.uniforms.uTime.value = this.time;
     // shake
     const cam = this.camera;
@@ -419,51 +452,86 @@ export class Renderer {
       if (bm.kind === 'bolt' && active && !bm.flashed) { bm.flashed = true; this.flash = Math.max(this.flash, this.pal.dark ? 0.35 : 0.18); this.onBolt && this.onBolt(); }
       m++;
     }
-    // Pim's string: a plain line from its end down to the hill
-    for (const e of sim.enemies) if (e.alive && e.kind === 'pimstring' && m < MAXBEAM) { BA.set([wx(e.x), wy(e.y), wx(W / 2), wy(-60)], m * 4); BB.set([2.5, 1, 6, 1], m * 4); m++; }
+    // the mooring mast's guy line, down to the hill
+    for (const e of sim.enemies) if (e.alive && e.kind === 'mooring' && m < MAXBEAM) { BA.set([wx(e.x), wy(e.y - 17), wx(W / 2), wy(-60)], m * 4); BB.set([2.5, 1, 8, 1], m * 4); m++; }
     this.beamIG.instanceCount = m;
     this.beamA.iA.needsUpdate = true; this.beamA.iB.needsUpdate = true;
-    // kite
-    const k = sim.kite;
-    const kt = this.kite;
+    // the Kettle
+    const k = sim.ship;
+    const kt = this.kettle;
     kt.position.set(wx(k.x), wy(k.y), 6);
+    kt.scale.setScalar(1.15);
     const tilt = Math.max(-0.5, Math.min(0.5, -k.vx / 900));
-    kt.rotation.set(Math.max(-0.4, Math.min(0.4, k.vy / 1400)), tilt * 0.8, tilt * 0.5 + Math.sin(this.time * 2.3) * 0.05);
+    kt.rotation.set(Math.max(-0.3, Math.min(0.3, k.vy / 1600)), tilt * 0.9, tilt * 0.25 + Math.sin(this.time * 2.1) * 0.03);
     const blink = k.inv > 0 && !sim.done && Math.floor(this.time * 14) % 2 === 0;
-    this.kiteMat.uniforms.uAlpha.value = blink ? 0.35 : 1;
-    this.kiteMat.transparent = true;
-    this.drawTail(sim);
+    this.kettleMat.uniforms.uAlpha.value = blink ? 0.35 : 1;
+    this.kettleMat.transparent = true;
+    this.drawShip(sim);
     this.drawEnemies(sim, dt);
   }
 
-  drawTail(sim) {
-    const pts = sim.tail.pts, k = sim.kite;
-    const P = this.tailPos, C = this.tailCol;
-    const n = Math.min(pts.length + 1, MAXTAIL);
-    const pal = this.pal;
-    const cA = hex(pal.kiteA), cB = hex('#ffd23f'), cC = hex(pal.patch);
-    // walk from the kite back along the tail
-    const list = [{ x: k.x, y: k.y }];
-    for (let i = pts.length - 1; i >= 0 && list.length < MAXTAIL; i--) list.push(pts[i]);
-    let acc = 0;
-    const L = tailLength(sim);
-    for (let i = 0; i < list.length; i++) {
-      const p = list[i], q = list[Math.min(list.length - 1, i + 1)], o = list[Math.max(0, i - 1)];
-      let tx = q.x - o.x, ty = q.y - o.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
-      if (i > 0) acc += Math.hypot(p.x - o.x, p.y - o.y);
-      const f = acc / L;
-      const w = 4.2 * (1 - f * 0.65) + (Math.floor(acc / 26) % 2 === 0 && acc % 26 < 5 ? 2.4 : 0);   // bows every 26 units
-      const nx = -ty * w, ny = tx * w;
-      P[i * 6] = wx(p.x) + nx; P[i * 6 + 1] = wy(p.y) + ny; P[i * 6 + 2] = 4;
-      P[i * 6 + 3] = wx(p.x) - nx; P[i * 6 + 4] = wy(p.y) - ny; P[i * 6 + 5] = 4;
-      const band = Math.floor(acc / 26) % 3;
-      const c = band === 0 ? cA : band === 1 ? cB : cC;
-      C.set(c, i * 6); C.set(c, i * 6 + 3);
+  drawShip(sim) {
+    const k = sim.ship, st = sim.stats;
+    // bolts
+    const A = this.boltA.iA.array, B = this.boltA.iB.array;
+    let n = 0;
+    for (const b of sim.bolts) {
+      if (n >= MAXBOLT) break;
+      if (b.life <= 0) continue;
+      A[n * 4] = wx(b.x); A[n * 4 + 1] = wy(b.y); A[n * 4 + 2] = Math.atan2(b.vy, b.vx); A[n * 4 + 3] = 2.4 + (b.dmg - 1) * 0.8;
+      B[n * 4] = 2; B[n * 4 + 1] = 0; B[n * 4 + 2] = 0.95; B[n * 4 + 3] = 0;
+      n++;
     }
-    this.tailGeo.setDrawRange(0, Math.max(0, (list.length - 1) * 6));
-    this.tailGeo.attributes.position.needsUpdate = true;
-    this.tailGeo.attributes.color.needsUpdate = true;
-    void n;
+    this.boltIG.instanceCount = n;
+    this.boltA.iA.needsUpdate = true; this.boltA.iB.needsUpdate = true;
+    // cog loot: blinks before it rusts away
+    const L = this.lootA.iA.array;
+    n = 0;
+    for (const m of sim.loot) {
+      if (n >= MAXLOOT) break;
+      L[n * 4] = wx(m.x); L[n * 4 + 1] = wy(m.y); L[n * 4 + 2] = m.age * 3 + n; L[n * 4 + 3] = m.age > 11 && Math.floor(m.age * 8) % 2 ? 0.35 : 1;
+      n++;
+    }
+    this.lootIG.instanceCount = n;
+    this.lootA.iA.needsUpdate = true;
+    // orbiting cogs
+    const nc = st ? st.cogs : 0;
+    this.cogMeshes.forEach((c, i) => {
+      c.visible = i < nc && !sim.done;
+      if (!c.visible) return;
+      const a = k.cogA + (i / nc) * Math.PI * 2;
+      c.position.set(wx(k.x + Math.cos(a) * COGS.r), wy(k.y + Math.sin(a) * COGS.r), 8);
+      c.rotation.z = -k.cogA * 3;
+    });
+    // the steam gauge: an arc at the burst radius that fills while the Kettle holds still
+    const g = this.gauge;
+    const show = st && (k.charge > 0.02) && !sim.done;
+    g.visible = !!show;
+    if (show) {
+      g.position.set(wx(k.x), wy(k.y), 7);
+      g.scale.set(st.radius, st.radius, 1);
+      g.material.uniforms.uFill.value = k.charge;
+      g.material.uniforms.uAlpha.value = Math.min(1, k.charge * 4) * (k.still ? 0.9 : 0.45);
+    }
+  }
+
+  wave(x, y, r) {
+    let i = this.waveT.indexOf(Math.max(...this.waveT));
+    this.waveT[i] = 0;
+    const w = this.waves[i];
+    w.position.set(wx(x), wy(y), 7); w.userData.r = r; w.visible = true;
+  }
+  updateWaves(dt) {
+    for (let i = 0; i < this.waves.length; i++) {
+      const w = this.waves[i];
+      if (!w.visible) continue;
+      this.waveT[i] += dt;
+      const f = this.waveT[i] / 0.45;
+      if (f >= 1) { w.visible = false; continue; }
+      const r = w.userData.r * (0.35 + 0.75 * (1 - Math.pow(1 - f, 3)));
+      w.scale.set(r, r, 1);
+      w.material.uniforms.uAlpha.value = 1 - f * f;
+    }
   }
 
   enemyMesh(e) {
@@ -539,41 +607,50 @@ export class Renderer {
   onEvent(ev) {
     const rm = this.reducedMotion;
     switch (ev.type) {
-      case 'loop':
-        this.addLoop(ev.poly, ev.hit > 0);
-        this.addConfetti(ev.confetti, 1);
-        if (ev.hit) this.shake = Math.max(this.shake, rm ? 0 : 0.25);
+      case 'burst':   // the steam burst: a white wave and the cleared bullets turned to steam
+        this.wave(ev.x, ev.y, ev.r);
+        this.addPuffs(ev.puffs);
+        this.shake = Math.max(this.shake, rm ? 0 : 0.3);
         break;
       case 'mercy': case 'won': case 'bossdown': case 'phase':
-        this.addConfetti(ev.confetti, ev.type === 'bossdown' ? 1.6 : 1.1);
+        this.addPuffs(ev.puffs);
+        if (ev.type === 'mercy') this.wave(ev.x, ev.y, 95);
         if (ev.type === 'bossdown') { this.shake = 1; this.burst(ev.x, ev.y, 80); }
         break;
       case 'hit': this.shake = 1; break;
-      case 'kill': this.burst(ev.x, ev.y, ev.boss ? 60 : 22); break;
-      case 'burst': case 'firework': this.burst(ev.x, ev.y, 10); break;
-      case 'cut': this.burst(ev.x, ev.y, 16); break;
+      case 'kill': this.burst(ev.x, ev.y, ev.boss ? 60 : 14 + Math.min(16, (ev.r || 10))); break;
+      case 'split': case 'firework': this.burst(ev.x, ev.y, 8); break;
+      case 'spark': this.spark(ev.x, ev.y, '#ffe9a8', 2); break;
+      case 'pop': this.spark(ev.x, ev.y, '#ffffff', 3); break;
+      case 'cog': this.spark(ev.x, ev.y, '#ffd66b', 3); break;
       case 'beamfire': this.flash = Math.max(this.flash, 0.25); break;
       default:
     }
   }
 
-  addConfetti(list, speed = 1) {
+  // cleared bullets become little grey-white puffs of steam
+  addPuffs(list) {
     if (!list) return;
     const max = this.T.confetti;
     for (let i = 0; i < list.length; i += 3) {
       if (this.conf.length >= max) this.conf.shift();
-      const c = hex(BULLET_COLS[list[i + 2]] || '#ffffff');
-      const a = Math.random() * Math.PI * 2, s = (20 + Math.random() * 60) * speed;
-      this.conf.push({ x: list[i], y: list[i + 1], vx: Math.cos(a) * s, vy: Math.sin(a) * s + 20, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, size: 3 + Math.random() * 2.5, c, life: 0.9 + Math.random() * 0.6, t: 0 });
+      const a = Math.random() * Math.PI * 2, sp = 15 + Math.random() * 45, v = 0.82 + Math.random() * 0.18;
+      this.conf.push({ x: list[i], y: list[i + 1], vx: Math.cos(a) * sp, vy: Math.sin(a) * sp + 45, r: 0, vr: 0, size: 3.5 + Math.random() * 3.5, c: [v, v, v * 0.96], life: 0.6 + Math.random() * 0.5, t: 0 });
     }
   }
+  spark(x, y, col, n) {
+    if (this.conf.length > this.T.confetti - n) return;
+    const c = hex(col);
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 40 + Math.random() * 60; this.conf.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 0, vr: 0, size: 1.6 + Math.random(), c, life: 0.25 + Math.random() * 0.15, t: 0 }); }
+  }
   burst(x, y, n) {
-    const cols = ['#ffffff', '#ffd23f', '#ff4f8b', '#27d3ff', '#9be22e'];
-    const list = [];
-    for (let i = 0; i < n; i++) list.push(x, y, 0);
-    const start = this.conf.length;
-    this.addConfetti(list, 1.8);
-    for (let i = start; i < this.conf.length; i++) this.conf[i].c = hex(cols[i % cols.length]);
+    const cols = ['#ffffff', '#ffcf4a', '#d8a640', '#c8693a', '#97a2b0'].map(hex);   // brass, copper and steel shrapnel
+    const max = this.T.confetti;
+    for (let i = 0; i < n; i++) {
+      if (this.conf.length >= max) this.conf.shift();
+      const a = Math.random() * Math.PI * 2, sp = (20 + Math.random() * 60) * 1.8;
+      this.conf.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp + 20, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, size: 3 + Math.random() * 2.5, c: cols[i % cols.length], life: 0.9 + Math.random() * 0.6, t: 0 });
+    }
   }
   updateConfetti(dt) {
     const A = this.confA.iA.array, B = this.confA.iB.array;
@@ -595,68 +672,27 @@ export class Renderer {
     this.confA.iA.needsUpdate = true; this.confA.iB.needsUpdate = true;
   }
 
-  addLoop(poly, hit) {
-    // a ribbon along the loop that pulls tight to its centre
-    let cx = 0, cy = 0;
-    for (const p of poly) { cx += p.x; cy += p.y; }
-    cx /= poly.length; cy /= poly.length;
-    const shape = new THREE.Shape();
-    const pos = [];
-    const w = 3.2;
-    for (let i = 0; i <= poly.length; i++) {
-      const p = poly[i % poly.length];
-      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1;
-      pos.push(dx + (dx / d) * w, dy + (dy / d) * w, 0, dx - (dx / d) * w, dy - (dy / d) * w, 0);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    const idx = [];
-    for (let i = 0; i < poly.length; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    g.setIndex(idx);
-    const mat = this.loopMat.clone();
-    mat.color.set(hit ? '#ffd23f' : '#ffffff');
-    const mesh = new THREE.Mesh(g, mat);
-    mesh.position.set(wx(cx), wy(cy), 5);
-    mesh.renderOrder = 45;
-    this.scene.add(mesh);
-    this.loops.push({ mesh, t: 0 });
-    void shape;
-  }
-  updateLoops(dt) {
-    for (let i = this.loops.length - 1; i >= 0; i--) {
-      const l = this.loops[i];
-      l.t += dt;
-      const f = l.t / 0.5;
-      if (f >= 1) { this.scene.remove(l.mesh); l.mesh.geometry.dispose(); l.mesh.material.dispose(); this.loops.splice(i, 1); continue; }
-      const s = 1 - Math.pow(f, 2) * 0.9;
-      l.mesh.scale.set(s, s, 1);
-      l.mesh.rotation.z = f * 0.6;
-      l.mesh.material.opacity = 1 - f * f;
-    }
-  }
-
   clearEffects() {
     this.conf.length = 0;
-    for (const l of this.loops) this.scene.remove(l.mesh);
-    this.loops.length = 0;
     for (const rec of this.enemyMeshes.values()) { this.scene.remove(rec.mesh); for (const pm of rec.parts) this.scene.remove(pm); }
     this.enemyMeshes.clear();
     this.bulletIG.instanceCount = 0; this.beamIG.instanceCount = 0;
-    this.tailGeo.setDrawRange(0, 0);
+    this.boltIG.instanceCount = 0; this.lootIG.instanceCount = 0;
+    this.gauge.visible = false;
+    for (const w of this.waves) w.visible = false;
+    for (const c of this.cogMeshes) c.visible = false;
   }
 
-  // A title-screen pose: the kite drifting, its tail curling behind.
+  // A title-screen pose: the Kettle drifting, its screws turning.
   drawTitle(dt) {
     const t = this.time;
-    const k = this.kite;
+    const k = this.kettle;
     k.position.set(Math.sin(t * 0.6) * 40, 40 + Math.sin(t * 0.9) * 18, 6);
-    k.rotation.set(0.1, Math.sin(t * 0.6) * 0.3, Math.sin(t * 0.8) * 0.15);
-    this.kiteMat.uniforms.uAlpha.value = 1;
-    // a fake tail for the pose
-    const pts = [];
-    for (let i = 60; i >= 0; i--) { const tt = t - i * 0.03; pts.push({ x: W / 2 + Math.sin(tt * 0.6) * 40 + Math.sin(tt * 3) * 8 - 0 , y: H / 2 + 40 + Math.sin(tt * 0.9) * 18 - i * 3.2 }); }
-    const fake = { tail: { pts: pts.slice(0, -1), base: 300, bonus: 0 }, kite: { x: pts[pts.length - 1].x, y: pts[pts.length - 1].y } };
-    this.drawTail(fake);
+    k.scale.setScalar(2.1);
+    k.rotation.set(0.15, Math.sin(t * 0.6) * 0.35, Math.sin(t * 0.8) * 0.08);
+    this.kettleMat.uniforms.uAlpha.value = 1;
+    this.boltIG.instanceCount = 0; this.lootIG.instanceCount = 0; this.gauge.visible = false;
+    for (const c of this.cogMeshes) c.visible = false;
     this.render(null, dt, { calm: true });
   }
 }

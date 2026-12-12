@@ -1,8 +1,9 @@
 // A Hundred Skies e2e: drives the FROZEN production build (dist/) in real Chromium on a phone profile, with real
 // touch events (CDP Input.dispatchTouchEvent → pointer events on the canvas).
 //   node tests/e2e/suite.cjs "iPhone 13"      [--only=name] [--quick]
-// The long tests turn the skilled bot's wanted kite position into a thumb position and drag there, exactly as a
-// person's thumb would (the drag is relative, so the suite reads the input's anchor to place the finger).
+// The long tests turn the skilled bot's wanted Kettle position into a thumb position and drag there, exactly as a
+// person's thumb would (the drag is relative, so the suite reads the input's anchor to place the finger). When a
+// level-up shows the fitting cards, the suite taps the card the skilled bot would pick.
 // Nothing in the page is mocked; test hooks only read state, skip time with the world frozen to rendering, or
 // force a result where the test is about the screens after it.
 const fs = require('fs');
@@ -40,6 +41,17 @@ const shot = (h, name) => h.page.screenshot({ path: path.join(SHOTS, name + '.pn
 const noErrors = (h, label) => { const bad = h.logs.filter((l) => !['log', 'info', 'debug'].includes(l.type) && !(l.type === 'warning' && /GPU|WebGL.*(performance|ReadPixels)/i.test(l.text))); ok(!bad.length, `${label}: console problems: ${JSON.stringify(bad.slice(0, 3))}`); };
 const tap = (page, a, v) => page.tap(v === undefined ? `[data-a="${a}"] >> visible=true` : `[data-a="${a}"][data-v="${v}"] >> visible=true`);
 const waitState = (page, st, ms = 8000) => page.waitForFunction((s) => window.__hs.state === s, st, { timeout: ms });
+/** fitting cards up? tap one (never Hull Plate unless asked, so plate counts stay predictable) until the sky runs */
+async function playOn(page, { plate = false } = {}) {
+  for (let i = 0; i < 12; i++) {
+    const s = await S(page);
+    if (s.state !== 'offer') return s;
+    await sleep(420);   // cards ignore taps for their first moments
+    const idx = plate ? await page.evaluate(() => window.__hs.botPick()) : Math.max(0, s.offer.findIndex((id) => id !== 'plate'));
+    await tap(page, 'fit', idx); await sleep(150);
+  }
+  return S(page);
+}
 
 /** a thumb on the glass: touchStart / touchMove / touchEnd through CDP */
 function finger(cdp) {
@@ -53,7 +65,7 @@ function finger(cdp) {
   };
 }
 
-/** the skilled bot flying by touch: read where it wants the kite, put the thumb where that is, repeat */
+/** the skilled bot flying by touch: read where it wants the Kettle, put the thumb where that is, repeat; tap its cards */
 async function flyBot(h, { until, maxMs = 150000 } = {}) {
   const { page, cdp } = h; const vp = page.viewportSize();
   const f = finger(cdp); const t0 = Date.now(); const info = { polls: 0, regrips: 0, cleared: [], lost: 0, ms: 0 };
@@ -63,9 +75,10 @@ async function flyBot(h, { until, maxMs = 150000 } = {}) {
       const s = await page.evaluate(() => ({ st: window.__hs.testState(), want: window.__hs.botWant() }));
       info.polls++;
       if (until && until(s.st, info)) break;
+      if (s.st.state === 'offer') { await f.up(); await sleep(420); const i = await page.evaluate(() => window.__hs.botPick()); if (i >= 0) { await tap(page, 'fit', i); info.picks = (info.picks || 0) + 1; } await sleep(120); continue; }
       if (s.st.state !== 'play') { await f.up(); await sleep(120); continue; }
       if (!f.down || !s.st.inp) {
-        // put the thumb down somewhere with room to move the kite anywhere: mirror the kite's place on screen
+        // put the thumb down somewhere with room to move the Kettle anywhere: mirror its place on screen
         const ax = vp.width * (0.15 + 0.7 * (s.st.x / 360)), ay = vp.height * (0.2 + 0.6 * (1 - s.st.y / 640));
         await f.up(); await f.start(ax, ay); info.regrips++; await sleep(20); continue;
       }
@@ -107,39 +120,40 @@ test('title: thumb-sized buttons in the lower half, on screen', async () => {
   await h.ctx.close();
 });
 
-test('first sky: Pim\'s note, the sky card, prologue, HUD; a real drag steers the kite', async () => {
+test('first sky: Pim\'s pigeon note, the sky card, prologue, HUD; a real drag steers the Kettle', async () => {
   const h = await fresh(); const { page, cdp } = h; const vp = page.viewportSize();
   await tap(page, 'play'); await sleep(400);
   ok((await S(page)).state === 'note', 'act 1 opens with Pim\'s note');
-  ok(/Tatter/.test(await page.textContent('.paper-note')), 'the note names Tatter'); await shot(h, '02-note');
+  ok(/Wren/.test(await page.textContent('.paper-note')), 'the note names Wren'); ok(!!(await page.$('.pigeon')), 'a pigeon brought it'); await shot(h, '02-note');
   await tap(page, 'note'); await sleep(500);
-  let s = await S(page); ok(s.state === 'play' && s.sky === 1, 'Fly on starts sky 1');
-  ok(s.hearts === 4, 'four ribbons on sky 1');
+  let s = await S(page); ok(s.state === 'play' && s.sky === 1, 'Cast off starts sky 1');
+  ok(s.hearts === 4, 'four plates on sky 1'); ok(s.level === 0 && Object.keys(s.build).length === 0, 'act 1 starts with no fittings');
   const pb = await rect(page, '.pausebtn'); ok(pb.w >= 56 && pb.h >= 56, `pause button ${pb.w}×${pb.h}`); ok(pb.vw - pb.r <= 24 && pb.y < 90, 'pause sits top-right by default');
-  await sleep(1200); ok(/Festival/.test((await S(page)).caption), 'the prologue caption is showing');
+  await sleep(1200); ok(/Kettle/.test((await S(page)).caption), 'the prologue caption is showing');
   const f = finger(cdp);
   const x0 = (await S(page)).x; await f.start(vp.width / 2, vp.height * 0.7); await f.move(vp.width / 2 + 60, vp.height * 0.7); await sleep(400);
-  const x1 = (await S(page)).x; ok(x1 - x0 > 30, `dragging right moved the kite ${(x1 - x0).toFixed(0)} units`);
+  const x1 = (await S(page)).x; ok(x1 - x0 > 30, `dragging right moved the Kettle ${(x1 - x0).toFixed(0)} units`);
   const y0 = (await S(page)).y; await f.move(vp.width / 2 + 60, vp.height * 0.7 - 80); await sleep(400); const y1 = (await S(page)).y;
-  ok(y1 - y0 > 40, `dragging up moved the kite up ${(y1 - y0).toFixed(0)} units`);
-  await f.up(); const xa = (await S(page)).x; await sleep(500); ok(Math.abs((await S(page)).x - xa) < 1, 'lifting the thumb leaves the kite where it is');
+  ok(y1 - y0 > 40, `dragging up moved the Kettle up ${(y1 - y0).toFixed(0)} units`);
+  await f.up(); const xa = (await S(page)).x; await sleep(500); ok(Math.abs((await S(page)).x - xa) < 1, 'lifting the thumb leaves the Kettle where it is');
+  await page.waitForFunction(() => window.__hs.sim.bolts.length > 0 || window.__hs.sim.kills > 0, null, { timeout: 15000 }); ok(true, 'the gun fires by itself');
   await shot(h, '03-play'); noErrors(h, 'play'); await h.ctx.close();
 });
 
 test('tap priority: a drag can start over the HUD; Pause never steers', async () => {
   const h = await fresh({ query: 'sky=3' }); const { page, cdp } = h; const vp = page.viewportSize();
-  await sleep(500);
+  await sleep(500); await playOn(page); await sleep(300);
   const f = finger(cdp); const x0 = (await S(page)).x;
   await f.start(vp.width * 0.4, 60); await f.move(vp.width * 0.4 - 50, 60); await sleep(300); await f.up();
   ok(x0 - (await S(page)).x > 20, 'a drag begun over the HUD chips still steers');
   const k0 = await S(page); await tap(page, 'pause'); await sleep(300);
-  const k1 = await S(page); ok(k1.state === 'paused', 'Pause pauses'); ok(Math.abs(k1.x - k0.x) < 0.5 && Math.abs(k1.y - k0.y) < 0.5, 'tapping Pause did not move the kite');
+  const k1 = await S(page); ok(k1.state === 'paused', 'Pause pauses'); ok(Math.abs(k1.x - k0.x) < 0.5 && Math.abs(k1.y - k0.y) < 0.5, 'tapping Pause did not move the Kettle');
   await h.ctx.close();
 });
 
 test('pause, settings round-trip, resume; auto-pause on hide', async () => {
   const h = await fresh({ query: 'sky=2' }); const { page } = h;
-  await sleep(600); await tap(page, 'pause'); await sleep(300);
+  await sleep(600); await playOn(page); await sleep(300); await tap(page, 'pause'); await sleep(300);
   const t0 = (await S(page)).t; await sleep(800); ok(Math.abs((await S(page)).t - t0) < 1e-6, 'the world is frozen while paused');
   for (const a of ['resume', 'restart', 'settings', 'map']) { const r = await rect(page, `[data-a="${a}"]`); ok(r.vis && r.h >= 44, `${a} visible and thumb-sized (${r.h})`); ok(r.y > r.vh * 0.45, a + ' in the lower half'); }
   await shot(h, '04-pause');
@@ -151,33 +165,34 @@ test('pause, settings round-trip, resume; auto-pause on hide', async () => {
   noErrors(h, 'pause'); await h.ctx.close();
 });
 
-test('losing: a tip, then Kind Wind, then Pim\'s tailwind; Try again never moves', async () => {
+test('losing: a tip, then Kind Wind, then Pim\'s spare parts; Try again never moves', async () => {
   const h = await fresh({ query: 'sky=12' }); const { page } = h;
-  await sleep(400);
-  const lose = async () => { await page.evaluate(() => window.__hs.force(false)); await waitState(page, 'result'); await sleep(200); };
+  await sleep(400); await playOn(page);
+  const lose = async () => { await playOn(page); await page.evaluate(() => window.__hs.force(false)); await waitState(page, 'result'); await sleep(200); };
   const vis = async (a) => { const r = await rect(page, `[data-a="${a}"]`); return !!(r && r.vis); };
   const retryY = async () => { const r = await rect(page, '[data-a="retry"]'); return Math.round(r.y + r.h / 2); };
   await lose(); ok((await page.textContent('.tipbox')).length > 20, 'a tip after the first loss'); ok(!(await vis('assist')) && !(await vis('boost')), 'no extra help yet');
   const y1 = await retryY(); await shot(h, '06-lost1');
   await tap(page, 'retry'); await sleep(400); await lose();
-  ok(await vis('assist'), 'the second loss offers Kind Wind'); ok(!(await vis('boost')), 'not yet the tailwind'); ok(Math.abs((await retryY()) - y1) <= 1, 'Try again stays put when help appears');
+  ok(await vis('assist'), 'the second loss offers Kind Wind'); ok(!(await vis('boost')), 'not yet the spare parts'); ok(Math.abs((await retryY()) - y1) <= 1, 'Try again stays put when help appears');
   await shot(h, '07-lost2');
   await tap(page, 'assist'); await sleep(400);
-  let s = await S(page); ok(s.state === 'play' && s.assist === 'kind', 'Kind Wind turns on and the sky restarts'); ok(s.hearts === 6, 'Kind Wind: six ribbons');
+  let s = await playOn(page); ok(s.state === 'play' && s.assist === 'kind', 'Kind Wind turns on and the sky restarts'); ok(s.hearts === 6, 'Kind Wind: six plates (' + s.hearts + ')');
   ok(await page.evaluate(() => window.__hs.st.assist === 'kind'), 'and it is saved as a setting');
   await lose(); await tap(page, 'retry'); await sleep(400); await lose();
-  ok(await vis('boost'), 'the fourth loss offers Pim\'s tailwind'); ok(Math.abs((await retryY()) - y1) <= 1, 'Try again still in the same place');
+  ok(await vis('boost'), 'the fourth loss offers Pim\'s spare parts'); ok(Math.abs((await retryY()) - y1) <= 1, 'Try again still in the same place');
   await shot(h, '08-lost4');
-  await tap(page, 'boost'); await sleep(400); s = await S(page); ok(s.hearts === 8, 'tailwind: +2 more ribbons for this sky (' + s.hearts + ')');
+  await tap(page, 'boost'); await sleep(400); s = await playOn(page); ok(s.hearts === 8, 'spare parts: +2 more plates for this sky (' + s.hearts + ')');
   await page.evaluate(() => window.__hs.force(true)); await waitState(page, 'result');
   ok(await page.evaluate(() => (window.__hs.save.fails[12] || 0) === 0 && window.__hs.save.stars[12] >= 1), 'clearing resets the losses and saves stars');
-  await tap(page, 'next'); await sleep(400); s = await S(page); ok(s.sky === 13 && s.hearts === 6, 'the tailwind lasted one sky (' + s.hearts + ')');
+  ok(await page.evaluate(() => !!window.__hs.save.kits[13]), 'the kit is saved for the next sky');
+  await tap(page, 'next'); await sleep(400); s = await playOn(page); ok(s.sky === 13 && s.hearts === 6, 'the spare parts lasted one sky (' + s.hearts + ')');
   noErrors(h, 'help'); await h.ctx.close();
 });
 
 test('winning: stars and reasons, next sky, the map and its locks', async () => {
   const h = await fresh({ query: 'sky=9' }); const { page } = h;
-  await sleep(300); await page.evaluate(() => window.__hs.force(true)); await waitState(page, 'result');
+  await sleep(300); await playOn(page); await page.evaluate(() => window.__hs.force(true)); await waitState(page, 'result');
   ok((await page.$$('.stars .star')).length === 3, 'three star slots'); ok((await page.$$('.why')).length === 3, 'each star says why'); await shot(h, '09-won');
   ok(/Sky 10/.test(await page.textContent('[data-a="next"]')), 'Next names the next sky');
   await tap(page, 'map'); await sleep(400);
@@ -207,7 +222,7 @@ test('settings persist across reload; left hand mirrors Pause; large captions', 
   const st = await page.evaluate(() => window.__hs.st);
   ok(st.hand === 'left' && st.captions === 'l' && st.reducedMotion === true && st.music === false && st.graphics === 'low' && st.assist === 'kind' && st.dragSpeed === 1.5, 'settings survived a reload: ' + JSON.stringify(st));
   ok((await S(page)).tier === 'low', 'the graphics tier is applied');
-  await page.evaluate(() => window.__hs.startSky(4)); await sleep(500);
+  await page.evaluate(() => window.__hs.startSky(4)); await sleep(500); await playOn(page);
   const pb = await rect(page, '.pausebtn'); ok(pb.x <= 24, `left hand: Pause on the left (x=${Math.round(pb.x)})`);
   ok((await S(page)).assist === 'kind', 'Kind Wind applies to the sky');
   await page.evaluate(() => window.__hs.caption('A test caption that is long enough to wrap.', 'note')); await sleep(700);
@@ -219,27 +234,27 @@ test('sound is optional: plays with no Web Audio; sound off never makes an Audio
   const h = await fresh({ init: () => { delete window.AudioContext; delete window.webkitAudioContext; } });
   await tap(h.page, 'play'); await sleep(300); await tap(h.page, 'note'); await sleep(400); await h.page.evaluate(() => window.__hs.skip(8)); await sleep(500);
   ok((await S(h.page)).state === 'play', 'plays with no Web Audio'); noErrors(h, 'no-audio'); await h.ctx.close();
-  const g = await fresh({ init: `localStorage.setItem('hundred-skies-v1', JSON.stringify({ settings: { sound: false } }))` });
+  const g = await fresh({ init: `localStorage.setItem('hundred-skies-v2', JSON.stringify({ settings: { sound: false } }))` });
   await tap(g.page, 'play'); await sleep(300); await tap(g.page, 'note'); await sleep(300); await g.page.evaluate(() => window.__hs.skip(5)); await sleep(300);
   ok(await g.page.evaluate(() => !(window.__audioContexts > 0)), 'sound off: no AudioContext was ever created'); await g.ctx.close();
   const a = await fresh(); await tap(a.page, 'play'); await sleep(400);
   ok(await a.page.evaluate(() => window.__audioContexts === 1), 'sound on: exactly one AudioContext, made on the first tap');
-  await a.page.evaluate(() => { const au = window.__hs.audio; for (const c of ['graze', 'loop', 'knot', 'kill', 'hit', 'phase', 'bossdown', 'won', 'lost', 'beam', 'tap', 'note']) au.sfx(c); for (let i = 0; i < 10; i++) au.setAct(i); au.setMusic(false); au.setSfx(false); au.setMusic(true); au.setSfx(true); });
+  await a.page.evaluate(() => { const au = window.__hs.audio; for (const c of ['fire', 'cog', 'burst', 'levelup', 'pick', 'kill', 'hit', 'phase', 'bossdown', 'won', 'lost', 'beam', 'tap', 'note']) au.sfx(c); for (let i = 0; i < 10; i++) au.setAct(i); au.setMusic(false); au.setSfx(false); au.setMusic(true); au.setSfx(true); });
   await sleep(300); noErrors(a, 'audio'); await a.ctx.close();
 });
 
-test('rendering at every act and the ending: not black, not blown, no NaN, the kite stands out', async () => {
+test('rendering at every act and the ending: not black, not blown, no NaN, the Kettle stands out', async () => {
   const h = await fresh(); const { page } = h; const report = [];
   for (const id of [1, 15, 23, 38, 44, 56, 67, 72, 85, 93, 100]) {
     await page.evaluate((n) => { window.__hs.params = new URLSearchParams('sky=' + n); window.__hs.startSky(n); window.__hs.skip(14); }, id); await sleep(900);
     const st = await S(page); if (st.state !== 'play') continue;
     const buf = await shot(h, `sky-${String(id).padStart(3, '0')}`); const px = await L.pixelStats(page, buf);
-    const pos = await page.evaluate(() => { const k = window.__hs.sim.kite; const p = window.__hs.renderer.project(k.x, k.y); return { ...p, dpr: devicePixelRatio }; });
+    const pos = await page.evaluate(() => { const k = window.__hs.sim.ship; const p = window.__hs.renderer.project(k.x, k.y); return { ...p, dpr: devicePixelRatio }; });
     const d = pos.dpr; const kp = await L.pixelStats(page, buf, { x: (pos.x - 26) * d, y: (pos.y - 26) * d, w: 52 * d, h: 52 * d });
-    report.push({ id, mean: +px.mean.toFixed(3), white: +px.white.toFixed(3), black: +px.black.toFixed(3), kite: +kp.std.toFixed(3) });
+    report.push({ id, mean: +px.mean.toFixed(3), white: +px.white.toFixed(3), black: +px.black.toFixed(3), ship: +kp.std.toFixed(3) });
     ok(px.mean > 0.05, `sky ${id} is nearly black (${px.mean.toFixed(3)})`); ok(px.mean < 0.85, `sky ${id} is washed out (${px.mean.toFixed(2)})`);
     ok(px.nan === 0, `sky ${id} has NaN-magenta pixels`); ok(px.white < 0.12, `sky ${id} clips ${(px.white * 100).toFixed(1)}% to white`); ok(px.black < 0.5, `sky ${id} is ${(px.black * 100).toFixed(0)}% pure black`);
-    ok(kp.std > 0.08, `the kite does not stand out at sky ${id} (local contrast ${kp.std.toFixed(3)})`);
+    ok(kp.std > 0.08, `the Kettle does not stand out at sky ${id} (local contrast ${kp.std.toFixed(3)})`);
   }
   ok(report.length >= 10, 'rendered ' + report.length + ' skies');
   await page.evaluate(() => window.__hs.startEnding()); await sleep(3500);
@@ -250,7 +265,7 @@ test('rendering at every act and the ending: not black, not blown, no NaN, the k
 test('quality tiers: low, medium and high render; budgets hold in a crowded sky', async () => {
   const out = [];
   for (const t of ['low', 'medium', 'high']) {
-    const h = await fresh({ init: `localStorage.setItem('hundred-skies-v1', JSON.stringify({ settings: { graphics: '${t}' } }))`, query: 'sky=99' });
+    const h = await fresh({ init: `localStorage.setItem('hundred-skies-v2', JSON.stringify({ settings: { graphics: '${t}' } }))`, query: 'sky=99' });
     await h.page.evaluate(() => window.__hs.skip(30)); await sleep(1200);
     const s = await S(h.page); const buf = await shot(h, `tier-${t}`); const px = await L.pixelStats(h.page, buf);
     ok(s.tier === t, 'tier is ' + t + ' (got ' + s.tier + ')'); ok(px.mean > 0.05 && px.nan === 0, t + ' renders');
@@ -264,18 +279,38 @@ test('quality tiers: low, medium and high render; budgets hold in a crowded sky'
 });
 
 test('frame rate on the medium tier in a busy sky (software GL, so a floor, not a target)', async () => {
-  const h = await fresh({ query: 'sky=58&bot=skilled', init: `localStorage.setItem('hundred-skies-v1', JSON.stringify({ settings: { graphics: 'medium' } }))` }); const { page } = h;
+  const h = await fresh({ query: 'sky=58&bot=skilled', init: `localStorage.setItem('hundred-skies-v2', JSON.stringify({ settings: { graphics: 'medium' } }))` }); const { page } = h;
   await page.evaluate(() => window.__hs.skip(25));
   const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(n / 3); }; requestAnimationFrame(f); }));
   note.fpsSwiftshader = Math.round(fps); ok(fps > 3, `fps ${fps.toFixed(1)} under software rendering (a floor that proves it animates; phones use the GPU)`);
   noErrors(h, 'fps'); await h.ctx.close();
 });
 
+test('fitting cards: a level-up stops the sky; three thumb-sized cards; a pick fits and the sky goes on', async () => {
+  const h = await fresh({ query: 'sky=2' }); const { page } = h;
+  await sleep(500); await playOn(page);
+  await page.evaluate(() => { const s = window.__hs.sim; s.xp = 10 + 5 * s.level; }); await sleep(400);
+  let s = await S(page); ok(s.state === 'offer' && s.offer.length === 3, 'a level-up shows three cards');
+  const t0 = s.t; await sleep(600); ok((await S(page)).t === t0, 'the sky waits while the cards are up');
+  const cards = await page.$$eval('.fitcard', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { h: r.height, b: r.bottom, vh: innerHeight, svg: !!e.querySelector('svg') }; }));
+  ok(cards.length === 3 && cards.every((c) => c.h >= 64 && c.b <= c.vh && c.svg), 'cards are thumb-sized, on screen, with icons');
+  const sp = await rect(page, '[data-a="surprise"]'); ok(sp.vis && sp.h >= 44, 'Surprise me is there');
+  await shot(h, '17-cards');
+  await page.evaluate(() => { window.__hs.offerAt = performance.now(); document.querySelector('[data-a="fit"][data-v="0"]').click(); }); await sleep(100);
+  ok((await S(page)).state === 'offer', 'a tap in the first moment (a stray drag) does not pick');
+  await sleep(450); const want = s.offer[0]; await tap(page, 'fit', 0); await sleep(200);
+  s = await S(page);
+  while (s.state === 'offer') { await sleep(420); await tap(page, 'surprise'); await sleep(150); s = await S(page); }
+  ok(s.state === 'play' && s.build[want] >= 1, 'the pick is fitted and the sky runs again');
+  const fit = await page.$$eval('.fit i', (els) => els.length); ok(fit >= 1, 'the HUD shows the fittings');
+  noErrors(h, 'cards'); await h.ctx.close();
+});
+
 test('landscape and resize: menus and play stay usable', async () => {
   const h = await fresh(); const { page } = h;
   await page.setViewportSize({ width: 844, height: 390 }); await sleep(500);
   const r = await rect(page, '[data-a="play"]'); ok(r.vis && r.b <= r.vh + 1, 'Fly stays on screen in landscape'); await shot(h, '12-landscape-title');
-  await page.evaluate(() => window.__hs.startSky(5)); await sleep(600); ok((await S(page)).state === 'play', 'plays in landscape');
+  await page.evaluate(() => window.__hs.startSky(5)); await sleep(600); await playOn(page); ok((await S(page)).state === 'play', 'plays in landscape');
   const pb = await rect(page, '.pausebtn'); ok(pb.r <= pb.vw && pb.b <= pb.vh, 'Pause on screen'); await shot(h, '13-landscape-play');
   await page.setViewportSize({ width: 390, height: 664 }); await sleep(500); ok((await S(page)).state === 'play', 'rotating back keeps the sky');
   noErrors(h, 'landscape'); await h.ctx.close();
@@ -289,14 +324,14 @@ test('reduced motion: honoured from the OS on a fresh profile', async () => {
 
 test('REAL PLAY by touch: skies 1–2 from the title, through the note and result screens', async () => {
   // software GL is slow, so the bot flies on the low tier with the world slowed: it still steers only by touch
-  const h = await fresh({ init: `localStorage.setItem('hundred-skies-v1', JSON.stringify({ settings: { graphics: 'low' } }))`, query: 'tscale=5' }); const { page } = h;
+  const h = await fresh({ init: `localStorage.setItem('hundred-skies-v2', JSON.stringify({ settings: { graphics: 'low' } }))`, query: 'tscale=5' }); const { page } = h;
   await tap(page, 'play'); await sleep(300); await tap(page, 'note'); await sleep(300);
   const cleared = []; let losses = 0, regrips = 0; const t0 = Date.now();
   while (cleared.length < 2 && Date.now() - t0 < 1500000) {
     const info = await flyBot(h, { maxMs: 600000, until: (st) => st.state === 'result' });
     regrips += info.regrips;
     const s = await S(page);
-    if (s.state !== 'result') { note.touchStall = { state: s.state, t: s.t, caught: s.caught, timeout: !!info.timeout }; break; }
+    if (s.state !== 'result') { note.touchStall = { state: s.state, t: s.t, kills: s.kills, timeout: !!info.timeout }; break; }
     if (s.won) { cleared.push(s.sky); if (cleared.length < 2) await tap(page, 'next'); } else { losses++; await tap(page, 'retry'); }
     await sleep(500);
   }
@@ -306,12 +341,12 @@ test('REAL PLAY by touch: skies 1–2 from the title, through the note and resul
 }, true);
 
 test('REAL PLAY by touch: an act boss, then sky 100 → the ending tied by touch → credits', async () => {
-  const h = await fresh({ init: `localStorage.setItem('hundred-skies-v1', JSON.stringify({ settings: { graphics: 'low' } }))`, query: 'tscale=4&unlock=1' }); const { page } = h;
+  const h = await fresh({ init: `localStorage.setItem('hundred-skies-v2', JSON.stringify({ settings: { graphics: 'low' } }))`, query: 'tscale=4&unlock=1' }); const { page } = h;
   await page.evaluate(() => { window.__hs.params = new URLSearchParams('sky=10&tscale=4'); window.__hs.startSky(10); });
   const b = await flyBot(h, { maxMs: 1500000, until: (st) => st.state === 'result' });
-  let s = await S(page); note.bossByTouch = { state: s.state, t: s.t, hearts: s.hearts, timeout: !!b.timeout, won: s.won, sec: Math.round(b.ms / 1000) };
-  ok(s.state === 'result' && s.won, 'the Washing Line was beaten by touch'); await shot(h, '14-boss-won');
-  ok(/ribbon/.test(await page.textContent('.result')), 'a boss gives a ribbon for the tail');
+  let s = await S(page); note.bossByTouch = { state: s.state, t: s.t, hearts: s.hearts, level: s.level, picks: b.picks || 0, timeout: !!b.timeout, won: s.won, sec: Math.round(b.ms / 1000) };
+  ok(s.state === 'result' && s.won, 'the Signal Line was beaten by touch'); await shot(h, '14-boss-won');
+  ok(/Pim/.test(await page.textContent('.result')), 'an act\'s end says the fittings go back to Pim');
   await page.evaluate(() => { window.__hs.startSky(100); window.__hs.skip(4); window.__hs.force(true); });
   await page.waitForFunction(() => window.__hs.skyId === 101 && window.__hs.state === 'play', null, { timeout: 15000 });
   await sleep(1500); await shot(h, '15-ending');

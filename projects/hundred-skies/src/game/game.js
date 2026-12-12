@@ -1,14 +1,15 @@
 // The game: screens, the fixed-step loop, HUD, captions, help tiers and saving.
-import { createSim, step, starsFor, tailLength } from '../logic/sim.js';
+import { createSim, step, starsFor, choose, kitOf, STAR_SHARE, shotShare } from '../logic/sim.js';
 import { getStage, stageMeta, ACTS } from '../logic/stages.js';
 import { KINDS } from '../logic/kinds.js';
-import { DT } from '../logic/config.js';
+import { DT, UPGRADES, UPGRADE_BY_ID, xpNeed } from '../logic/config.js';
 import { Renderer } from '../render/renderer.js';
 import { Audio } from '../audio/audio.js';
 import { DragInput } from './input.js';
 import * as SV from './save.js';
 import * as STORY from '../content/story.js';
-import { makeBot } from '../logic/bots.js';
+import { makeBot, bestPick } from '../logic/bots.js';
+import { icon, PIGEON } from '../ui/icons.js';
 
 const $ = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -35,7 +36,7 @@ export class Game {
     this.renderer.setAct(Math.max(0, stageMeta(SV.frontier(this.save)).act));
     this.audio = new Audio();
     this.audio.enabled = this.st.sound; this.audio.musicOn = this.st.music; this.audio.sfxOn = this.st.sfx;
-    this.input = new DragInput(canvas, () => (this.sim ? this.sim.kite : { x: 180, y: 130 }), () => this.renderer.unitsPerPx);
+    this.input = new DragInput(canvas, () => (this.sim ? this.sim.ship : { x: 180, y: 130 }), () => this.renderer.unitsPerPx);
     this.input.speed = this.st.dragSpeed;
     this.state = 'title';
     this.sim = null;
@@ -91,6 +92,7 @@ export class Game {
       this.acc += dt;
       let n = 0;
       while (this.acc >= DT && n < 5) {
+        if (this.sim.offer) { this.showOffer(); break; }
         step(this.sim, this.bot ? this.bot(this.sim) : this.input.target);
         this.handleEvents(this.sim.events);
         this.acc -= DT; n++;
@@ -101,7 +103,7 @@ export class Game {
     }
     this.governor(dt * this.tscale);   // before drawing: a tier change resizes (and so clears) the canvas
     if (this.state === 'title' || this.state === 'map' || this.state === 'settings' && !this.sim || this.state === 'credits' && !this.sim) this.renderer.drawTitle(dt);
-    else this.renderer.render(this.sim, dt, {});
+    else this.renderer.render(this.sim, this.state === 'offer' ? 0 : dt, {});
     this.tickCaptions(dt * this.tscale);   // captions are read in real time, even when a test slows the world
     if (this.debug && this.frames % 15 === 0) this.drawDebug(dt);
     requestAnimationFrame((t) => this.frame(t));
@@ -154,6 +156,8 @@ export class Game {
       assist: () => { this.st.assist = 'kind'; this.applySettings(); this.startSky(this.skyId, { boost: this.boost }); },
       boost: () => this.startSky(this.skyId, { boost: true }),
       note: () => this.beginSky(),
+      fit: () => this.pickFitting(+v),
+      surprise: () => this.pickFitting(bestPick(this.sim)),
       set: () => this.setSetting(el.dataset.k, v),
       skipcap: () => { this.capT = 0; },
     }[a];
@@ -238,8 +242,8 @@ export class Game {
         ${row('Sound', 'Nothing in the game needs it', seg('sound', [['1', 'On'], ['0', 'Off']]))}
         ${row('Music', '', seg('music', [['1', 'On'], ['0', 'Off']]))}
         ${row('Effects', '', seg('sfx', [['1', 'On'], ['0', 'Off']]))}
-        ${row('Kind Wind', 'Assist: steers you off bullets, fewer bullets, +2 ribbons', seg('assist', [['off', 'Off'], ['kind', 'On']]))}
-        ${row('Drag speed', 'How far the kite moves for your thumb', seg('dragSpeed', [['1', '1×'], ['1.25', '1¼×'], ['1.5', '1½×']]))}
+        ${row('Kind Wind', 'Assist: steers you off bullets, fewer bullets, +2 plates', seg('assist', [['off', 'Off'], ['kind', 'On']]))}
+        ${row('Drag speed', 'How far the Kettle moves for your thumb', seg('dragSpeed', [['1', '1×'], ['1.25', '1¼×'], ['1.5', '1½×']]))}
         ${row('Hand', 'Puts Pause under your thumb', seg('hand', [['left', 'Left'], ['right', 'Right']]))}
         ${row('Captions', '', seg('captions', [['s', 'S'], ['m', 'M'], ['l', 'L']]))}
         ${row('Reduced motion', 'No shake or flashes', seg('reducedMotion', [['0', 'Off'], ['1', 'On']]))}
@@ -277,9 +281,9 @@ export class Game {
       this.audio.sfx('note');
       this.setScreen(`
         <div class="screen center dim" data-a="note">
-          <div class="note-wrap"><div class="balloon" aria-hidden="true"></div>
+          <div class="note-wrap">${PIGEON}
             <div class="paper-note">${esc(STORY.NOTES[m.act + 1])}</div></div>
-          <div style="margin-top:28px;width:100%;max-width:340px"><button class="btn primary" style="width:100%" data-a="note">Fly on</button></div>
+          <div style="margin-top:28px;width:100%;max-width:340px"><button class="btn primary" style="width:100%" data-a="note">Cast off</button></div>
         </div>`);
       return;
     }
@@ -289,8 +293,8 @@ export class Game {
   beginSky() {
     const id = this.skyId, m = stageMeta(id);
     if (m.slot === 1) { this.save.seenNotes[m.act + 1] = true; SV.save(this.save); }
-    const ribbons = SV.ribbonsBefore(this.save, id);
-    this.sim = createSim({ stageId: id, seed: (Date.now() % 100000) + 1, assist: this.st.assist, ribbons, boost: this.boost });
+    const kit = SV.kitFor(this.save, id);
+    this.sim = createSim({ stageId: id, seed: (Date.now() % 100000) + 1, assist: this.st.assist, kit, boost: this.boost });
     this.state = 'play';
     this.acc = 0;
     this.audio.setIntensity(m.type === 'stage' ? 0.55 : 0.8);
@@ -298,8 +302,11 @@ export class Game {
     this.setScreen(`<div class="screen center fadecard" style="pointer-events:none"><div class="card skycard"><div class="num">Sky ${id} of 100</div><div class="name">${esc(skyTitle(id))}</div><div class="act">Act ${m.act + 1} · ${esc(ACTS[m.act].name)}</div></div></div>`);
     setTimeout(() => { if (this.state === 'play' && this.layers.screen.querySelector('.fadecard')) this.setScreen(''); }, 2000);
     if (id === 1 && !this.save.stars[1]) for (const l of STORY.PROLOGUE) this.caption(l.text, l.who);
-    else if (m.slot === 1 && STORY.NOTES[m.act + 1]) this.caption(`Pim's note, on a balloon: "${STORY.NOTES[m.act + 1].split(' — ')[0]}"`, 'pim');
-    if (this.boost) this.caption('Pim\'s tailwind: two more ribbons and a longer tail, for this sky.', 'tip');
+    else if (m.slot === 1 && STORY.NOTES[m.act + 1]) this.caption(`Pim's pigeon: "${STORY.NOTES[m.act + 1].split(' — ')[0]}"`, 'pim');
+    if (this.boost) this.caption(STORY.TIPS.boost, 'tip');
+    if (m.slot === 1 && m.act > 0 && !this.save.stars[id]) this.caption(STORY.TIPS.fresh, 'tip');
+    if (id === 2 && !this.save.stars[2]) this.caption(STORY.TIPS.learnSteam, 'tip');
+    if (id === 3 && !this.save.stars[3]) this.caption(STORY.TIPS.learnCogs, 'tip');
   }
 
   buildHud() {
@@ -308,32 +315,38 @@ export class Game {
     this.hud = $(`
       <div class="hud ${left ? 'left-hand' : ''}">
         <div class="info">
-          <div class="row"><span class="chip"><span class="lbl">Sky</span>${this.skyId}</span><span class="chip ribbons" aria-label="ribbons"></span><span class="chip"><span class="lbl">Caught</span><b class="caught">0</b></span></div>
-          <div class="row"><span class="chip"><span class="lbl">Tail</span><span class="tailmeter"><i></i></span></span><span class="chip quota"></span></div>
+          <div class="row"><span class="chip"><span class="lbl">Sky</span>${this.skyId}</span><span class="chip plates" aria-label="hull plates"></span><span class="chip"><span class="lbl">Lv</span><b class="lv">1</b><span class="xpbar"><i></i></span></span></div>
+          <div class="row"><span class="chip fitrow" style="display:none"><span class="fit"></span></span></div>
           <div class="bosswrap" style="display:none"><div class="bossname"></div><div class="bossbar"><i></i></div></div>
         </div>
         <button class="pausebtn" data-a="pause" aria-label="Pause"></button>
       </div>`);
     this.layers.hud.appendChild(this.hud);
     this.hudEls = {
-      ribbons: this.hud.querySelector('.ribbons'), caught: this.hud.querySelector('.caught'), tail: this.hud.querySelector('.tailmeter i'),
-      quota: this.hud.querySelector('.quota'), bossWrap: this.hud.querySelector('.bosswrap'), bossName: this.hud.querySelector('.bossname'), bossBar: this.hud.querySelector('.bossbar i'),
+      plates: this.hud.querySelector('.plates'), lv: this.hud.querySelector('.lv'), xp: this.hud.querySelector('.xpbar i'),
+      fitRow: this.hud.querySelector('.fitrow'), fit: this.hud.querySelector('.fit'),
+      bossWrap: this.hud.querySelector('.bosswrap'), bossName: this.hud.querySelector('.bossname'), bossBar: this.hud.querySelector('.bossbar i'),
     };
-    this.lastHearts = -1;
+    this.lastHearts = -1; this.lastFit = '';
   }
 
   updateHud() {
     const s = this.sim, h = this.hudEls;
     if (!s || !h) return;
-    if (s.kite.hearts !== this.lastHearts) {
-      this.lastHearts = s.kite.hearts;
-      h.ribbons.innerHTML = Array.from({ length: s.kite.maxHearts }, (_, i) => `<span class="ribbon ${i < s.kite.hearts ? '' : 'gone'}"></span>`).join('');
+    const k = s.ship;
+    if (k.hearts * 100 + k.maxHearts !== this.lastHearts) {
+      this.lastHearts = k.hearts * 100 + k.maxHearts;
+      h.plates.innerHTML = Array.from({ length: k.maxHearts }, (_, i) => `<span class="plate ${i < k.hearts ? '' : 'gone'}"></span>`).join('');
     }
-    h.caught.textContent = s.caught;
-    h.tail.style.width = Math.min(100, (tailLength(s) / 700) * 100) + '%';
-    const need = s.stage.need || 0;
-    h.quota.innerHTML = s.caught < need ? `<span class="lbl">catch</span>${need}<span class="lbl" style="margin:0 0 0 5px">to clear</span>`
-      : s.caught >= s.stage.quota ? '★ caught enough' : `<span class="lbl">★ catch</span>${s.stage.quota}`;
+    h.lv.textContent = s.level + 1;
+    h.xp.style.transform = `scaleX(${Math.min(1, s.xp / xpNeed(s.level))})`;
+    const fitKey = JSON.stringify(s.build);
+    if (fitKey !== this.lastFit) {
+      this.lastFit = fitKey;
+      const owned = UPGRADES.filter((u) => s.build[u.id]);
+      h.fitRow.style.display = owned.length ? '' : 'none';
+      h.fit.innerHTML = owned.map((u) => `<i title="${esc(u.name)}">${icon(u.icon)}<b>${s.build[u.id]}</b></i>`).join('');
+    }
     const b = s.boss;
     if (b && b.alive) {
       h.bossWrap.style.display = '';
@@ -342,16 +355,53 @@ export class Game {
     } else h.bossWrap.style.display = 'none';
   }
 
+  // ---------- fittings: a level-up pauses the sky for three cards ----------
+  showOffer() {
+    const s = this.sim;
+    if (!s || !s.offer || this.state === 'offer') return;
+    this.state = 'offer';
+    this.input.reset();
+    this.audio.sfx('levelup');
+    this.updateHud();
+    const free = s.free > 0;
+    const cards = s.offer.map((id, i) => {
+      const u = UPGRADE_BY_ID[id], cur = s.build[id] || 0;
+      const dots = Array.from({ length: u.max }, (_, k) => `<i class="${k < cur ? 'on' : k === cur ? 'nx' : ''}"></i>`).join('');
+      return `<button class="fitcard ${u.offense ? 'off' : ''}" data-a="fit" data-v="${i}"><span class="ic">${icon(u.icon)}</span><span class="tx"><b>${esc(u.name)}</b><span>${esc(u.blurb)}</span></span><span class="lv">${dots}</span></button>`;
+    }).join('');
+    this.setScreen(`
+      <div class="screen offer">
+        <h2>${free ? 'Pim packed a spare part' : 'Wren bolts on a fitting'}</h2>
+        <div class="lvl">${free ? `${s.free} TO FIT BEFORE CASTING OFF` : `LEVEL ${s.level + 1}`}</div>
+        ${cards}
+        <button class="btn surprise" data-a="surprise">Surprise me</button>
+      </div>`);
+    this.offerAt = performance.now();
+  }
+  pickFitting(i) {
+    if (this.state !== 'offer' || !this.sim || performance.now() - this.offerAt < 350) return;   // a stray tap from the drag cannot pick
+    const id = choose(this.sim, i);
+    this.audio.sfx('pick');
+    this.handleEvents(this.sim.events.splice(0));
+    this.state = 'play';
+    this.acc = 0;
+    this.input.reset();
+    if (this.sim.offer) { this.showOffer(); return; }
+    this.setScreen('');
+    this.updateHud();
+    void id;
+  }
+
   handleEvents(evs) {
     const au = this.audio, r = this.renderer;
     for (const ev of evs) {
       r.onEvent(ev);
       switch (ev.type) {
-        case 'loop': au.sfx('loop', ev.caught); if (ev.hit) au.sfx('knot'); break;
-        case 'graze': au.sfx('graze'); break;
+        case 'fire': au.sfx('fire'); break;
+        case 'burst': au.sfx('burst'); break;
+        case 'cog': au.sfx('cog'); break;
         case 'hit': au.sfx('hit'); if (!this.st.reducedMotion && navigator.vibrate) try { navigator.vibrate(25); } catch { /* */ } break;
         case 'kill': if (!ev.boss) au.sfx('kill'); break;
-        case 'cut': au.sfx('kill'); break;
         case 'phase': { au.sfx('phase'); const L = STORY.BOSS_LINES[ev.kind]; if (L && L.phase[ev.phase - 1]) this.caption(L.phase[ev.phase - 1], 'boss'); break; }
         case 'bossdown': au.sfx('bossdown'); { const b = this.sim.stage.boss; const L = STORY.BOSS_LINES[b]; if (L) this.caption(L.down, 'boss'); } break;
         case 'say': this.say(ev.key); break;
@@ -364,8 +414,7 @@ export class Game {
 
   say(key) {
     if (key.startsWith('boss.')) { const L = STORY.BOSS_LINES[key.slice(5)]; if (L) this.caption(L.intro, 'boss'); }
-    else if (key === 'razorline.cut') this.caption(STORY.BOSS_LINES.razorline.cut, 'boss');
-    else if (key === 'encore') this.caption(STORY.TIPS.encore, 'tip');
+    else if (STORY.TIPS[key]) this.caption(STORY.TIPS[key], 'tip');
   }
 
   endSky(won) {
@@ -379,6 +428,7 @@ export class Game {
         this.save.stars[id] = Math.max(this.save.stars[id] || 0, stars);
         this.save.best[id] = Math.max(this.save.best[id] || 0, sim.score);
         fails[id] = 0;
+        SV.storeKit(this.save, id, kitOf(sim));
       }
       SV.save(this.save);
       if (id === ENDING_ID) { setTimeout(() => this.endingTied(), 600); return; }
@@ -396,16 +446,16 @@ export class Game {
     this.state = 'result';
     if (won) {
       const st = [0, 1, 2].map((i) => `<div class="star ${i < stars ? 'on' : ''}"></div>`).join('');
-      const ribbonNote = stageMeta(id).type === 'boss' ? `<div class="tipbox">A new ribbon for Tatter's tail: every loop can be a little bigger now.</div>` : '';
+      const actNote = stageMeta(id).type === 'boss' && id < 100 ? `<div class="tipbox">${esc(STORY.TIPS.actEnd)}</div>` : '';
       this.setScreen(`
         <div class="screen bottom dim">
           <div class="card result">
             <h2>${esc(skyTitle(id))}</h2>
             <div class="stars">${st}</div>
             <div class="why"><span>Cleared</span><span>★</span></div>
-            <div class="why"><span>Lost at most one ribbon (${sim.hits} lost)</span><span>${sim.hits <= 1 ? '★' : '—'}</span></div>
-            <div class="why"><span>Caught ${sim.caught} of ${sim.stage.quota} bullets</span><span>${sim.caught >= sim.stage.quota ? '★' : '—'}</span></div>
-            ${ribbonNote}
+            <div class="why"><span>Lost at most one plate (${sim.hits} lost)</span><span>${sim.hits <= 1 ? '★' : '—'}</span></div>
+            <div class="why"><span>Shot down ${Math.round(shotShare(sim) * 100)}% of the fleet (${Math.round(STAR_SHARE * 100)}% needed)</span><span>${shotShare(sim) >= STAR_SHARE ? '★' : '—'}</span></div>
+            ${actNote}
           </div>
           <div style="display:flex;gap:12px"><button class="btn small" style="flex:1" data-a="retry">Again</button><button class="btn small" style="flex:1" data-a="map">Skies</button></div>
           <button class="btn primary" data-a="next">${id < 100 ? `Next · Sky ${id + 1}` : 'Onward'}</button>
@@ -415,11 +465,11 @@ export class Game {
       const tip = this.tipFor(sim);
       let help = '';
       if (fails >= 2 && this.st.assist === 'off') help += `<button class="btn gold" data-a="assist">Turn on Kind Wind and retry</button>`;
-      if (fails >= 4 && !this.boost) help += `<button class="btn gold" data-a="boost">Take Pim's tailwind (this sky only)</button>`;
+      if (fails >= 4 && !this.boost) help += `<button class="btn gold" data-a="boost">Take Pim's spare parts (this sky only)</button>`;
       this.setScreen(`
         <div class="screen bottom dim">
           <div class="card result">
-            <h2>Caught! Almost.</h2>
+            <h2>Holed! Almost.</h2>
             <div class="tipbox">${esc(tip)}</div>
           </div>
           ${help}
@@ -437,7 +487,8 @@ export class Game {
     if (k.startsWith('beam')) return STORY.TIPS.beam;
     if (k.startsWith('body')) return STORY.TIPS.body;
     if (sim.stage.type !== 'stage' && (this.save.fails[this.skyId] || 0) % 2 === 0) return STORY.TIPS.boss;
-    return sim.grazes < 10 ? STORY.TIPS.graze : STORY.TIPS.bullet;
+    if (sim.bursts === 0) return STORY.TIPS.steam;
+    return sim.picks < 2 && stageMeta(this.skyId).slot > 3 ? STORY.TIPS.cogs : STORY.TIPS.bullet;
   }
 
   pause() {
@@ -458,7 +509,7 @@ export class Game {
   }
   resume() {
     this.setScreen('');
-    if (this.sim) this.sim.kite.inv = Math.max(this.sim.kite.inv, 1.2);   // a breath after a pause
+    if (this.sim) this.sim.ship.inv = Math.max(this.sim.ship.inv, 1.2);   // a breath after a pause
     this.input.reset();
     this.acc = 0;
     this.state = 'play';
@@ -474,9 +525,9 @@ export class Game {
     this.renderer.clearEffects();
     this.input.reset();
     this.capQ = []; this.capT = 0; this.layers.captions.innerHTML = '';
-    const stage = { id: ENDING_ID, act: 9, slot: 10, type: 'ending', pressure: 1, quota: 0, waves: [{ group: [{ kind: 'pimstring' }] }] };
-    this.sim = createSim({ stage, seed: 1, ribbons: 10 });
-    this.sim.kite.inv = 1e9;
+    const stage = { id: ENDING_ID, act: 9, slot: 10, type: 'ending', pressure: 1, waves: [{ group: [{ kind: 'mooring' }] }] };
+    this.sim = createSim({ stage, seed: 1 });
+    this.sim.ship.inv = 1e9;
     this.state = 'play';
     this.buildHud();
     this.setScreen('');
@@ -497,33 +548,40 @@ export class Game {
     try { const gl = this.renderer.gl.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info'); gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch { /* */ }
     return {
       state: this.state, sky: this.skyId, frames: this.frames, tier: this.tier, calls: info.calls, tris: info.triangles, gpu,
-      t: s ? s.t : 0, x: s ? s.kite.x : 0, y: s ? s.kite.y : 0, hearts: s ? s.kite.hearts : 0, maxHearts: s ? s.kite.maxHearts : 0,
-      bullets: s ? s.bullets.n : 0, caught: s ? s.caught : 0, loops: s ? s.loops : 0, won: s ? s.won : false, assist: s ? s.assist.id : null,
+      t: s ? s.t : 0, x: s ? s.ship.x : 0, y: s ? s.ship.y : 0, hearts: s ? s.ship.hearts : 0, maxHearts: s ? s.ship.maxHearts : 0,
+      bullets: s ? s.bullets.n : 0, kills: s ? s.kills : 0, level: s ? s.level : 0, build: s ? { ...s.build } : null, offer: s && s.offer ? [...s.offer] : null,
+      bursts: s ? s.bursts : 0, won: s ? s.won : false, assist: s ? s.assist.id : null,
       inp: this.input.active ? { fx: this.input.fx, fy: this.input.fy, kx: this.input.kx, ky: this.input.ky, s: this.renderer.unitsPerPx * this.input.speed } : null,
       caption: this.layers.captions.textContent,
     };
   }
-  // where the skilled bot would like the kite to be (null = stay)
+  // where the skilled bot would like the Kettle to be (null = stay)
   botWant() {
     if (!this.sim || this.state !== 'play') return null;
     if (!this.tbot || this.tbotSim !== this.sim) { this.tbot = makeBot('skilled', 7); this.tbotSim = this.sim; }
     const w = this.tbot(this.sim);
     return w ? { x: w.x, y: w.y } : null;
   }
+  // the card the skilled bot would take (the e2e suite taps it)
+  botPick() { return this.sim && this.sim.offer ? bestPick(this.sim) : -1; }
   // run the sim ahead with the bot (no rendering), for screenshots deep into a sky
   skip(seconds, god = true) {
     if (!this.sim) return;
-    if (god) this.sim.kite.inv = 1e9;
+    if (this.state === 'offer') { while (this.sim.offer) choose(this.sim, bestPick(this.sim)); this.sim.events.length = 0; this.setScreen(''); this.state = 'play'; }
+    if (god) this.sim.ship.inv = 1e9;
     const bot = makeBot('skilled', 3);
     const end = this.sim.t + seconds;
-    while (this.sim.t < end && this.state === 'play') { step(this.sim, bot(this.sim)); this.handleEvents(this.sim.events); }
-    if (god && this.sim) this.sim.kite.inv = 0.5;
+    while (this.sim.t < end && this.state === 'play') {
+      if (this.sim.offer) { choose(this.sim, bestPick(this.sim)); this.sim.events.length = 0; continue; }
+      step(this.sim, bot(this.sim)); this.handleEvents(this.sim.events);
+    }
+    if (god && this.sim) this.sim.ship.inv = 0.5;
   }
   force(won) {
     const s = this.sim;
     if (!s || this.state !== 'play') return;
-    if (won) { s.caught = Math.max(s.caught, s.stage.need || 0); for (const e of s.enemies) e.alive = false; s.enemies.length = 0; s.spawnQ.length = 0; s.waveIdx = s.stage.waves.length; s.boss = null; }
-    else { s.kite.inv = 0; s.kite.hearts = 1; s.done = true; s.lost = true; s.hurtBy['bullet:0'] = 1; this.handleEvents([{ type: 'lost' }]); }
+    if (won) { s.offer = null; for (const e of s.enemies) e.alive = false; s.enemies.length = 0; s.spawnQ.length = 0; s.waveIdx = s.stage.waves.length; s.boss = null; }
+    else { s.ship.inv = 0; s.ship.hearts = 1; s.done = true; s.lost = true; s.hurtBy['bullet:0'] = 1; this.handleEvents([{ type: 'lost' }]); }
   }
 
   // ---------- captions (one at a time, at the top, never under the thumb) ----------

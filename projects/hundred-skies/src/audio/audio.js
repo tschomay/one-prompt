@@ -1,4 +1,4 @@
-// Procedural music and sound: a buzzing drone, two synthesized hand drums, and a breathy bamboo-flute lead.
+// Procedural music and sound: a buzzing drone, two synthesized kettle drums, a piston tick, and a wobbling steam-calliope lead.
 // One mode and tempo per act. Every cue has a visual twin; the game never needs sound.
 // No AudioContext exists until sound is switched on (`ensure()` is the only place one is created).
 
@@ -9,7 +9,7 @@ const MODES = [
   [0, 2, 3, 5, 7, 9, 10],     // 4 hail: dorian
   [0, 1, 4, 5, 7, 8, 10],     // 5 thunder: a dark second
   [0, 2, 4, 6, 7, 9, 11],     // 6 festival: a raised fourth
-  [0, 3, 5, 7, 10],           // 7 kite war: minor pentatonic
+  [0, 3, 5, 7, 10],           // 7 corsair fleet: minor pentatonic
   [0, 2, 4, 6, 9],            // 8 jet stream: airy
   [0, 2, 3, 7, 8],            // 9 aurora: sparse and strange
   [0, 1, 4, 5, 7, 8, 11],     // 10 monsoon: everything at once
@@ -35,7 +35,7 @@ export class Audio {
     this.step = 0;
     this.nextT = 0;
     this.timer = null;
-    this.lastGraze = 0;
+    this.lastFire = 0; this.lastCog = 0;
     this.contexts = 0;      // counted by the sound-off test
   }
 
@@ -122,7 +122,7 @@ export class Audio {
       else if (g === 't' && inten > 0.2) this.drum(t, 'high', inten);
       else if (g === 'k' && inten > 0.6) this.drum(t, 'rim', inten);
     }
-    // the flute: a phrase every 2 bars, resting the other bars
+    // the calliope: a phrase every 2 bars, resting the other bars
     if (s % 32 === 0) this.phrase = this.makePhrase(s);
     const ph = this.phrase;
     if (ph && ph[s % 32] !== undefined && (inten > 0.1 || s % 64 < 32)) this.flute(t, ph[s % 32].n, ph[s % 32].len * (60 / TEMPO[this.act] / 4));
@@ -181,14 +181,15 @@ export class Audio {
     const c = this.ctx;
     const f = mtof(midi);
     const g = c.createGain(); g.connect(this.musicBus); g.connect(this.verb);
-    const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
-    const o2 = c.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2; const g2 = c.createGain(); g2.gain.value = 0.12;
-    const vib = c.createOscillator(); vib.frequency.value = 5.2; const vg = c.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(0.4, dur));
+    // a steam whistle: a triangle with a reedy square octave, and a wide, quick wobble
+    const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    const o2 = c.createOscillator(); o2.type = 'square'; o2.frequency.value = f * 2; const g2 = c.createGain(); g2.gain.value = 0.045;
+    const vib = c.createOscillator(); vib.frequency.value = 6.4; const vg = c.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.016, t + Math.min(0.3, dur));
     vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
     const peak = 0.075;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.06); g.gain.setTargetAtTime(peak * 0.7, t + 0.08, 0.2);
     g.gain.setTargetAtTime(0.0001, t + dur * 0.9, 0.08);
-    // breath: band-passed noise at the pitch
+    // steam hiss: band-passed noise at the pitch
     const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true;
     const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 6;
     const ng = c.createGain(); ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.05, t + 0.03); ng.gain.exponentialRampToValueAtTime(0.008, t + 0.15);
@@ -216,19 +217,22 @@ export class Audio {
     };
     const mode = MODES[this.act], root = ROOTS[this.act] + 12;
     switch (name) {
-      case 'graze':
-        if (t - this.lastGraze < 0.06) return;
-        this.lastGraze = t;
-        tone(2400 + Math.random() * 600, 0.05, 'sine', 0.04);
+      case 'fire':   // a soft gun tick, at most every 90 ms
+        if (t - this.lastFire < 0.09) return;
+        this.lastFire = t;
+        noise(0.04, 3200, 0.035); tone(220, 0.04, 'square', 0.015, 0, 0.6);
         break;
-      case 'loop': {
-        // a rising run up the act's mode; longer when the loop caught more
-        const n = 3 + Math.min(5, Math.floor(arg / 6));
-        for (let i = 0; i < n; i++) tone(mtof(root + mode[i % mode.length] + 12 * Math.floor(i / mode.length)), 0.18, 'triangle', 0.09, i * 0.045);
-        noise(0.12, 6000, 0.05, 'highpass');
+      case 'cog':   // a bright ping that climbs as cogs come in quick succession
+        if (t - this.lastCog < 0.05) return;
+        this.cogRun = t - this.lastCog < 0.4 ? Math.min(7, (this.cogRun || 0) + 1) : 0;
+        this.lastCog = t;
+        tone(mtof(root + 12 + mode[this.cogRun % mode.length]), 0.12, 'triangle', 0.06);
         break;
-      }
-      case 'knot': tone(mtof(root - 12), 0.25, 'sine', 0.22, 0, 1.5); tone(mtof(root + 7), 0.2, 'triangle', 0.1, 0.03); break;
+      case 'burst':   // the steam burst: a hiss and a thump
+        noise(0.6, 4000, 0.22, 'highpass'); tone(90, 0.3, 'sine', 0.3, 0, 0.5);
+        break;
+      case 'levelup': for (let i = 0; i < 5; i++) tone(mtof(root + mode[i % mode.length] + 12), 0.25, 'triangle', 0.09, i * 0.05); break;
+      case 'pick': noise(0.08, 900, 0.2, 'lowpass'); tone(mtof(root), 0.2, 'square', 0.05, 0.02); tone(mtof(root + 7), 0.25, 'triangle', 0.07, 0.08); break;
       case 'kill': noise(0.14, 1800, 0.18); tone(mtof(root + 12), 0.25, 'triangle', 0.08, 0.02); break;
       case 'hit': noise(0.35, 900, 0.35); tone(110, 0.35, 'sine', 0.3, 0, 0.5); break;
       case 'phase': tone(mtof(root - 24), 1.4, 'sine', 0.25); tone(mtof(root - 12 + 7), 1.2, 'triangle', 0.08, 0.05); noise(0.8, 300, 0.08, 'lowpass'); break;
